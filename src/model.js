@@ -1,0 +1,200 @@
+import { byRace, circuits, competitions, races, teams, wins } from './archive.js';
+import { toHans } from './hant.js';
+import { circuitZhNames, gpZhNames, teamZhNames } from './names.js';
+
+export const selected = (params, key) => (params.get(key) || '').split(',').filter(Boolean);
+export const sum = (rows, key) => rows.reduce((total, row) => total + (row[key] ?? 0), 0);
+export const total = (rows, key) => rows.length && rows.every(row => row[key] != null) ? sum(rows, key) : null;
+export const normalise = value => toHans(String(value ?? '')).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+export const aliases = [
+  [/迈凯伦|麥拉倫|\bmcl\b/gi, 'mclaren'],
+  [/梅赛德斯|奔驰|賓士|\bmer\b/gi, 'mercedes'],
+  [/法拉利|跃马|\bfer\b/gi, 'ferrari'],
+  [/银石/gi, 'silverstone'],
+  [/蒙扎|蒙札/gi, 'monza'],
+  [/铃鹿/gi, 'suzuka'],
+  [/斯帕/gi, 'spa-francorchamps'],
+  [/摩纳哥/gi, 'monaco'],
+  [/英特拉格斯|圣保罗|巴西/gi, 'interlagos'],
+  [/巴塞罗那|加泰罗尼亚|西班牙/gi, 'barcelona'],
+  [/杆位/gi, 'pole'],
+  [/冠军|分站冠军/gi, 'win'],
+  [/领奖台/gi, 'podium'],
+  [/最快圈|最快圈速/gi, 'fastest'],
+  [/退赛/gi, 'dnf'],
+  [/大满贯/gi, 'grand chelem'],
+  [/冲刺赛/gi, 'sprint']
+];
+
+export const searchTerm = value => normalise(aliases.reduce((query, [rule, replacement]) => query.replace(rule, replacement), toHans(String(value || ''))));
+
+export const raceText = row => {
+  const c = circuits[row.circuit];
+  return normalise([
+    row.gp, gpZhNames[row.gp],
+    c?.name, c?.shortName, c?.zhName, circuitZhNames[c?.name],
+    teams[row.team]?.name, teamZhNames[row.team],
+    row.chassis, row.date, row.season, row.code,
+    row.pole ? 'pole' : '',
+    row.win ? 'win' : '',
+    row.podium ? 'podium' : '',
+    row.fastestLap ? 'fastest lap' : '',
+    row.grandChelem ? 'grand chelem grand slam' : '',
+    row.dnf ? 'dnf retired ' + (row.dnfReason || '') : '',
+    row.sprintPosition != null ? 'sprint' : ''
+  ].join(' '));
+};
+
+export const raceFilters = ['q', 'team', 'season', 'circuit', 'country', 'tier', 'pole', 'fl', 'sprint', 'milestone', 'from', 'to'];
+export const winFilters = [...raceFilters, 'gridBand', 'chelem'];
+
+export function finishTier(row) {
+  if (row.finishType === 'dns') return 'dns';
+  if (row.finishType === 'dsq') return 'dsq';
+  if (row.dnf) return 'dnf';
+  if (row.win) return 'win';
+  if (row.podium) return 'podium';
+  if (row.gpPoints > 0 || (row.sprintPoints == null && row.points > 0)) return 'points';
+  return 'outside';
+}
+
+export function gridBand(grid) {
+  if (grid == null) return 'unknown';
+  if (grid === 0) return 'back';
+  if (grid === 1) return 'pole';
+  if (grid === 2) return 'front';
+  if (grid <= 5) return 'top5';
+  if (grid <= 10) return 'mid';
+  return 'back';
+}
+
+const milestoneRaces = new Set([
+  ...wins.filter(w => w.milestone).map(w => w.race),
+  ...races.filter(r => r.milestone).map(r => r.id)
+]);
+
+const matchesTokens = (text, query) => !query || query.split(/\s+/).every(token => text.includes(token));
+
+export function racePredicate(row, params) {
+  const query = searchTerm(params.get('q'));
+  const choices = key => selected(params, key);
+  const includes = (key, value) => !choices(key).length || choices(key).includes(String(value));
+  const tierChoices = choices('tier');
+  const tierMatch = !tierChoices.length || tierChoices.some(t => {
+    if (t === 'win') return Boolean(row.win);
+    if (t === 'podium') return Boolean(row.podium);
+    if (t === 'points') return (row.gpPoints ?? row.points ?? 0) > 0;
+    if (t === 'outside') return row.classified && !((row.gpPoints ?? 0) > 0) && !row.dnf && row.finishType !== 'dsq';
+    if (t === 'dnf') return Boolean(row.dnf);
+    if (t === 'dsq') return row.finishType === 'dsq';
+    if (t === 'dns') return row.finishType === 'dns';
+    return false;
+  });
+  const sprintChoices = choices('sprint');
+  const sprintMatch = !sprintChoices.length || sprintChoices.some(s => {
+    if (s === '1') return row.sprintPosition != null;
+    if (s === 'win') return row.sprintPosition === 1;
+    if (s === 'points') return (row.sprintPoints ?? 0) > 0;
+    return false;
+  });
+
+  return matchesTokens(raceText(row), query) &&
+    (!choices('team').length || choices('team').includes(row.team)) &&
+    ['season', 'circuit', 'country'].every(key => includes(key, row[key])) &&
+    tierMatch &&
+    sprintMatch &&
+    includes('pole', +(Boolean(row.pole))) &&
+    includes('fl', +(Boolean(row.fastestLap))) &&
+    includes('milestone', +milestoneRaces.has(row.id)) &&
+    (!params.get('from') || row.date >= params.get('from')) &&
+    (!params.get('to') || row.date <= params.get('to'));
+}
+
+export function winPredicate(row, params) {
+  const query = searchTerm(params.get('q'));
+  const raceParams = new URLSearchParams(params);
+  raceParams.delete('q');
+  const race = byRace[row.race];
+  if (!race) return false;
+  const band = gridBand(race.grid);
+  const chelemOk = !selected(params, 'chelem').length || selected(params, 'chelem').includes(String(+(Boolean(row.grandChelem || race.grandChelem))));
+  const bandOk = !selected(params, 'gridBand').length || selected(params, 'gridBand').includes(band);
+  return racePredicate(race, raceParams) && chelemOk && bandOk &&
+    matchesTokens([raceText(race), 'win ' + row.number, '#' + row.number, row.number, row.id].join(' '), query);
+}
+
+export function sortRows(rows, rule, columns) {
+  const ordering = (rule || '').split(',').slice(0, 2).map(part => [columns[part.replace(/^-/, '')], part.startsWith('-') ? -1 : 1]).filter(([field]) => field);
+  return rows.toSorted((a, b) => {
+    for (const [value, direction] of ordering) {
+      const first = value(a);
+      const second = value(b);
+      if (first == null || second == null) {
+        if (first == null && second != null) return 1;
+        if (second == null && first != null) return -1;
+        continue;
+      }
+      const diff = typeof first === 'number' ? first - second : String(first).localeCompare(String(second), undefined, { numeric: true });
+      if (diff) return diff * direction;
+    }
+    return 0;
+  });
+}
+
+export function paginate(rows, params) {
+  const per = [10, 25, 50, 100].includes(Number(params.get('per'))) ? Number(params.get('per')) : 25;
+  const max = Math.max(1, Math.ceil(rows.length / per));
+  const page = Math.max(1, Math.min(max, Math.floor(Number(params.get('page'))) || 1));
+  const start = (page - 1) * per;
+  return { rows: rows.slice(start, start + per), page, max, start, per, count: rows.length };
+}
+
+export function raceTotals(rows) {
+  const starts = rows.filter(r => r.finishType !== 'dns').length;
+  const winsCount = rows.filter(r => r.win).length;
+  const podiums = rows.filter(r => r.podium).length;
+  const poles = rows.filter(r => r.pole).length;
+  const fastestLaps = rows.filter(r => r.fastestLap).length;
+  const dnfs = rows.filter(r => r.dnf).length;
+  const dsqs = rows.filter(r => r.finishType === 'dsq').length;
+  const points = sum(rows, 'points');
+  const finRows = rows.filter(r => r.position != null);
+  const gridRows = rows.filter(r => r.grid != null && r.grid > 0);
+  return {
+    entries: rows.length,
+    starts,
+    wins: winsCount,
+    podiums,
+    poles,
+    fastestLaps,
+    dnfs,
+    dsqs,
+    points,
+    ppr: starts > 0 ? points / starts : null,
+    winRate: starts > 0 ? (winsCount / starts) * 100 : null,
+    podiumRate: starts > 0 ? (podiums / starts) * 100 : null,
+    avgFinish: finRows.length ? sum(finRows, 'position') / finRows.length : null,
+    avgGrid: gridRows.length ? sum(gridRows, 'grid') / gridRows.length : null
+  };
+}
+
+export const raceSources = rows => [...new Set(rows.flatMap(row => row.sources || []))];
+export const byDate = races.toSorted((a, b) => a.date.localeCompare(b.date) || (a.round ?? 0) - (b.round ?? 0));
+export const racePath = row => '/races/' + row.id;
+export const winPath = row => '/wins/' + (row.number ?? `entry-${row.id}`);
+export const circuitPath = id => '/circuits/' + id;
+export const seasonPath = id => '/seasons/' + id;
+export const scoped = (path, key, value) => path + '?' + new URLSearchParams({ [key]: value });
+
+export function csv(rows, state = '', dataThrough = '') {
+  const safe = value => {
+    if (value == null) return '';
+    const str = String(value);
+    const content = typeof value === 'string' && /^[=+@\-\t\r]/.test(str) ? "'" + str : str;
+    return '"' + content.replaceAll('"', '""') + '"';
+  };
+  const fields = [...new Set(rows.flatMap(Object.keys))];
+  const meta = '# Lewis Hamilton Career Archive | selected records | exported ' + new Date().toISOString() + ' | data_through: ' + dataThrough + ' | query: ' + state.replace(/[\r\n]/g, ' ');
+  return '\ufeff' + [meta, fields.join(','), ...rows.map(row => fields.map(key => safe(row[key])).join(','))].join('\r\n');
+}

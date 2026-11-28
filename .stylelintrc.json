@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "color-no-hex": true,
+    "declaration-property-unit-disallowed-list": {
+      "font-size": ["px"],
+      "/^(animation|transition)/": ["ms"]
+    }
+  }
+}

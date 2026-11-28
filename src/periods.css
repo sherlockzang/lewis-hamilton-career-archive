@@ -1,0 +1,290 @@
+.periods {
+  min-width: 0;
+}
+.period-tabs {
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  white-space: nowrap;
+  position: sticky;
+  top: var(--header-height);
+  background: var(--surface-page);
+  z-index: var(--z-sticky);
+  border-bottom: var(--hairline);
+}
+.period-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--section-tabs-height);
+  text-decoration: none;
+  border-bottom: var(--space-0-5) solid transparent;
+}
+.period-tabs a[aria-current] {
+  border-color: var(--border-strong);
+}
+.period-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+.period-tools > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.period-tools .select-label select {
+  max-width: 100%;
+}
+.season-strip {
+  position: relative;
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-2);
+  gap: var(--space-2);
+  overflow-x: auto;
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.season-strip li {
+  flex: 1 0 min(4.2rem, 18%);
+  min-width: 0;
+}
+.season-strip a {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-decoration: none;
+  padding: var(--space-2) var(--space-1);
+  border-inline-start: var(--hairline);
+}
+.season-strip a:is(:hover,:focus-visible) {
+  background: var(--surface-sunken);
+}
+.season-strip a small {
+  color: var(--color-text-secondary);
+  font-size: var(--caption);
+}
+.season-strip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.season-strip-meta p {
+  margin: 0;
+}
+.season-strip-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.season-strip-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.season-strip-swatch {
+  display: inline-block;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--period-color, var(--chart-cat-1));
+}
+.season-strip a[aria-current="true"] {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+}
+.season-strip-graph {
+  min-height: var(--space-16);
+  display: flex;
+  width: 100%;
+  align-items: end;
+  justify-content: center;
+  border-bottom: var(--hairline);
+}
+.season-strip-bar {
+  display: block;
+  width: 50%;
+  height: calc(var(--space-16) * var(--period-ratio));
+  background: var(--period-color, var(--chart-cat-1));
+}
+.season-strip-wdc-dot {
+  display: inline-block;
+  color: var(--color-text-brass);
+  font-size: var(--caption);
+  line-height: 1;
+}
+.season-strip strong {
+  font: 500 var(--data-m) / 1 var(--font-condensed);
+}
+.periods .mclaren { --period-color: var(--era-mclaren); }
+.periods .mercedes { --period-color: var(--era-mercedes); }
+.periods .ferrari { --period-color: var(--era-ferrari); }
+.periods .table-wrap .source-note {
+  margin: 0;
+  max-width: 34ch;
+  white-space: normal;
+}
+.period-mobile-row {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  justify-content: space-between;
+}
+.period-mobile-row > div {
+  min-width: 0;
+}
+.period-mobile-values {
+  flex-shrink: 0;
+  display: grid;
+  text-align: right;
+}
+.period-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.period-entries > li {
+  border-bottom: var(--hairline);
+}
+.period-fact {
+  padding-block: var(--space-4);
+}
+.period-fact h3 {
+  margin-block: var(--space-2);
+}
+.period-fact p {
+  margin-block: var(--space-1);
+}
+.period-compare-wrap {
+  overflow-x: auto;
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  max-height: 70vh;
+}
+.period-compare {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.period-compare :is(th, td) {
+  white-space: normal;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  padding: var(--space-2);
+  border-bottom: var(--hairline);
+}
+.period-compare th {
+  background: var(--surface-sunken);
+  color: var(--color-text-secondary);
+}
+.period-compare th:first-child {
+  width: 26%;
+  position: sticky;
+  left: 0;
+}
+.period-compare thead th {
+  border-bottom-color: var(--border-strong);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.period-compare thead th:first-child {
+  z-index: 2;
+}
+.period-compare :is(th, td) small,
+.period-best .label {
+  display: block;
+}
+.period-best {
+  font-weight: 600;
+}
+.period-compare-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.period-compare-heading .icon-button {
+  margin-inline-start: auto;
+}
+.period-compare-three {
+  min-width: 20rem;
+}
+.period-small-multiples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-6);
+}
+.period-small-multiples > * {
+  min-width: 0;
+}
+.period-chapter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  border-left: var(--space-1) solid var(--period-color, var(--border-strong));
+  background: transparent;
+  text-decoration: none;
+}
+.period-chapter-row:hover {
+  background: var(--surface-raised);
+}
+.period-chapter-row:hover strong {
+  text-decoration: underline;
+}
+.period-chapter-row strong {
+  font: 600 var(--headline-s) / 1.2 var(--font-display);
+}
+.period-mobile-facts {
+  margin-top: var(--space-2);
+}
+.period-mobile-facts dl {
+  margin: 0;
+}
+.period-mobile-facts dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: var(--hairline);
+  padding-block: var(--space-1);
+}
+.period-mobile-facts dt,
+.period-mobile-facts dd {
+  margin: 0;
+}
+.period-mobile-facts summary {
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+}
+.periods .notice > p:first-child {
+  margin-block: 0;
+}
+.periods .notice .source-note {
+  margin-block-end: 0;
+}
+.period-compare thead .meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+}
+@media (min-width: 80rem) {
+  .season-strip { gap: var(--space-1); overflow-x: visible; }
+  .season-strip li { flex: 1 1 0; min-width: 0; }
+  .season-strip a { padding: var(--space-2) var(--space-0-5); }
+  .season-strip .catalogue { font-size: var(--label-s); }
+}

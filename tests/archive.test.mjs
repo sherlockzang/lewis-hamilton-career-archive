@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { byCode, byRace, chapters, circuits, eraTotals, honours, issues, races, records, reviewed, seasonStats, snapshot, sources, teams, timeline, wins } from '../src/archive.js';
+import { csv, gridBand, paginate, racePredicate, raceTotals, searchTerm, sortRows, winPredicate } from '../src/model.js';
+import { toHans, toHant } from '../src/hant.js';
+
+function unique(rows, key) {
+  assert.equal(new Set(rows.map(row => row[key])).size, rows.length, 'Duplicate ' + key);
+}
+
+function iso(date) {
+  assert.match(date, /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/);
+  if (date.length === 10) assert.equal(new Date(date + 'T00:00:00Z').toISOString().slice(0, 10), date);
+}
+
+function refs(row) {
+  assert.ok(row.sources?.length, 'Missing sources on ' + row.id);
+  row.sources.forEach(id => assert.ok(Object.hasOwn(sources, id), 'Unknown source ' + id + ' on ' + row.id));
+}
+
+const nonNegative = (row, keys) => keys.forEach(key => {
+  if (row[key] != null) assert.ok(Number.isFinite(row[key]) && row[key] >= 0, key + ' in ' + row.id);
+});
+
+test('all structured records resolve, are unique and use valid sources and nonnegative fields', () => {
+  unique(races, 'id');
+  unique(races, 'code');
+  unique(wins, 'id');
+  unique(wins, 'number');
+  for (const items of [records, timeline, honours, seasonStats, issues]) unique(items, 'id');
+  iso(reviewed);
+  for (const source of Object.values(sources)) {
+    assert.equal(new URL(source.url).protocol, 'https:');
+    iso(source.checked);
+  }
+  for (const row of [...races, ...wins, ...records, ...timeline, ...honours, ...seasonStats]) {
+    refs(row);
+    if (row.date) iso(row.date);
+    if (row.team) assert.ok(Object.hasOwn(teams, row.team), 'Unknown team ' + row.team);
+    if (row.circuit) assert.ok(Object.hasOwn(circuits, row.circuit), 'Unknown circuit ' + row.circuit);
+    if (row.race) assert.ok(Object.hasOwn(byRace, row.race), 'Unknown race ' + row.race);
+    nonNegative(row, ['round', 'grid', 'qualifying', 'position', 'gpPoints', 'sprintPoints', 'points', 'laps', 'raceLaps', 'starts', 'wins', 'poles', 'podiums', 'fastestLaps', 'dnfs', 'number']);
+  }
+});
+
+test('full career ledger matches reconciled 2007-2026 Rd 21 F1 totals and edge cases', () => {
+  assert.equal(races.length, 401);
+  assert.equal(races.filter(r => r.finishType !== 'dns').length, snapshot.starts);
+  assert.equal(wins.length, 106);
+  assert.equal(wins.length, snapshot.wins);
+  assert.equal(races.filter(r => r.win).length, wins.length);
+  assert.equal(races.filter(r => r.pole).length, snapshot.poles);
+  assert.equal(races.filter(r => r.podium).length, snapshot.podiums);
+  assert.equal(races.filter(r => r.fastestLap).length, snapshot.fastestLaps);
+  assert.equal(wins.filter(w => w.grandChelem).length, snapshot.grandChelems);
+
+  // Every win maps bijectively to a winning race
+  for (let i = 0; i < wins.length; i++) {
+    const w = wins[i];
+    const r = byRace[w.race];
+    assert.ok(r, w.id);
+    assert.equal(r.win, true, w.race);
+    assert.equal(r.winNumber, w.number, w.race);
+    assert.equal(byCode[r.code].id, r.id);
+  }
+
+  // Points reconciliation across races, seasons and constructor eras
+  const racePoints = races.reduce((sum, r) => sum + r.points, 0);
+  const seasonPoints = seasonStats.reduce((sum, s) => sum + s.points, 0);
+  const eraPoints = chapters.reduce((sum, ch) => sum + eraTotals[ch.id].points, 0);
+  assert.equal(racePoints, 5285.5);
+  assert.equal(seasonPoints, 5285.5);
+  assert.equal(eraPoints, 5285.5);
+  assert.equal(chapters.reduce((sum, ch) => sum + eraTotals[ch.id].starts, 0), races.length);
+  assert.equal(chapters.reduce((sum, ch) => sum + eraTotals[ch.id].wins, 0), wins.length);
+
+  // Specific FIA rulings and calendar quirks
+  const spain2012 = byRace['2012-05-13-spain'];
+  assert.equal(spain2012.qualifying, null);
+  assert.equal(spain2012.grid, 24);
+  assert.equal(spain2012.pole, false);
+
+  const spa2021 = byRace['2021-08-29-belgium'];
+  assert.equal(spa2021.gpPoints, 7.5);
+
+  for (const dsqId of ['2009-03-29-australia', '2023-10-22-united-states', '2025-03-23-china']) {
+    const r = byRace[dsqId];
+    assert.equal(r.finishType, 'dsq');
+    assert.equal(r.position, null);
+    assert.equal(r.gpPoints, 0);
+  }
+  assert.equal(byRace['2023-10-22-united-states'].sprintPoints, 7);
+  assert.equal(byRace['2025-03-23-china'].sprintPosition, 1);
+  assert.equal(byRace['2025-03-23-china'].sprintPoints, 8);
+
+  assert.equal(races.filter(r => r.season === '2020').length, 16);
+  const bahrain2026 = byRace['2026-10-04-bahrain'];
+  assert.equal(bahrain2026.circuit, 'sepang');
+  assert.equal(bahrain2026.country, 'malaysia');
+  assert.equal(races.filter(r => r.season === '2026').length, 21);
+  assert.equal(seasonStats.find(s => s.season === '2026').status, 'partial');
+});
+
+test('filters, pagination, sorting and race totals preserve zero vs null', () => {
+  const filters = new URLSearchParams('team=ferrari&tier=podium');
+  const ferrariPodiums = races.filter(row => racePredicate(row, filters));
+  assert.equal(ferrariPodiums.length, 7);
+  assert.ok(ferrariPodiums.every(row => row.team === 'ferrari' && row.podium));
+  assert.equal(wins.filter(row => winPredicate(row, new URLSearchParams('chelem=1'))).length, 6);
+  assert.equal(gridBand(0), 'back');
+  assert.equal(gridBand(1), 'pole');
+  assert.deepEqual(sortRows([{ n: null }, { n: 0 }, { n: 2 }], '-n', { n: row => row.n }).map(row => row.n), [2, 0, null]);
+  assert.equal(paginate(races, new URLSearchParams('page=99&per=10')).page, Math.ceil(races.length / 10));
+  const emptyTotals = raceTotals([]);
+  assert.equal(emptyTotals.ppr, null);
+  assert.equal(emptyTotals.wins, 0);
+});
+
+test('CSV preserves empty cells and neutralises spreadsheet formulas', () => {
+  const result = csv([{ id: '=1+1', fastest_lap_time: null, wins: 0, title: 'a"b' }], '?team=ferrari');
+  assert.ok(result.startsWith('\ufeff# Lewis Hamilton Career Archive'));
+  assert.ok(result.endsWith('"\'=1+1",,"0","a""b"'));
+});
+
+test('Traditional Chinese conversion and F1 search aliases resolve accurately', () => {
+  assert.equal(toHant('无隶属关系 · 杆位与冲刺赛'), '無隸屬關係 · 桿位與衝刺賽');
+  assert.equal(toHans('銀石賽道 · 邁凱倫'), '银石赛道 · 迈凯伦');
+  assert.equal(searchTerm('法拉利'), 'ferrari');
+  assert.equal(searchTerm('銀石'), 'silverstone');
+  assert.equal(searchTerm('桿位'), 'pole');
+  assert.ok(races.some(row => racePredicate(row, new URLSearchParams('q=銀石'))));
+  assert.ok(races.some(row => racePredicate(row, new URLSearchParams('q=法拉利'))));
+});

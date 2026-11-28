@@ -1,0 +1,299 @@
+{
+  "f1db": {
+    "id": "f1db",
+    "publisher": "F1DB",
+    "title": "F1DB Formula One Database Release v2026.21.0",
+    "url": "https://github.com/f1db/f1db/releases/tag/v2026.21.0",
+    "scope": [
+      "2007–2026 F1 race results, qualifying, grids, sprints, fastest laps & standings",
+      "2007–2026 全量 F1 正赛、排位、发车、冲刺赛、最快圈速与积分榜主库"
+    ],
+    "checked": "2026-11-27"
+  },
+  "openf1": {
+    "id": "openf1",
+    "publisher": "OpenF1",
+    "title": "OpenF1 API v1 (sessions, session_result, starting_grid, drivers for #44)",
+    "url": "https://api.openf1.org/v1/session_result?driver_number=44",
+    "scope": [
+      "2023–2026 official session results and sprint/starting-grid telemetry",
+      "2023–2026 现代赛季官方分站赛果与冲刺赛/发车顺位交叉核验"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wikiHamilton": {
+    "id": "wikiHamilton",
+    "publisher": "Wikipedia",
+    "title": "Lewis Hamilton",
+    "url": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+    "scope": [
+      "2007–2026 F1 career summary & biographical timeline",
+      "2007–2026 生涯总表与官方生平经历"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wikiAchieve": {
+    "id": "wikiAchieve",
+    "publisher": "Wikipedia",
+    "title": "List of career achievements by Lewis Hamilton",
+    "url": "https://en.wikipedia.org/wiki/List_of_career_achievements_by_Lewis_Hamilton",
+    "scope": [
+      "106 Grand Prix wins, 209 podiums, 105 poles and major awards",
+      "106 场分站胜场、209 次领奖台、105 杆位与重大奖项汇编"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wikiWinners": {
+    "id": "wikiWinners",
+    "publisher": "Wikipedia",
+    "title": "List of Formula One Grand Prix winners",
+    "url": "https://en.wikipedia.org/wiki/List_of_Formula_One_Grand_Prix_winners",
+    "scope": [
+      "All-time Grand Prix win totals cross-check",
+      "F1 历史分站胜场榜单交叉核验"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wikiPoles": {
+    "id": "wikiPoles",
+    "publisher": "Wikipedia",
+    "title": "List of Formula One polesitters",
+    "url": "https://en.wikipedia.org/wiki/List_of_Formula_One_polesitters",
+    "scope": [
+      "All-time Formula One pole position cross-check",
+      "F1 历史杆位榜单交叉核验"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wikiRecords": {
+    "id": "wikiRecords",
+    "publisher": "Wikipedia",
+    "title": "List of Formula One driver records",
+    "url": "https://en.wikipedia.org/wiki/List_of_Formula_One_driver_records",
+    "scope": [
+      "All-time Formula One driver records and prior benchmarks",
+      "F1 历史车手纪录与前纪录保持者对照"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2007": {
+    "id": "wiki2007",
+    "publisher": "Wikipedia",
+    "title": "2007 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2007_Formula_One_World_Championship",
+    "scope": [
+      "2007 Grand Prix calendar, qualifying, sprints and standings",
+      "2007 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2008": {
+    "id": "wiki2008",
+    "publisher": "Wikipedia",
+    "title": "2008 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2008_Formula_One_World_Championship",
+    "scope": [
+      "2008 Grand Prix calendar, qualifying, sprints and standings",
+      "2008 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2009": {
+    "id": "wiki2009",
+    "publisher": "Wikipedia",
+    "title": "2009 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2009_Formula_One_World_Championship",
+    "scope": [
+      "2009 Grand Prix calendar, qualifying, sprints and standings",
+      "2009 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2010": {
+    "id": "wiki2010",
+    "publisher": "Wikipedia",
+    "title": "2010 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2010_Formula_One_World_Championship",
+    "scope": [
+      "2010 Grand Prix calendar, qualifying, sprints and standings",
+      "2010 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2011": {
+    "id": "wiki2011",
+    "publisher": "Wikipedia",
+    "title": "2011 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2011_Formula_One_World_Championship",
+    "scope": [
+      "2011 Grand Prix calendar, qualifying, sprints and standings",
+      "2011 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2012": {
+    "id": "wiki2012",
+    "publisher": "Wikipedia",
+    "title": "2012 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2012_Formula_One_World_Championship",
+    "scope": [
+      "2012 Grand Prix calendar, qualifying, sprints and standings",
+      "2012 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2013": {
+    "id": "wiki2013",
+    "publisher": "Wikipedia",
+    "title": "2013 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2013_Formula_One_World_Championship",
+    "scope": [
+      "2013 Grand Prix calendar, qualifying, sprints and standings",
+      "2013 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2014": {
+    "id": "wiki2014",
+    "publisher": "Wikipedia",
+    "title": "2014 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2014_Formula_One_World_Championship",
+    "scope": [
+      "2014 Grand Prix calendar, qualifying, sprints and standings",
+      "2014 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2015": {
+    "id": "wiki2015",
+    "publisher": "Wikipedia",
+    "title": "2015 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2015_Formula_One_World_Championship",
+    "scope": [
+      "2015 Grand Prix calendar, qualifying, sprints and standings",
+      "2015 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2016": {
+    "id": "wiki2016",
+    "publisher": "Wikipedia",
+    "title": "2016 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2016_Formula_One_World_Championship",
+    "scope": [
+      "2016 Grand Prix calendar, qualifying, sprints and standings",
+      "2016 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2017": {
+    "id": "wiki2017",
+    "publisher": "Wikipedia",
+    "title": "2017 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2017_Formula_One_World_Championship",
+    "scope": [
+      "2017 Grand Prix calendar, qualifying, sprints and standings",
+      "2017 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2018": {
+    "id": "wiki2018",
+    "publisher": "Wikipedia",
+    "title": "2018 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2018_Formula_One_World_Championship",
+    "scope": [
+      "2018 Grand Prix calendar, qualifying, sprints and standings",
+      "2018 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2019": {
+    "id": "wiki2019",
+    "publisher": "Wikipedia",
+    "title": "2019 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2019_Formula_One_World_Championship",
+    "scope": [
+      "2019 Grand Prix calendar, qualifying, sprints and standings",
+      "2019 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2020": {
+    "id": "wiki2020",
+    "publisher": "Wikipedia",
+    "title": "2020 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2020_Formula_One_World_Championship",
+    "scope": [
+      "2020 Grand Prix calendar, qualifying, sprints and standings",
+      "2020 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2021": {
+    "id": "wiki2021",
+    "publisher": "Wikipedia",
+    "title": "2021 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2021_Formula_One_World_Championship",
+    "scope": [
+      "2021 Grand Prix calendar, qualifying, sprints and standings",
+      "2021 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2022": {
+    "id": "wiki2022",
+    "publisher": "Wikipedia",
+    "title": "2022 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2022_Formula_One_World_Championship",
+    "scope": [
+      "2022 Grand Prix calendar, qualifying, sprints and standings",
+      "2022 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2023": {
+    "id": "wiki2023",
+    "publisher": "Wikipedia",
+    "title": "2023 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2023_Formula_One_World_Championship",
+    "scope": [
+      "2023 Grand Prix calendar, qualifying, sprints and standings",
+      "2023 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2024": {
+    "id": "wiki2024",
+    "publisher": "Wikipedia",
+    "title": "2024 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2024_Formula_One_World_Championship",
+    "scope": [
+      "2024 Grand Prix calendar, qualifying, sprints and standings",
+      "2024 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2025": {
+    "id": "wiki2025",
+    "publisher": "Wikipedia",
+    "title": "2025 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2025_Formula_One_World_Championship",
+    "scope": [
+      "2025 Grand Prix calendar, qualifying, sprints and standings",
+      "2025 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  },
+  "wiki2026": {
+    "id": "wiki2026",
+    "publisher": "Wikipedia",
+    "title": "2026 Formula One World Championship",
+    "url": "https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship",
+    "scope": [
+      "2026 Grand Prix calendar, qualifying, sprints and standings",
+      "2026 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
+    ],
+    "checked": "2026-11-27"
+  }
+}

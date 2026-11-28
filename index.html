@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="An independent trilingual archive of Lewis Hamilton’s Formula One career, with sourced Grand Prix records, wins, poles, circuits, seasons and analysis.">
+    <meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0A0D12" media="(prefers-color-scheme: dark)">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/ibm-plex-sans-condensed/files/ibm-plex-sans-condensed-latin-600-normal.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>Lewis Hamilton Career Archive</title>
+    <script>
+      try {
+        const params = new URLSearchParams(location.search);
+        const locale = params.get('lang') || localStorage.getItem('lh-locale');
+        document.documentElement.lang = locale === 'en-GB' ? 'en-GB' : (locale === 'zh-TW' || locale === 'zh-Hant' || locale === 'zh-HK') ? 'zh-TW' : 'zh-CN';
+        const theme = localStorage.getItem('lh-theme');
+        document.documentElement.dataset.theme = theme === 'light' || theme === 'dark' ? theme :
+          matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
