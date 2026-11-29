@@ -286,12 +286,14 @@ function TimelineBrush({ rows, from, to, update }) {
   </div>;
 }
 
+const finishedIn = (from, to = Infinity) => row => !row.dnf && row.position != null && row.position >= from && row.position <= to;
+
 const finishBuckets = [
-  ['P1', r => r.position === 1],
-  ['P2–3', r => r.position === 2 || r.position === 3],
-  ['P4–6', r => r.position >= 4 && r.position <= 6],
-  ['P7–10', r => r.position >= 7 && r.position <= 10],
-  ['P11+', r => r.position != null && r.position > 10],
+  ['P1', finishedIn(1, 1)],
+  ['P2–3', finishedIn(2, 3)],
+  ['P4–6', finishedIn(4, 6)],
+  ['P7–10', finishedIn(7, 10)],
+  ['P11+', finishedIn(11)],
   ['DNF/DSQ', r => r.dnf || r.finishType === 'dsq']
 ];
 

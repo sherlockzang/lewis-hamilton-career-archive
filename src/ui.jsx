@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Download, ExternalLink, SlidersHorizontal, X } from 'lucide-react';
 import { byRace, circuits, races, records, reviewed, sources, teams, wins } from './archive.js';
-import { circuitLabel, circuitZhNames, finishTiers, gpLabel, gridDisplay, pointsLabel, posDisplay, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
+import { circuitLabel, circuitZhNames, finishTiers, gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
 import { csv, gridBand, paginate, raceFilters, racePath, circuitPath, seasonPath, selected, sortRows, winFilters, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 
@@ -104,7 +104,7 @@ export function WinNo({ win }) {
 
 export function FinishBadge({ row, link = true }) {
   const { t } = useLocale();
-  const text = posDisplay(row.position, row.positionText, t);
+  const text = raceOutcome(row, t);
   const cls = row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D';
   const body = <span className={'result-pill ' + cls}>{text}</span>;
   return link ? <Link href={racePath(row)} className="score">{body}</Link> : body;
@@ -366,7 +366,7 @@ export function RaceRow({ row }) {
   const { t, zh, date, hant } = useLocale();
   const c = circuits[row.circuit];
   const milestone = raceMilestoneLabel(row.id, t);
-  const posText = posDisplay(row.position, row.positionText, t);
+  const posText = raceOutcome(row, t);
   const resCls = row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D';
   return <Link className="match-card" href={racePath(row)}>
     <span className="match-card-meta">
@@ -448,9 +448,9 @@ export const raceExport = row => ({
   race_id: row.id, code: row.code, date: row.date, season: row.season, round: row.round,
   grand_prix: row.gp, circuit: circuits[row.circuit]?.name || row.circuit, constructor: teams[row.team]?.name || row.team,
   chassis: row.chassis, grid: row.grid, qualifying: row.qualifying, position: row.positionText,
-  status: row.status, points: row.points, pole: row.pole ? 1 : 0, podium: row.podium ? 1 : 0,
+  status: row.status, dnf: row.dnf, points: row.points, pole: row.pole ? 1 : 0, podium: row.podium ? 1 : 0,
   win: row.win ? 1 : 0, fastest_lap: row.fastestLap ? 1 : 0, sprint_pos: row.sprintPosition, sprint_pts: row.sprintPoints,
-  teammate: row.teammate, teammate_pos: row.teammatePositionText
+  teammate: row.teammate, teammate_qualifying: row.teammateQualifying, teammate_pos: row.teammatePositionText
 });
 
 export const winExport = win => {

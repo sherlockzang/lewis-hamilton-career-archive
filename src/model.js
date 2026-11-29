@@ -150,6 +150,31 @@ export function paginate(rows, params) {
   return { rows: rows.slice(start, start + per), page, max, start, per, count: rows.length };
 }
 
+function comparePositions(rows, positions) {
+  let ahead = 0;
+  let behind = 0;
+  for (const row of rows) {
+    const [hamilton, teammate] = positions(row);
+    if (hamilton == null || teammate == null) continue;
+    if (hamilton < teammate) ahead++;
+    if (hamilton > teammate) behind++;
+  }
+  return ahead + behind ? `${ahead}–${behind}` : null;
+}
+
+const gridRank = position => position === 0 ? Infinity : position;
+
+export function teammateHeadToHead(rows) {
+  return {
+    qualifying: comparePositions(rows, row => [row.qualifying, row.teammateQualifying]),
+    grid: comparePositions(rows, row => [gridRank(row.grid), gridRank(row.teammateGrid)]),
+    finish: comparePositions(
+      rows.filter(row => !row.dnf && !row.teammateClassifiedRetirement),
+      row => [row.position, row.teammatePosition]
+    )
+  };
+}
+
 export function raceTotals(rows) {
   const starts = rows.filter(r => r.finishType !== 'dns').length;
   const winsCount = rows.filter(r => r.win).length;

@@ -2087,7 +2087,7 @@
     "teamNumber": 84,
     "seasonNumber": 2,
     "circuitNumber": 5,
-    "margin": "+1.173",
+    "margin": "+0.647",
     "p2Driver": "Oscar Piastri",
     "p2Team": "mclaren",
     "grandChelem": false,
@@ -2098,7 +2098,8 @@
       "wiki2024",
       "openf1",
       "wikiAchieve",
-      "wikiWinners"
+      "wikiWinners",
+      "fiaBelgium2024"
     ]
   },
   {

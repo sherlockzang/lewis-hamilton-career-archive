@@ -3,6 +3,7 @@ import racesData from './data/races.json' with { type: 'json' };
 import winsData from './data/wins.json' with { type: 'json' };
 import circuitsData from './data/circuits.json' with { type: 'json' };
 import seasonStatsData from './data/seasonStats.json' with { type: 'json' };
+import teammateSessions from './data/teammateSessions.json' with { type: 'json' };
 
 export { sources, reviewed } from './sources.js';
 
@@ -25,6 +26,7 @@ export const snapshot = {
   poles: 105,
   podiums: 209,
   fastestLaps: 70,
+  dnfs: 35,
   points: 5285.5,
   sprintStarts: 30,
   sprintWins: 1,
@@ -65,19 +67,27 @@ export const chapters = [
     name: ['Ferrari', 'Ferrari 法拉利'],
     date: '2025–',
     url: '/career/ferrari',
-    intro: ['A scarlet chapter at Maranello: 2025 China Sprint victory, maiden Ferrari GP win in Barcelona and 105th career pole.', '马拉内罗的红衣新章：2025 中国站冲刺赛首胜，2026 巴塞罗那斩获法拉利正赛首胜并拿下第 105 杆。']
+    intro: ['A scarlet chapter at Maranello: Sprint victory in China in 2025, a first Ferrari Grand Prix win in Barcelona in 2026, and career pole No. 105 in Mexico City.', '马拉内罗的红衣新章。2025 年在中国站赢得冲刺赛，2026 年在巴塞罗那为法拉利赢得首场正赛，并在墨西哥城拿下生涯第 105 杆。']
   }
 ];
 
-export const seasonStats = seasonStatsData;
+export const races = racesData.map(row => ({
+  ...row,
+  teammateQualifying: teammateSessions[row.id]?.qualifying ?? null,
+  teammateClassifiedRetirement: teammateSessions[row.id]?.classifiedRetirement ?? false
+}));
+
+export const seasonStats = seasonStatsData.map(row => ({
+  ...row,
+  dsqs: races.filter(race => race.season === row.season && race.team === row.team && race.finishType === 'dsq').length
+}));
 
 export const eraTotals = {
-  mclaren: { starts: 110, wins: 21, poles: 26, podiums: 49, fastestLaps: 12, dnfs: 15, points: 913, titles: 1, asOf: '2012-11-25', sources: ['f1db', 'mclaren', 'wikiHamilton'] },
-  mercedes: { starts: 246, wins: 84, poles: 78, podiums: 153, fastestLaps: 55, dnfs: 13, points: 3949.5, titles: 6, asOf: '2024-12-08', sources: ['f1db', 'mercedes', 'wikiHamilton'] },
+  mclaren: { starts: 110, wins: 21, poles: 26, podiums: 49, fastestLaps: 12, dnfs: 18, points: 913, titles: 1, asOf: '2012-11-25', sources: ['f1db', 'mclaren', 'wikiHamilton'] },
+  mercedes: { starts: 246, wins: 84, poles: 78, podiums: 153, fastestLaps: 55, dnfs: 14, points: 3949.5, titles: 6, asOf: '2024-12-08', sources: ['f1db', 'mercedes', 'wikiHamilton'] },
   ferrari: { starts: 45, wins: 1, poles: 1, podiums: 7, fastestLaps: 3, dnfs: 3, points: 423, titles: 0, asOf: '2026-11-22', sources: ['f1db', 'ferrari', 'openf1', 'wikiHamilton'] }
 };
 
-export const races = racesData;
 export const byRace = Object.fromEntries(races.map(row => [row.id, row]));
 export const byCode = Object.fromEntries(races.map(row => [row.code, row]));
 export const raceBy = number => byCode[`LH-R-${String(number).padStart(4, '0')}`];
@@ -111,7 +121,7 @@ export const records = [
     'all-time-poles-105',
     ['Most pole positions in F1 history', 'F1 历史杆位总数纪录'],
     '2026-11-01', 'ferrari', 105, '2026-11-01-mexico',
-    ['f1db', 'wikiPoles', 'wikiRecords', 'openf1'],
+    ['f1db', 'wikiPoles', 'wikiRecords', 'openf1', 'f1CareerRecords2026'],
     ['Passed Michael Schumacher’s 68 poles at Monza 2017 and reached pole No. 105 at the 2026 Mexican Grand Prix.', '2017 年在蒙扎突破舒马赫的 68 杆大关后持续领跑，2026 年墨西哥站再夺生涯第 105 个官方杆位。'],
     'record',
     { unit: ['poles', '个杆位'], benchmark: ['Michael Schumacher · 68', '原纪录：Michael Schumacher · 68 杆'] }
@@ -120,8 +130,8 @@ export const records = [
     'all-time-podiums-209',
     ['Most podium finishes in F1 history', 'F1 历史领奖台总数纪录'],
     '2026-11-01', 'ferrari', 209, '2026-11-01-mexico',
-    ['f1db', 'wikiAchieve', 'wikiRecords'],
-    ['Passed Michael Schumacher’s 155 podiums in 2020, became the first F1 driver past 200 at Silverstone 2024, and reached podium No. 209 in Mexico City.', '2020 年超越舒马赫的 155 次登台纪录，2024 年银石达成历史首位 200+ 登台车手，2026 年墨西哥站将纪录扩大至第 209 次。'],
+    ['f1db', 'mercedesPodium200', 'wikiRecords'],
+    ['Passed Michael Schumacher’s 155 podiums in 2020, became the first F1 driver to reach 200 at the 2024 Hungarian Grand Prix, one race after podium No. 199 at Silverstone, and reached podium No. 209 in Mexico City.', '2020 年超越舒马赫的 155 次登台纪录，2024 年在银石拿到第 199 次领奖台，随后在匈牙利站成为 F1 首位达到 200 次领奖台的车手，2026 年墨西哥站将纪录扩大至第 209 次。'],
     'record',
     { unit: ['podiums', '次登台'], benchmark: ['Michael Schumacher · 155', '原纪录：Michael Schumacher · 155 次'] }
   ),
@@ -130,9 +140,9 @@ export const records = [
     ['Most championship points scored', 'F1 历史总积分纪录'],
     '2026-11-22', 'ferrari', 5285.5, '2026-11-22-las-vegas',
     ['f1db', 'wikiRecords', 'openf1'],
-    ['Through Las Vegas 2026, Hamilton has accumulated 5,285.5 World Championship points across 354 points-scoring weekends (5,195.5 GP + 90 Sprint).', '截至 2026 拉斯维加斯站，汉密尔顿已在 354 站有得分的周末累计斩获 5,285.5 个世界锦标赛积分（正赛 5,195.5 + 冲刺赛 90），遥居历史第一。'],
+    ['Through Las Vegas 2026, Hamilton has accumulated 5,285.5 World Championship points across 354 points-scoring weekends (348 with Grand Prix points and six with points from the Sprint only). The total includes 5,195.5 Grand Prix points and 90 Sprint points.', '截至 2026 拉斯维加斯站，汉密尔顿已在 354 站有得分的周末累计斩获 5,285.5 个世界锦标赛积分，位居历史第一。其中 348 站正赛得分，6 站只在冲刺赛得分。总积分由正赛 5,195.5 分和冲刺赛 90 分组成。'],
     'record',
-    { unit: ['pts', '分'], benchmark: ['354 points-scoring weekends', '历史得分场次亦第一（354 场）'] }
+    { unit: ['pts', '分'], benchmark: ['354 points-scoring weekends', '354 个得分周末（含只在冲刺赛得分的周末）'] }
   ),
   record(
     'silverstone-9-wins',
@@ -308,8 +318,8 @@ export const issues = [
     id: 'C-004',
     status: 'resolved',
     title: ['2021–2022 Sprint grid vs official Pole statistics', '2021–2022 年早期冲刺赛周末的官方杆位归属'],
-    text: ['During the six Sprint weekends in 2021 (GBR, ITA, SAP) and 2022 (EMI, AUT, SAP), Friday qualifying determined the statistical Pole Position trophy (awarded to Hamilton at Silverstone 2021), while Saturday Sprint finishing order set Sunday’s starting grid (Silverstone grid: P2; Brazil 2021 qualifying DSQ -> Sprint P20-to-P5 -> Grid P10 after ICE penalty).', '2021 年（英、意、圣保罗）与 2022 年共 6 个早期冲刺赛试点站中，官方「杆位」记予周五排位第一名，周六冲刺赛结果再叠加罚退决定周日正赛起步顺位（如 2021 圣保罗站排位取消->冲刺赛 P20 追至 P5->换内燃机罚退 5 位自第 10 位正赛起步并夺冠）。'],
-    sources: ['f1db', 'fiaPortal', 'wiki2021']
+    text: ['In 2021 the Sprint result and applicable penalties set the Grand Prix grid and its pole position. At Silverstone, Hamilton was fastest in Friday qualifying and started the Grand Prix second after Verstappen won the Sprint and claimed pole. In 2022 the Friday qualifying winner received pole honours while the Sprint result still set the Grand Prix grid, subject to penalties.', '2021 年，冲刺赛结果和罚退共同决定正赛发车顺位及杆位。英国站汉密尔顿周五排位第一，维斯塔潘赢得冲刺赛并取得正赛杆位，汉密尔顿正赛从第二位起步。2022 年改由周五排位第一获得杆位荣誉，正赛发车顺位仍由冲刺赛结果和罚退决定。'],
+    sources: ['f1db', 'f1Pole2021', 'f1Sprint2022']
   },
   {
     id: 'C-005',

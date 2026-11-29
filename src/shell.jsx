@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ChartColumn, ChevronDown, ClipboardList, Compass, Flag, House, Menu, Search, Settings, SunMoon, Trophy } from 'lucide-react';
 import { byRace, circuits, honours, races, records, reviewed, seasonStats, teams, wins } from './archive.js';
+import { currentRelease } from './changelog.js';
 import { hasSeenGuide, markGuideSeen, SiteGuide } from './guide.jsx';
 import { gpLabel, seasonLabel, useLocale, winLabel } from './locale.jsx';
 import { circuitPath, racePath, raceText, scoped, searchTerm, seasonPath, winPath } from './model.js';
@@ -242,7 +243,7 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
       {children}
     </main>
     <footer className="footer container"><nav className="footer-essentials" aria-label={t('Archive information', '档案信息')}>{['/data/coverage', '/data/sources', '/data/methodology', '/about'].map(href => <span key={href}>{links(href)}</span>)}</nav><div className="legal">
-      <p className="catalogue">{t('Records checked', '档案核对于')} {date(reviewed)} · v0.1.0</p>
+      <p className="catalogue">{t('Records checked', '档案核对于')} {date(reviewed)} · <Link href={'/data/changelog#v' + currentRelease.version}>v{currentRelease.version}</Link></p>
       <p>{t('Independent, non-commercial archive. Not affiliated with Sir Lewis Hamilton, McLaren Racing, Mercedes-AMG Petronas F1 Team, Scuderia Ferrari, the FIA or Formula One Management.', '本站为独立、非商业档案，与 Sir Lewis Hamilton、McLaren、Mercedes-AMG Petronas、Scuderia Ferrari、FIA 及 F1 官方组织无任何隶属关系。')}</p>
     </div></footer>
     <nav className="mobile-tabs" aria-label={t('Mobile navigation', '移动端导航')}>{navItems.map(([href, Icon, label]) => <Link key={href} href={href} restore aria-current={isActive(path, href) ? 'page' : undefined}><span className="tab-icon"><Icon size={20} aria-hidden="true" /></span>{label}</Link>)}<button onClick={() => setMenu(true)}><span className="tab-icon"><Menu size={20} aria-hidden="true" /></span>{t('Menu', '菜单')}</button></nav>

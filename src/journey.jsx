@@ -141,16 +141,16 @@ const JOURNEY_CHAPTERS = [
         id: 'singapore-2012', date: '2012-09-23', kind: 'dnf', team: 'mclaren',
         raceId: '2012-09-23-singapore',
         reboundRaceId: '2012-11-18-united-states',
-        setbackDetail: ['Gearbox DNF while leading · 5 retirements in 2012', '新加坡领跑时变速箱突发故障退赛 · 赛季第 5 次退赛中的关键转折'],
+        setbackDetail: ['Gearbox DNF while leading · fourth of six retirements in 2012', '新加坡领跑时因变速箱故障退赛 · 赛季第 4 次退赛，全年共 6 次'],
         returnDate: '2012-11-18',
         daysGap: 56,
         daysNote: ['final McLaren win at Austin', '奥斯汀拿下告别迈凯伦的最后胜利'],
         title: ['Singapore gearbox failure while leading precipitates departure from McLaren', '新加坡领跑爆变速箱：迈凯伦生涯最后一年接连故障促成离队'],
         text: [
-          'Controlling the 2012 Singapore GP comfortably from pole, a gearbox failure forces Hamilton to pull off on lap 23. Combined with pit-stop errors, an excluded Spanish pole and another retirement from the lead in Abu Dhabi, Hamilton announces his seismic move to Mercedes for 2013 days later.',
-          '从新加坡杆位起步遥遥领先，第 23 圈变速箱突发故障被迫熄火退赛。全年西班牙排位被取消、维修站失误及阿布扎比领跑再退的接连打击，促使他在几天后官宣离开培养自己 14 年的迈凯伦，加盟被外界普遍看低的梅赛德斯。'
+          'Controlling the 2012 Singapore GP comfortably from pole, a gearbox failure forces Hamilton to pull off on lap 23. McLaren’s season had already been disrupted by pit-stop errors and his exclusion from qualifying in Spain. His move to Mercedes for 2013 was announced on 28 September. He later retired from the lead in Abu Dhabi on 4 November.',
+          '从新加坡杆位起步遥遥领先，第 23 圈变速箱突发故障被迫熄火退赛。迈凯伦此前已遭遇西班牙站排位成绩被取消和进站失误。9 月 28 日，汉密尔顿宣布将在 2013 年加盟梅赛德斯。11 月 4 日，他又在阿布扎比站领跑时退赛。'
         ],
-        sources: ['f1db', 'wiki2012']
+        sources: ['f1db', 'f1Results2012', 'mercedesMove2012']
       }
     ]
   },

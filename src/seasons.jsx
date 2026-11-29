@@ -22,7 +22,8 @@ const cols = t => [
   ['poles', t('Poles', '杆位'), row => row.poles],
   ['podiums', t('Podiums', '领奖台'), row => row.podiums],
   ['fastestLaps', t('Fastest laps', '最快圈'), row => row.fastestLaps],
-  ['dnfs', t('DNFs / DSQ', '退赛 / 取消'), row => row.dnfs],
+  ['dnfs', t('DNFs', '退赛'), row => row.dnfs],
+  ['dsqs', t('Disqualifications', '取消成绩'), row => row.dsqs],
   ['points', t('Points', '积分'), row => row.points, 1],
   ['championshipPos', t('WDC rank', '年终/当前排名'), row => row.championshipPos],
   ['winRate', t('Win %', '胜率 %'), winRate, 1],
@@ -70,7 +71,8 @@ export function StatRows({ data, index = false, picks = [], toggle }) {
     { key: 'poles', label: t('Poles', '杆位'), numeric: true, value: row => row.poles },
     { key: 'podiums', label: t('Podiums', '领奖台'), numeric: true, value: row => row.podiums },
     { key: 'fastestLaps', label: 'FL', numeric: true, value: row => row.fastestLaps },
-    { key: 'dnfs', label: 'DNF', numeric: true, value: row => row.dnfs },
+    { key: 'dnfs', label: t('DNFs', '退赛'), numeric: true, value: row => row.dnfs },
+    { key: 'dsqs', label: t('DSQs', '取消成绩'), numeric: true, value: row => row.dsqs },
     { key: 'points', label: t('Points', '积分'), numeric: true, value: row => row.points, render: row => <strong>{pointsLabel(row.points)}</strong> },
     { key: 'championshipPos', label: 'WDC', numeric: true, value: row => row.championshipPos, render: row => row.championshipPos === 1 ? <span className="brass">★ P1</span> : row.championshipPos != null ? `P${row.championshipPos}` : '—' },
     { key: 'source', label: t('Source', '来源'), render: row => <SourceNote ids={row.sources} asOf={row.asOf || reviewed} /> }
@@ -249,7 +251,9 @@ export function SeasonDetail({ id }) {
         [t('Starts', '正赛发车'), num(stat.starts)],
         [t('Wins', '分站冠军'), num(stat.wins)],
         [t('Poles', '杆位'), num(stat.poles)],
-        [t('Podiums', '领奖台'), num(stat.podiums)]
+        [t('Podiums', '领奖台'), num(stat.podiums)],
+        [t('DNFs', '退赛'), num(stat.dnfs)],
+        [t('Disqualifications', '取消成绩'), num(stat.dsqs)]
       ]} ids={stat.sources} asOf={stat.asOf || reviewed} />}
       {teammate && <Notice>
         {t(`Teammate benchmark: ${teammate} — ${pointsLabel(stat.teammatePoints)} pts (WDC P${stat.teammatePos ?? '—'}).`, `同队队友对比：${teammate} — ${pointsLabel(stat.teammatePoints)} 分（排名 P${stat.teammatePos ?? '—'}）。`)}
@@ -299,7 +303,7 @@ export function SeasonCompare() {
             {visibleRows.map(([key, label, value, digits]) => {
               const numbers = stats.map(r => r ? value(r) : null);
               const comparable = numbers.filter(Number.isFinite);
-              const best = comparable.length > 1 ? (['dnfs', 'championshipPos'].includes(key) ? Math.min(...comparable) : Math.max(...comparable)) : null;
+              const best = comparable.length > 1 ? (['dnfs', 'dsqs', 'championshipPos'].includes(key) ? Math.min(...comparable) : Math.max(...comparable)) : null;
               const singleBest = comparable.filter(n => n === best).length === 1;
               return <tr key={key}><th scope="row">{label}</th>
                 {numbers.map((n, i) => <td key={ids[i]} className={n === best && singleBest ? 'period-best' : ''}>

@@ -3,7 +3,7 @@ import { byRace, chapters, eraTotals, honours, races, records, reviewed, seasonS
 import { Barcode, ChartFrame } from './charts.jsx';
 import { pointsLabel, seasonLabel, useLocale } from './locale.jsx';
 import { ArchivePhoto } from './media.jsx';
-import { raceSources, scoped, seasonPath } from './model.js';
+import { raceSources, scoped, seasonPath, teammateHeadToHead } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { NextLink, PageHeader, Rows, Section, Segment, SourceNote, Stats, Team } from './ui.jsx';
 import { PeriodHonours, PeriodRaces, PeriodRecords, PeriodTabs, PeriodWins, StatRows } from './seasons.jsx';
@@ -68,19 +68,17 @@ function EraSeasons({ id, rows }) {
 }
 
 function TeammateH2H({ rows, seasonRows }) {
-  const { t, num } = useLocale();
+  const { t } = useLocale();
   const grouped = Object.entries(Object.groupBy(rows.filter(r => r.teammate), r => r.teammate)).map(([name, list]) => {
-    const bothQual = list.filter(r => r.grid != null && r.teammateGrid != null);
-    const qualAhead = bothQual.filter(r => (r.qualifying ?? r.grid) < r.teammateGrid).length;
-    const bothRace = list.filter(r => r.position != null && r.teammatePosition != null);
-    const raceAhead = bothRace.filter(r => r.position < r.teammatePosition).length;
+    const headToHead = teammateHeadToHead(list);
     const seasons = [...new Set(list.map(r => r.season))].sort();
     return {
       id: name, teammate: name,
       seasons: seasons.length > 1 ? `${seasons[0]}–${seasons.at(-1)}` : seasons[0],
       races: list.length,
-      qualH2H: bothQual.length ? `${qualAhead}–${bothQual.length - qualAhead}` : '—',
-      raceH2H: bothRace.length ? `${raceAhead}–${bothRace.length - raceAhead}` : '—',
+      qualH2H: headToHead.qualifying ?? '—',
+      gridH2H: headToHead.grid ?? '—',
+      raceH2H: headToHead.finish ?? '—',
       pts: pointsLabel(list.reduce((s, r) => s + (r.points ?? 0), 0)),
       tmPts: pointsLabel(seasonRows.filter(s => s.teammate === name).reduce((sum, s) => sum + (s.teammatePoints ?? 0), 0))
     };
@@ -89,7 +87,8 @@ function TeammateH2H({ rows, seasonRows }) {
     { key: 'teammate', label: t('Teammate', '队友'), value: r => r.teammate },
     { key: 'seasons', label: t('Seasons', '赛季'), value: r => r.seasons },
     { key: 'races', label: t('Races together', '同队场次'), numeric: true, value: r => r.races },
-    { key: 'qualH2H', label: t('Quali/Grid H2H', '排位/起步胜负'), numeric: true, value: r => r.qualH2H },
+    { key: 'qualH2H', label: t('Qualifying H2H', '排位赛交锋'), numeric: true, value: r => r.qualH2H },
+    { key: 'gridH2H', label: t('GP grid H2H', '正赛发车交锋'), numeric: true, value: r => r.gridH2H },
     { key: 'raceH2H', label: t('Two-car finish H2H', '双车完赛胜负'), numeric: true, value: r => r.raceH2H },
     { key: 'pts', label: t('Hamilton pts', '汉密尔顿积分'), numeric: true, value: r => r.pts },
     { key: 'tmPts', label: t('Teammate pts', '队友积分'), numeric: true, value: r => r.tmPts }
@@ -127,6 +126,7 @@ export function Era({ id }) {
         [t('Wins', '分站冠军'), num(stats.wins)],
         [t('Poles', '杆位'), num(stats.poles)],
         [t('Podiums', '领奖台'), num(stats.podiums)],
+        [t('DNFs', '退赛'), num(stats.dnfs)],
         [t('Points', '累计积分'), pointsLabel(stats.points)],
         [t('World titles', '车手总冠军'), num(stats.titles)]
       ]} ids={stats.sources} asOf={stats.asOf || reviewed} />
@@ -137,7 +137,9 @@ export function Era({ id }) {
       <StatRows data={seasonRows.toSorted((a, b) => b.season.localeCompare(a.season))} />
     </Section>
     <Section label={t('Teammate head-to-head', '同队队友对比')} id="era-teammates">
+      <p className="meta">{t('Scores show Hamilton ahead–behind. Pit-lane starts rank behind numbered grid positions. Ties and unavailable pairings are excluded. The race comparison requires both drivers to finish.', '比分按汉密尔顿领先–落后显示。维修区发车排在有编号的发车位之后。平局及缺少任一方数据的场次不计。正赛交锋只比较双方均完赛的场次。')}</p>
       <TeammateH2H rows={rows} seasonRows={seasonRows} />
+      <SourceNote ids={['f1db']} asOf={reviewed} />
     </Section>
     <Section label={t('Victories', '分站冠军')} id="era-wins" action={<NextLink href={scoped('/wins', 'team', id)}>{t('Open win archive', '查看全部胜场')}</NextLink>}>
       <PeriodWins rows={winRows.slice(0, 10)} />

@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { circuitZhNames } from '../src/names.js';
+import { correctRace, correctVictory } from '../src/data/corrections.js';
 
 const rawDir = '/Users/sherlockzang/.gemini/antigravity/scratch/hamilton-data-collection/output';
 const outDir = resolve(new URL('../src/data', import.meta.url).pathname);
@@ -51,24 +52,29 @@ const circuits = Object.fromEntries(
   ])
 );
 
-const races = rawRaces.map(r => {
+const races = rawRaces.map(correctRace).map(r => {
   if (r.id === '2026-06-14-barcelona-catalunya' || r.id === '2026-11-01-mexico') {
     return { ...r, milestone: true };
   }
   return r;
 });
 
-const wins = rawWins.map(w => {
+const wins = rawWins.map(correctVictory).map(w => {
   if (w.number === 106) return { ...w, milestone: true };
   return w;
 });
+
+const seasonStats = rawSeasonStats.map(row => ({
+  ...row,
+  dnfs: races.filter(race => race.season === row.season && race.team === row.team && race.dnf).length
+}));
 
 await mkdir(outDir, { recursive: true });
 await Promise.all([
   writeFile(resolve(outDir, 'races.json'), JSON.stringify(races, null, 2) + '\n'),
   writeFile(resolve(outDir, 'wins.json'), JSON.stringify(wins, null, 2) + '\n'),
   writeFile(resolve(outDir, 'circuits.json'), JSON.stringify(circuits, null, 2) + '\n'),
-  writeFile(resolve(outDir, 'seasonStats.json'), JSON.stringify(rawSeasonStats, null, 2) + '\n'),
+  writeFile(resolve(outDir, 'seasonStats.json'), JSON.stringify(seasonStats, null, 2) + '\n'),
   writeFile(resolve(outDir, 'extraSources.json'), JSON.stringify(extraSources, null, 2) + '\n')
 ]);
 

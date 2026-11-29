@@ -2319,10 +2319,10 @@
     "position": 12,
     "positionText": "12",
     "classified": true,
-    "status": "Finished",
-    "finishType": "outside",
-    "dnf": false,
-    "dnfReason": null,
+    "status": "Accident",
+    "finishType": "dnf",
+    "dnf": true,
+    "dnfReason": "Accident",
     "gpPoints": 0,
     "sprintGrid": null,
     "sprintPosition": null,
@@ -2348,7 +2348,8 @@
     "milestone": false,
     "sources": [
       "f1db",
-      "wiki2009"
+      "wiki2009",
+      "f1Italy2009"
     ]
   },
   {
@@ -2760,10 +2761,10 @@
     "position": 14,
     "positionText": "14",
     "classified": true,
-    "status": "Finished",
-    "finishType": "outside",
-    "dnf": false,
-    "dnfReason": null,
+    "status": "Accident",
+    "finishType": "dnf",
+    "dnf": true,
+    "dnfReason": "Accident",
     "gpPoints": 0,
     "sprintGrid": null,
     "sprintPosition": null,
@@ -2789,7 +2790,8 @@
     "milestone": false,
     "sources": [
       "f1db",
-      "wiki2010"
+      "wiki2010",
+      "f1Spain2010"
     ]
   },
   {
@@ -4769,10 +4771,10 @@
     "position": 19,
     "positionText": "19",
     "classified": true,
-    "status": "Finished",
-    "finishType": "outside",
-    "dnf": false,
-    "dnfReason": null,
+    "status": "Collision",
+    "finishType": "dnf",
+    "dnf": true,
+    "dnfReason": "Collision",
     "gpPoints": 0,
     "sprintGrid": null,
     "sprintPosition": null,
@@ -4798,7 +4800,8 @@
     "milestone": false,
     "sources": [
       "f1db",
-      "wiki2012"
+      "wiki2012",
+      "f1Europe2012"
     ]
   },
   {
@@ -15157,10 +15160,10 @@
     "position": 18,
     "positionText": "18",
     "classified": true,
-    "status": "Finished",
-    "finishType": "outside",
-    "dnf": false,
-    "dnfReason": null,
+    "status": "Hydraulics",
+    "finishType": "dnf",
+    "dnf": true,
+    "dnfReason": "Hydraulics",
     "gpPoints": 0,
     "sprintGrid": null,
     "sprintPosition": null,
@@ -15186,7 +15189,9 @@
     "milestone": false,
     "sources": [
       "f1db",
-      "wiki2022"
+      "wiki2022",
+      "f1AbuDhabi2022",
+      "mercedesAbuDhabi2022"
     ]
   },
   {

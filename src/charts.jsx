@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { circuits, races, teams } from './archive.js';
-import { circuitLabel, gpLabel, gridDisplay, pointsLabel, posDisplay, useLocale } from './locale.jsx';
+import { circuitLabel, gpLabel, gridDisplay, pointsLabel, raceOutcome, useLocale } from './locale.jsx';
 import { racePath, raceSources } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { Empty, ExportMenu, FinishBadge, Rows, SourceNote } from './ui.jsx';
@@ -201,7 +201,7 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
               if (event.metaKey || event.ctrlKey) window.open(hrefFor(racePath(row)), '_blank', 'noopener');
               else navigate(racePath(row));
             }}>
-              <title>{[date(row.date), gpLabel(row.gp, zh, hant), posDisplay(row.position, row.positionText, t)].join(' · ')}</title>
+              <title>{[date(row.date), gpLabel(row.gp, zh, hant), raceOutcome(row, t)].join(' · ')}</title>
               <rect x={x - width / 2} y={90 - h} width={width} height={h} className={'plot ' + barClass + (i === index ? ' bar-current' : '')} />
               <rect x={x - width / 2} y="93" width={width} height="3" className={'plot ' + era} />
               {(row.grandChelem || row.milestone) && <rect x={x - 2.5} width="5" y="5" height="3" className="chart-brass" />}

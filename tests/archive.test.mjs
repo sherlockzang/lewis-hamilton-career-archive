@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { byCode, byRace, chapters, circuits, eraTotals, honours, issues, races, records, reviewed, seasonStats, snapshot, sources, teams, timeline, wins } from '../src/archive.js';
-import { csv, gridBand, paginate, racePredicate, raceTotals, searchTerm, sortRows, winPredicate } from '../src/model.js';
+import { csv, gridBand, paginate, racePredicate, raceTotals, searchTerm, sortRows, teammateHeadToHead, winPredicate } from '../src/model.js';
 import { toHans, toHant } from '../src/hant.js';
 
 function unique(rows, key) {
@@ -99,6 +99,43 @@ test('full career ledger matches reconciled 2007-2026 Rd 21 F1 totals and edge c
   assert.equal(bahrain2026.country, 'malaysia');
   assert.equal(races.filter(r => r.season === '2026').length, 21);
   assert.equal(seasonStats.find(s => s.season === '2026').status, 'partial');
+});
+
+test('classified retirements retain their official position and count consistently', () => {
+  for (const [id, position] of [
+    ['2009-09-13-italy', 12],
+    ['2010-05-09-spain', 14],
+    ['2012-06-24-europe', 19],
+    ['2022-11-20-abu-dhabi', 18]
+  ]) {
+    const row = byRace[id];
+    assert.equal(row.position, position);
+    assert.equal(row.classified, true);
+    assert.equal(row.dnf, true);
+    assert.ok(racePredicate(row, new URLSearchParams('tier=dnf')));
+    assert.ok(!racePredicate(row, new URLSearchParams('tier=outside')));
+  }
+  assert.equal(raceTotals(races).dnfs, 35);
+  assert.equal(snapshot.dnfs, 35);
+  for (const row of seasonStats) {
+    const totals = raceTotals(races.filter(race => race.season === row.season));
+    assert.equal(row.dnfs, totals.dnfs, row.season);
+    assert.equal(row.dsqs, totals.dsqs, row.season);
+  }
+  for (const [id, era] of Object.entries(eraTotals)) {
+    assert.equal(era.dnfs, raceTotals(races.filter(race => race.team === id)).dnfs);
+  }
+  assert.equal(wins.find(win => win.number === 105).margin, '+0.647');
+});
+
+test('teammate comparisons use the same session for each driver', () => {
+  assert.deepEqual(teammateHeadToHead(races.filter(row => row.teammate === 'Heikki Kovalainen')), {
+    qualifying: '26–9', grid: '25–10', finish: '15–7'
+  });
+  const pitLane = byRace['2014-07-27-hungary'];
+  assert.equal(teammateHeadToHead([pitLane]).grid, '0–1');
+  assert.equal(teammateHeadToHead([byRace['2009-09-13-italy']]).finish, null);
+  assert.equal(teammateHeadToHead([byRace['2008-09-07-belgium']]).finish, null);
 });
 
 test('filters, pagination, sorting and race totals preserve zero vs null', () => {

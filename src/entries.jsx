@@ -224,7 +224,7 @@ export function RaceDetail({ row }) {
         <div className={'gp-hero-result ' + posClass}>
           <span className="label">{t('Classification', '正赛排名')}</span>
           <strong>{posText}</strong>
-          <span className="meta">{row.status}</span>
+          <span className="meta">{row.dnf && row.position != null ? t('DNF', '退赛') + ' · ' + (row.dnfReason || row.status) : row.status}</span>
           <span className="gp-hero-delta num">
             {t('Grid', '起步')} {gridDisplay(row.grid, t)} → {posText}
             {deltaText != null && deltaText !== '0' && <> ({deltaText})</>}

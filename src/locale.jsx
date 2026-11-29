@@ -45,6 +45,11 @@ export const posDisplay = (pos, posText, t) => {
   return posText;
 };
 
+export const raceOutcome = (row, t) => {
+  const classification = posDisplay(row.position, row.positionText, t);
+  return row.dnf && row.position != null ? classification + ' · ' + t('DNF', '退赛') : classification;
+};
+
 export const gridDisplay = (grid, t) => {
   if (grid == null) return '—';
   if (grid === 0 || grid === 'PL') return t('Pit lane', '维修区');
