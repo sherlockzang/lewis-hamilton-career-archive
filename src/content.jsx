@@ -456,7 +456,7 @@ export function Legacy({ mode, id }) {
                     return <li key={entry.id}>
                       {stat ? <Link href={'/seasons/' + entry.season}>{entry.season}</Link> : <span>{entry.season}</span>}
                       {entry.shared && <small className="meta">{t('Joint / Shared', '共同获奖')}</small>}
-                      {entry.provisional && <small className="meta">{t('Provisional (Rd 21)', '进行中排名')}</small>}
+                      {entry.provisional && <small className="meta">{t('Provisional (Rd 15)', '进行中排名')}</small>}
                       {stat && <small className="meta">{stat.wins}{t('W', '胜')}/{stat.poles}{t('P', '杆')}</small>}
                     </li>;
                   })}
@@ -488,7 +488,7 @@ export function Legacy({ mode, id }) {
 
   const achievements = [
     { id: 'all-time-wins', icon: Trophy, value: wins.length, unit: t('wins', '胜'), title: t('All-time Grand Prix wins', 'F1 历史胜场第一'), note: t(`Surpassed Michael Schumacher’s 91 · McL 21 · MER 84 · FER ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}`, `超越舒马赫 91 胜纪录（McLaren 21 · Mercedes 84 · Ferrari ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}）`), href: '/wins', era: 'mercedes' },
-    { id: 'all-time-poles', icon: Target, value: totalPoles, unit: t('poles', '杆'), title: t('All-time pole positions', 'F1 历史杆位之王'), note: t('Surpassed Schumacher’s 68 · 105th pole in 2026 Mexico City', '打破舒马赫 68 杆纪录 · 2026 墨西哥城夺第 105 杆'), href: '/races?pole=1', era: 'ferrari' },
+    { id: 'all-time-poles', icon: Target, value: totalPoles, unit: t('poles', '杆'), title: t('All-time pole positions', 'F1 历史杆位之王'), note: t('Surpassed Schumacher’s 68 · 104th pole in Hungary 2023', '打破舒马赫 68 杆纪录 · 2023 匈牙利站夺第 104 杆'), href: '/races?pole=1', era: 'ferrari' },
     { id: 'all-time-podiums', icon: Medal, value: totalPodiums, unit: t('podiums', '次登台'), title: t('All-time podium finishes', 'F1 历史领奖台之王'), note: t('First driver to reach 200 Grand Prix podiums. The China 2025 Sprint win is recorded separately.', '首位达到 200 次正赛领奖台的车手。2025 中国站冲刺赛首胜单独统计。'), href: '/races?tier=podium', era: 'mercedes' },
     { id: 'grand-chelems', icon: Crown, value: grandChelems.length, unit: t('slams', '次大满贯'), title: t('Grand Chelems (Career slams)', '大满贯统治力'), note: t(`Pole + Win + FL + Led every lap · +${hatTricks.length} F1 hat-tricks`, `单场包揽杆位、夺冠、最快圈与全程领跑 · 另有 ${hatTricks.length} 次帽子戏法`), href: '#classic-drives', era: 'mercedes' },
     { id: 'circuits-won', icon: Flame, value: winningCircuits, unit: `/ ${Object.keys(circuits).length}`, title: t('Circuits conquered', '征服全球赛道'), note: t(`Won at ${winningCircuits} distinct Grands Prix circuits (all-time record)`, `在 ${winningCircuits} 条不同赛道斩获冠军（F1 历史第一）`), href: '/circuits?scope=won', era: 'mclaren' },
@@ -601,10 +601,10 @@ function Methodology() {
   const { t } = useLocale();
   return <div className="prose">
     {[
-      [t('Grands Prix vs starts vs classifications', '参赛、正赛发车与 FIA 完赛分类口径'), t('Only Championship Formula One World Championship Grands Prix entered from Australia 2007 onward are counted. Starting on the grid (401 starts in 401 entries) excludes the 2020 Sakhir Grand Prix missed due to COVID-19. Drivers who retire late may still receive an official classification. The archive preserves their numerical position and their DNF status, and records disqualifications separately.', '仅统计自 2007 年澳大利亚大奖赛起的 FIA F1 世界锦标赛正式大奖赛分站（2020 年萨基尔站因新冠缺席，故生涯 401 次报名参赛全部发车，总计 401 场）。车手在比赛末段退赛后仍可能获得分类名次。档案同时保留官方名次和退赛状态，另行统计取消成绩。')],
+      [t('Grands Prix vs starts vs classifications', '参赛、正赛发车与 FIA 完赛分类口径'), t('Only Championship Formula One World Championship Grands Prix entered from Australia 2007 onward are counted. Starting on the grid (395 starts in 395 entries) excludes the 2020 Sakhir Grand Prix missed due to COVID-19. Drivers who retire late may still receive an official classification. The archive preserves their numerical position and their DNF status, and records disqualifications separately.', '仅统计自 2007 年澳大利亚大奖赛起的 FIA F1 世界锦标赛正式大奖赛分站（2020 年萨基尔站因新冠缺席，故生涯 395 次报名参赛全部发车，总计 395 场）。车手在比赛末段退赛后仍可能获得分类名次。档案同时保留官方名次和退赛状态，另行统计取消成绩。')],
       [t('Points systems across F1 eras', '跨时代积分制度演变与冲刺赛分离'), t('Formula One awarded 10–8–6–5–4–3–2–1 points from 2007 to 2009 and switched to 25–18–15–12–10–8–6–4–2–1 from 2010 onward (with double points at 2014 Abu Dhabi, half points at 2009 Malaysia and 2021 Belgium, fastest-lap bonus point in 2019–2024, and Sprint race points since 2021). Every Grand Prix record keeps GP points, Sprint points and combined points in distinct fields.', 'F1 于 2007–2009 年采用 10-8-6 前八积分制，2010 年起改为 25-18-15 前十积分制，并历经 2009 马来/2021 比利时半数积分、2014 阿布扎比双倍积分、2019–2024 最快圈速附加分，以及 2021 年起增设的冲刺赛积分。档案将正赛积分（gpPoints）、冲刺赛积分（sprintPoints）与总积分（points）分字段清晰存储。')],
       [t('Pole positions vs grid starts', '官方杆位（Pole）与正赛发车顺位'), t('Grand Prix poles follow the official rule for each season. On 2021 Sprint weekends the Sprint and grid penalties determined Grand Prix pole. In 2022 Friday qualifying awarded pole honours while the Sprint still helped set the race grid. Separate Sprint qualifying poles are excluded from Grand Prix pole totals. The grid records where each driver actually started.', '大奖赛杆位按各赛季规则统计。2021 年，冲刺赛结果和罚退决定正赛杆位。2022 年由周五排位第一获得杆位荣誉，冲刺赛结果仍用于排列正赛发车顺位。单独举行的冲刺排位赛杆位不计入大奖赛杆位。发车顺位记录正赛实际起步位置，维修区发车以 PL 标示。')],
-      [t('2026 season cut-off', '2026 赛季统计截止场次'), t('Archive data covers all 21 completed Grands Prix of the 2026 season through the Las Vegas Grand Prix (22 November 2026), including the cancelled Saudi Arabian round and Malaysia (Sepang) substituting for Bahrain on 4 October 2026. Qatar and Abu Dhabi are outside this snapshot. The 2026 standings shown are provisional.', '当前赛果快照涵盖 2026 赛季截至第 21 站拉斯维加斯大奖赛（2026-11-22）全部已完赛分站（含沙特站取消及 10 月 4 日马来西亚雪邦替代巴林站的赛历变更）。卡塔尔站及阿布扎比站在快照范围之外，2026 年车手积分榜显示暂定排名。')],
+      [t('2026 season cut-off', '2026 赛季统计截止场次'), t('Archive data covers the first 15 Grands Prix of the 2026 season through the Azerbaijan Grand Prix (26 September 2026). Rounds from October onward are outside this snapshot, and the 2026 standings shown are provisional.', '当前赛果快照涵盖 2026 赛季截至第 15 站阿塞拜疆大奖赛（2026-09-26，9 月底）全部已完赛分站。10 月及之后分站在快照范围之外，2026 年车手积分榜显示暂定排名。')],
       [t('Cross-source reconciliation & missing values', '多源交叉核平与缺失值规范'), t('Race entries, margins, fastest laps, sprints and constructor standings are cross-reconciled between F1DB v2026.21.0, English Wikipedia GP/career tables and OpenF1 (2023–2026). Missing telemetry or historical fields remain null (displayed as —) rather than imputed, and confirmed zero counts display as 0.', '全部数据以 F1DB v2026.21.0、英文维基百科各赛季与成就词条、以及 OpenF1 官方计时接口（2023–2026）进行交叉核平。未经证实或官方缺省的历史字段统一保留 null（界面显示 —），已核实为零的值明确显示 0。')]
     ].map(([title, copy]) => <section key={title}><h3>{title}</h3><p>{copy}</p></section>)}
   </div>;
@@ -634,7 +634,7 @@ export function DataPage({ id = 'overview', about = false }) {
     <nav className="section-tabs" aria-label={t('Data sections', '数据分区')}>
       {Object.entries(tabs).map(([value, name]) => <Link key={value} href={value === 'overview' ? '/data' : '/data/' + value} aria-current={!about && value === id ? 'page' : undefined}>{t(name)}</Link>)}
     </nav>
-    {about && <Section label={t('About', '关于')}><p className="ownership-note">{t('Lewis Hamilton Career Archive is an independent, non-commercial historical ledger of Sir Lewis Hamilton’s Formula One World Championship career from Australia 2007 through Las Vegas 2026.', 'Lewis Hamilton Career Archive 是面向车迷与数据研究者的独立、非商业 F1 生涯数据档案，严谨记录汉密尔顿自 2007 澳大利亚首秀至 2026 拉斯维加斯站的全部赛事历程。')}</p></Section>}
+    {about && <Section label={t('About', '关于')}><p className="ownership-note">{t('Lewis Hamilton Career Archive is an independent, non-commercial historical ledger of Sir Lewis Hamilton’s Formula One World Championship career from Australia 2007 through Azerbaijan 2026 (30 September cut-off).', 'Lewis Hamilton Career Archive 是面向车迷与数据研究者的独立、非商业 F1 生涯数据档案，严谨记录汉密尔顿自 2007 澳大利亚首秀至 2026 年 9 月底阿塞拜疆站的全部赛事历程。')}</p></Section>}
     {!about && id === 'overview' && <>
       <Section label={t('Status ledger', '档案状态')}>
         <Stats items={[
@@ -650,7 +650,7 @@ export function DataPage({ id = 'overview', about = false }) {
       </Section>
       <Section label={t('What is covered', '覆盖范围')}><SelectedNote />
         <div className="prose">
-          <p>{t(`The archive indexes all ${races.length} Championship Formula One Grands Prix and all ${wins.length} victories across 20 seasons (2007–2026 Rd 21), reconciled against F1DB v2026.21.0, English Wikipedia and OpenF1.`, `本档案完整收录 2007 至 2026 赛季第 21 站全部 ${races.length} 场 F1 世界锦标赛正赛与 ${wins.length} 场分站冠军，并与 F1DB v2026.21.0、Wikipedia 赛季与成就词条及 OpenF1 官方接口逐一核平。`)}</p>
+          <p>{t(`The archive indexes all ${races.length} Championship Formula One Grands Prix and all ${wins.length} victories across 20 seasons (2007–2026 Rd 15), reconciled against F1DB v2026.21.0, English Wikipedia and OpenF1.`, `本档案完整收录 2007 至 2026 赛季第 15 站全部 ${races.length} 场 F1 世界锦标赛正赛与 ${wins.length} 场分站冠军，并与 F1DB v2026.21.0、Wikipedia 赛季与成就词条及 OpenF1 官方接口逐一核平。`)}</p>
           <NextLink href="/data/coverage">{t('Coverage matrix', '查看逐赛季覆盖表')}</NextLink>
         </div>
       </Section>
@@ -680,8 +680,8 @@ export function DataPage({ id = 'overview', about = false }) {
         <h3>{t(row.title)}</h3><p>{t(row.text)}</p><SourceNote ids={row.sources} />
       </article>)}
       <article className="record-item">
-        <h3>{t('Remaining 2026 calendar & telemetry limits', '2026 赛历余下两站与字段说明')}</h3>
-        <p>{t('The archive’s 2026 results run through Las Vegas. Rounds 22 (Qatar) and 23 (Abu Dhabi) are outside this snapshot. Junior single-seater categories (Formula Renault UK, F3 Euro Series, GP2) appear in Narrative / Honours context rather than the 401-race F1 statistical ledger.', '2026 年赛果收录至拉斯维加斯站，第 22 站卡塔尔与第 23 站阿布扎比暂未入账。卡丁车、英国雷诺方程式、F3 欧锦赛与 GP2 夺冠战绩收录于《来时路》与《荣誉陈列柜》，不混入 401 场 F1 统计主表。')}</p>
+        <h3>{t('2026 cut-off & telemetry limits', '2026 截至范围与字段说明')}</h3>
+        <p>{t('The archive’s 2026 results run through the Azerbaijan Grand Prix (26 September 2026). Rounds from October onward are outside this snapshot. Junior single-seater categories (Formula Renault UK, F3 Euro Series, GP2) appear in Narrative / Honours context rather than the 395-race F1 statistical ledger.', '2026 年赛果收录至 9 月 26 日阿塞拜疆大奖赛（第 15 站），10 月及之后分站暂未入账。卡丁车、英国雷诺方程式、F3 欧锦赛与 GP2 夺冠战绩收录于《来时路》与《荣誉陈列柜》，不混入 395 场 F1 统计主表。')}</p>
         <NextLink href="/data/coverage">{t('Open coverage matrix', '查看覆盖表')}</NextLink>
       </article>
     </Section>}

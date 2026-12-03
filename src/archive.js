@@ -18,17 +18,17 @@ export const player = {
 };
 
 export const snapshot = {
-  date: '2026-11-22',
+  date: '2026-09-26',
   titles: 7,
-  entries: 401,
-  starts: 401,
+  entries: 395,
+  starts: 395,
   wins: 106,
-  poles: 105,
-  podiums: 209,
-  fastestLaps: 70,
+  poles: 104,
+  podiums: 207,
+  fastestLaps: 69,
   dnfs: 35,
-  points: 5285.5,
-  sprintStarts: 30,
+  points: 5217.5,
+  sprintStarts: 29,
   sprintWins: 1,
   grandChelems: 6,
   sources: ['f1db', 'openf1', 'wikiHamilton', 'wikiAchieve']
@@ -67,7 +67,7 @@ export const chapters = [
     name: ['Ferrari', 'Ferrari 法拉利'],
     date: '2025–',
     url: '/career/ferrari',
-    intro: ['A scarlet chapter at Maranello: Sprint victory in China in 2025, a first Ferrari Grand Prix win in Barcelona in 2026, and career pole No. 105 in Mexico City.', '马拉内罗的红衣新章。2025 年在中国站赢得冲刺赛，2026 年在巴塞罗那为法拉利赢得首场正赛，并在墨西哥城拿下生涯第 105 杆。']
+    intro: ['A scarlet chapter at Maranello: Sprint victory in China in 2025 and a maiden Ferrari Grand Prix triumph in Barcelona in 2026.', '马拉内罗的红衣新章：2025 年在中国站赢得冲刺赛首胜，2026 年在巴塞罗那为法拉利斩获首场正赛冠军。']
   }
 ];
 
@@ -85,7 +85,7 @@ export const seasonStats = seasonStatsData.map(row => ({
 export const eraTotals = {
   mclaren: { starts: 110, wins: 21, poles: 26, podiums: 49, fastestLaps: 12, dnfs: 18, points: 913, titles: 1, asOf: '2012-11-25', sources: ['f1db', 'mclaren', 'wikiHamilton'] },
   mercedes: { starts: 246, wins: 84, poles: 78, podiums: 153, fastestLaps: 55, dnfs: 14, points: 3949.5, titles: 6, asOf: '2024-12-08', sources: ['f1db', 'mercedes', 'wikiHamilton'] },
-  ferrari: { starts: 45, wins: 1, poles: 1, podiums: 7, fastestLaps: 3, dnfs: 3, points: 423, titles: 0, asOf: '2026-11-22', sources: ['f1db', 'ferrari', 'openf1', 'wikiHamilton'] }
+  ferrari: { starts: 39, wins: 1, poles: 0, podiums: 5, fastestLaps: 2, dnfs: 3, points: 355, titles: 0, asOf: '2026-09-26', sources: ['f1db', 'ferrari', 'openf1', 'wikiHamilton'] }
 };
 
 export const byRace = Object.fromEntries(races.map(row => [row.id, row]));
@@ -118,31 +118,31 @@ export const records = [
     { unit: ['wins', '场胜场'], benchmark: ['Michael Schumacher · 91', '原纪录：Michael Schumacher · 91 胜'] }
   ),
   record(
-    'all-time-poles-105',
+    'all-time-poles-104',
     ['Most pole positions in F1 history', 'F1 历史杆位总数纪录'],
-    '2026-11-01', 'ferrari', 105, '2026-11-01-mexico',
-    ['f1db', 'wikiPoles', 'wikiRecords', 'openf1', 'f1CareerRecords2026'],
-    ['Passed Michael Schumacher’s 68 poles at Monza 2017 and reached pole No. 105 at the 2026 Mexican Grand Prix.', '2017 年在蒙扎突破舒马赫的 68 杆大关后持续领跑，2026 年墨西哥站再夺生涯第 105 个官方杆位。'],
+    '2023-07-23', 'mercedes', 104, '2023-07-23-hungary',
+    ['f1db', 'wikiPoles', 'wikiRecords', 'openf1'],
+    ['Passed Michael Schumacher’s 68 poles at Monza 2017 and reached pole No. 104 at the 2023 Hungarian Grand Prix.', '2017 年在蒙扎突破舒马赫的 68 杆大关后持续领跑，2023 年匈牙利站夺得生涯第 104 个官方杆位。'],
     'record',
     { unit: ['poles', '个杆位'], benchmark: ['Michael Schumacher · 68', '原纪录：Michael Schumacher · 68 杆'] }
   ),
   record(
-    'all-time-podiums-209',
+    'all-time-podiums-207',
     ['Most podium finishes in F1 history', 'F1 历史领奖台总数纪录'],
-    '2026-11-01', 'ferrari', 209, '2026-11-01-mexico',
-    ['f1db', 'mercedesPodium200', 'wikiRecords'],
-    ['Passed Michael Schumacher’s 155 podiums in 2020, became the first F1 driver to reach 200 at the 2024 Hungarian Grand Prix, one race after podium No. 199 at Silverstone, and reached podium No. 209 in Mexico City.', '2020 年超越舒马赫的 155 次登台纪录，2024 年在银石拿到第 199 次领奖台，随后在匈牙利站成为 F1 首位达到 200 次领奖台的车手，2026 年墨西哥站将纪录扩大至第 209 次。'],
+    '2026-07-05', 'ferrari', 207, '2026-07-05-great-britain',
+    ['f1db', 'mercedesPodium200', 'wikiRecords', 'openf1'],
+    ['Passed Michael Schumacher’s 155 podiums in 2020, became the first F1 driver to reach 200 at the 2024 Hungarian Grand Prix, one race after podium No. 199 at Silverstone, and reached podium No. 207 at Silverstone in 2026.', '2020 年超越舒马赫的 155 次登台纪录，2024 年在银石拿到第 199 次领奖台，随后在匈牙利站成为 F1 首位达到 200 次领奖台的车手，2026 年英国银石站将纪录扩大至第 207 次。'],
     'record',
     { unit: ['podiums', '次登台'], benchmark: ['Michael Schumacher · 155', '原纪录：Michael Schumacher · 155 次'] }
   ),
   record(
-    'career-points-5285',
+    'career-points-5217',
     ['Most championship points scored', 'F1 历史总积分纪录'],
-    '2026-11-22', 'ferrari', 5285.5, '2026-11-22-las-vegas',
+    '2026-09-26', 'ferrari', 5217.5, '2026-09-26-azerbaijan',
     ['f1db', 'wikiRecords', 'openf1'],
-    ['Through Las Vegas 2026, Hamilton has accumulated 5,285.5 World Championship points across 354 points-scoring weekends (348 with Grand Prix points and six with points from the Sprint only). The total includes 5,195.5 Grand Prix points and 90 Sprint points.', '截至 2026 拉斯维加斯站，汉密尔顿已在 354 站有得分的周末累计斩获 5,285.5 个世界锦标赛积分，位居历史第一。其中 348 站正赛得分，6 站只在冲刺赛得分。总积分由正赛 5,195.5 分和冲刺赛 90 分组成。'],
+    ['Through Azerbaijan 2026, Hamilton has accumulated 5,217.5 World Championship points across 348 points-scoring weekends (342 with Grand Prix points and six with points from the Sprint only). The total includes 5,134.5 Grand Prix points and 83 Sprint points.', '截至 2026 阿塞拜疆站，汉密尔顿已在 348 站有得分的周末累计斩获 5,217.5 个世界锦标赛积分，位居历史第一。其中 342 站正赛得分，6 站只在冲刺赛得分。总积分由正赛 5,134.5 分和冲刺赛 83 分组成。'],
     'record',
-    { unit: ['pts', '分'], benchmark: ['354 points-scoring weekends', '354 个得分周末（含只在冲刺赛得分的周末）'] }
+    { unit: ['pts', '分'], benchmark: ['348 points-scoring weekends', '348 个得分周末（含只在冲刺赛得分的周末）'] }
   ),
   record(
     'silverstone-9-wins',
@@ -246,7 +246,7 @@ export const honours = [
   honour('wdc-2016-p2', 'Formula One World Championship · Runner-up (P2)', 'F1 年度车手总亚军', 'championship', 'mercedes', '2016', ['f1db', 'wiki2016'], { note: ['10 wins & 12 poles; finished 5 points behind teammate Nico Rosberg (380–385).', '单季 10 胜 12 杆，最终 5 分之差惜败队友罗斯伯格。'] }),
   honour('wdc-2021-p2', 'Formula One World Championship · Runner-up (P2)', 'F1 年度车手总亚军', 'championship', 'mercedes', '2021', ['f1db', 'wiki2021'], { note: ['Finished 8 points behind Max Verstappen (387.5–395.5) after controversial Abu Dhabi finale.', '阿布扎比收官争议后以 387.5 分居亚军。'] }),
   honour('wdc-2023-p3', 'Formula One World Championship · Third Place (P3)', 'F1 年度车手季军', 'championship', 'mercedes', '2023', ['f1db', 'wiki2023'], { note: ['Best of the rest behind dominant Red Bull Racing with 234 points.', '驾驶梅赛德斯 W14 稳居年度第三（234 分）。'] }),
-  honour('wdc-2026-p3', 'Formula One World Championship · Third Place (P3*)', 'F1 年度车手积分榜前三（进行中）', 'championship', 'ferrari', '2026', ['f1db', 'wiki2026'], { provisional: true, note: ['Provisional P3 (267 points) through Round 21 Las Vegas GP ahead of Qatar & Abu Dhabi.', '截至 2026-11-27 第 21 站拉斯维加斯后暂列积分榜第 3（267 分）。'] }),
+  honour('wdc-2026-p3', 'Formula One World Championship · Third Place (P3*)', 'F1 年度车手积分榜前三（进行中）', 'championship', 'ferrari', '2026', ['f1db', 'wiki2026'], { provisional: true, note: ['Provisional P3 (199 points) through Round 15 Azerbaijan GP (26 September 2026).', '截至 2026-09-26 第 15 站阿塞拜疆大奖赛后暂列积分榜第 3（199 分）。'] }),
 
   // Individual Awards, FIA Trophies & Junior Championships
   honour('laureus-2020', 'Laureus World Sportsman of the Year', '劳伦斯世界体育奖·年度最佳男运动员', 'individual', 'mercedes', '2020', ['laureus', 'wikiAchieve'], { shared: true, note: ['Joint winner alongside Lionel Messi in 2020.', '2020 年与梅西共同荣膺劳伦斯最佳男运动员奖。'] }),
@@ -288,7 +288,7 @@ export const timeline = [
   event('abu-dhabi-2021', '2021-12-12', 'mercedes', 'setback', ['Abu Dhabi finale defeat & onset of 945-day drought', '阿布扎比争议收官痛失八冠，开启漫长低谷'], ['Loses lead on final lap after controversial late Safety Car procedure; triggers a 945-day, 56-race wait for his next win.', '阿布扎比收官战最后一圈遭遇极具争议的安全车重启逆转，与史无前例第八冠擦肩而过，并随之进入长达 945 天的无胜谷底。'], ['f1db', 'wiki2021'], '/races/2021-12-12-abu-dhabi'),
   event('silverstone-2024', '2024-07-07', 'mercedes', 'milestone', ['Record 9th British GP victory breaks 945-day drought', '银石 9 胜加冕：泪洒主场终结 945 天 56 场冠军荒'], ['Beats Verstappen and Norris in mixed conditions for win No. 104 — his emotional ninth triumph at Silverstone.', '历经 945 天、56 场无胜等待后在银石雨水变局中重夺冠军（生涯第 104 胜），刷新同一赛道最多胜历史纪录。'], ['f1db', 'openf1', 'mercedes'], '/races/2024-07-07-great-britain'),
   event('ferrari-2025-sprint', '2025-03-23', 'ferrari', 'setback', ['Shanghai Sprint victory & Sunday DSQ at Ferrari', '披红袍夺中国站冲刺赛首胜，周日正赛因底板磨损 DSQ'], ['Takes Scuderia Ferrari Sprint victory in round two before post-race plank-wear DSQ during a podiumless 2025 debut campaign.', '加盟法拉利第 2 站即赢下上海冲刺赛冠军，但周日正赛遭遇底板磨损取消成绩，2025 适应期全程无正赛领奖台。'], ['f1db', 'openf1', 'ferrari'], '/races/2025-03-23-china'),
-  event('las-vegas-2026', '2026-11-22', 'ferrari', 'milestone', ['2026 Round 21 cut-off · P3 in WDC standings', '截至 2026 第 21 站拉斯维加斯站：暂列年度积分榜第 3'], ['Completes 401st F1 Grand Prix start through Las Vegas 2026 with 267 points, following maiden Ferrari GP win #106 and 105th pole in Mexico.', '完成 2026 巴塞罗那法拉利首胜（#106）与墨西哥第 105 杆后，截至 11 月 22 日拉斯维加斯第 401 场正赛暂以 267 分位列年度第三。'], ['f1db', 'openf1', 'wiki2026'], '/races/2026-11-22-las-vegas'),
+  event('azerbaijan-2026', '2026-09-26', 'ferrari', 'milestone', ['2026 Round 15 cut-off · P3 in WDC standings', '截至 2026 第 15 站阿塞拜疆站：暂列年度积分榜第 3'], ['Completes 395th F1 Grand Prix start through Baku 2026 with 199 points, following maiden Ferrari GP win #106 in Barcelona.', '在巴塞罗那斩获法拉利正赛首胜（#106）后，截至 9 月 26 日巴库第 395 场正赛暂以 199 分位列年度第三。'], ['f1db', 'openf1', 'wiki2026'], '/races/2026-09-26-azerbaijan'),
   ...records.map(r => event(r.id, r.date, r.team, r.type, r.title, r.detail, r.sources, `/records/${r.id}`))
 ].sort((a, b) => b.date.localeCompare(a.date));
 
@@ -296,15 +296,15 @@ export const issues = [
   {
     id: 'C-001',
     status: 'open',
-    title: ['2026 season cut-off (Round 21 · 27 Nov 2026)', '2026 赛季统计截止至第 21 站（2026-11-27）'],
-    text: ['Includes all 21 held rounds of the 2026 World Championship through Las Vegas (22 Nov UTC / 21 Nov local) and incorporates the cancellation of the Saudi GP and relocation of the Bahrain GP to Sepang (4 Oct). Qatar (29 Nov) and Abu Dhabi (6 Dec) take place after the cut-off.', '收录截至 2026 年 11 月 22 日（拉斯维加斯站，当地时间 11 月 21 日夜赛）已举办的全部 21 站比赛（含沙特站取消及 10 月 4 日巴林站迁至雪邦举办的调整）；第 22 站卡塔尔（11-29）与第 23 站阿布扎比（12-06）将在截至日后举行。'],
+    title: ['2026 season cut-off (Round 15 · 30 Sep 2026)', '2026 赛季统计截止至第 15 站（2026-09-30）'],
+    text: ['Includes all 15 held rounds of the 2026 World Championship through Azerbaijan (26 September 2026). Rounds from October onward are outside this snapshot.', '收录截至 2026 年 9 月 30 日（第 15 站阿塞拜疆站，2026-09-26）已举办的全部 15 站比赛；10 月及之后分站暂未纳入本档案快照。'],
     sources: ['f1db', 'openf1', 'wiki2026']
   },
   {
     id: 'C-002',
     status: 'resolved',
-    title: ['2012 Spanish GP qualifying exclusion (Pole Count = 105)', '2012 西班牙站排位取消成绩不计入 105 杆'],
-    text: ['Hamilton set the fastest Q3 time at Catalunya in 2012 (1:21.707) but was excluded for failing to return with a required 1-litre fuel sample, starting 24th. Official FIA statistics credit pole to Pastor Maldonado and keep Hamilton’s career pole total at 105.', '2012 年西班牙站汉密尔顿跑出 Q3 最快单圈，但因未能提供足额赛后油样被 FIA 取消排位成绩退至末位发车。官方杆位记归马尔多纳多，本档案遵循 FIA 口径不计入 105 杆。'],
+    title: ['2012 Spanish GP qualifying exclusion (Pole Count = 104)', '2012 西班牙站排位取消成绩不计入 104 杆'],
+    text: ['Hamilton set the fastest Q3 time at Catalunya in 2012 (1:21.707) but was excluded for failing to return with a required 1-litre fuel sample, starting 24th. Official FIA statistics credit pole to Pastor Maldonado and keep Hamilton’s career pole total at 104.', '2012 年西班牙站汉密尔顿跑出 Q3 最快单圈，但因未能提供足额赛后油样被 FIA 取消排位成绩退至末位发车。官方杆位记归马尔多纳多，本档案遵循 FIA 口径不计入 104 杆。'],
     sources: ['f1db', 'wiki2012', 'wikiPoles', 'fiaPortal']
   },
   {
@@ -325,14 +325,14 @@ export const issues = [
     id: 'C-005',
     status: 'resolved',
     title: ['48 consecutive rounds vs 54 consecutive starts in the points', '2020 萨基尔缺赛与连续 48 场 / 54 次出场得分口径说明'],
-    text: ['Missing the 2020 Sakhir GP (Round 16) due to COVID-19 separates Hamilton’s official 48 consecutive World Championship Grands Prix in the points (2018 Britain – 2020 Bahrain) from his 54 consecutive entered Grand Prix starts scoring points (2018 Britain – 2021 Monaco). Career entries and starts both stand identically at 401 because he withdrew prior to Sakhir.', '因确诊新冠缺席 2020 年萨基尔大奖赛（当季第 16 站未报名参赛），汉密尔顿在「连续举办分站全勤得分」榜单为 48 场（2018 英国至 2020 巴林），而在「个人连续实际发车场次得分」口径上延续至 2021 摩纳哥共 54 场。因萨基尔未报名出战，个人F1总参赛场次与总发车次数同为 401 场。'],
+    text: ['Missing the 2020 Sakhir GP (Round 16) due to COVID-19 separates Hamilton’s official 48 consecutive World Championship Grands Prix in the points (2018 Britain – 2020 Bahrain) from his 54 consecutive entered Grand Prix starts scoring points (2018 Britain – 2021 Monaco). Career entries and starts both stand identically at 395 because he withdrew prior to Sakhir.', '因确诊新冠缺席 2020 年萨基尔大奖赛（当季第 16 站未报名参赛），汉密尔顿在「连续举办分站全勤得分」榜单为 48 场（2018 英国至 2020 巴林），而在「个人连续实际发车场次得分」口径上延续至 2021 摩纳哥共 54 场。因萨基尔未报名出战，个人F1总参赛场次与总发车次数同为 395 场。'],
     sources: ['f1db', 'wikiRecords', 'wiki2020']
   },
   {
     id: 'C-006',
     status: 'resolved',
-    title: ['2021 Belgian GP half-points & 5,285.5 total', '2021 比利时斯帕半数积分（7.5 分）与生涯 0.5 分来源'],
-    text: ['The rain-shortened 2021 Belgian Grand Prix awarded half points to the top ten; Hamilton’s P3 classification yielded 7.5 points, accounting for the .5 in his 5,285.5 career points total (matching F1DB standings across every season 2007–2026).', '2021 年比利时站因暴雨未能进行完整赛程而减半授分，汉密尔顿获第 3 名记 7.5 分，系其生涯 5,285.5 总积分中唯一的小数尾差来源。'],
+    title: ['2021 Belgian GP half-points & 5,217.5 total', '2021 比利时斯帕半数积分（7.5 分）与生涯 0.5 分来源'],
+    text: ['The rain-shortened 2021 Belgian Grand Prix awarded half points to the top ten; Hamilton’s P3 classification yielded 7.5 points, accounting for the .5 in his 5,217.5 career points total (matching F1DB standings across every season 2007–2026).', '2021 年比利时站因暴雨未能进行完整赛程而减半授分，汉密尔顿获第 3 名记 7.5 分，系其生涯 5,217.5 总积分中唯一的小数尾差来源。'],
     sources: ['f1db', 'wiki2021']
   }
 ];

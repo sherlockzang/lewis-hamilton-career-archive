@@ -310,10 +310,10 @@ const JOURNEY_CHAPTERS = [
     short: ['Scuderia Ferrari', '法拉利新篇'],
     span: '2025 — 2026',
     era: 'ferrari',
-    title: ['Maranello in Scarlet, First Ferrari Win in Barcelona & 105th Pole', '40 岁披上法拉利战袍：中国冲刺赛破冰、巴塞罗那首胜与墨西哥 105 杆'],
+    title: ['Maranello in Scarlet & First Ferrari Win in Barcelona', '40 岁披上法拉利战袍：中国冲刺赛破冰与巴塞罗那首胜'],
     intro: [
-      'Answering motorsport’s most storied invitation at 40, Hamilton endured a tough podiumless first season in Ferrari red despite a Shanghai Sprint triumph — before breaking through in 2026 with a maiden Ferrari Grand Prix victory in Spain and career pole #105 in Mexico.',
-      '40 岁告别效力十二年的梅赛德斯加盟法拉利：2025 适应年虽在第二站上海冲刺赛闪电夺魁却正赛惨遭取消，经历生涯唯一全年零正赛领奖台的考验；但 2026 年他在巴塞罗那终于驾驶法拉利登顶正赛（#106），更在墨西哥刷新生涯第 105 个历史杆位。'
+      'Answering motorsport’s most storied invitation at 40, Hamilton endured a tough podiumless first season in Ferrari red despite a Shanghai Sprint triumph — before breaking through in 2026 with a maiden Ferrari Grand Prix victory in Spain.',
+      '40 岁告别效力十二年的梅赛德斯加盟法拉利：2025 适应年虽在第二站上海冲刺赛闪电夺魁却正赛惨遭取消，经历生涯唯一全年零正赛领奖台的考验；但 2026 年他在巴塞罗那终于驾驶法拉利登顶正赛（#106），截至 9 月底第 15 站暂居积分榜前三。'
     ],
     nodes: [
       {
@@ -342,19 +342,19 @@ const JOURNEY_CHAPTERS = [
         sources: ['f1db', 'openf1', 'ferrari', 'wiki2026']
       },
       {
-        id: 'madring-dnf-sepang-2026', date: '2026-09-13', kind: 'dnf', team: 'ferrari',
+        id: 'madring-dnf-2026', date: '2026-09-13', kind: 'dnf', team: 'ferrari',
         raceId: '2026-09-13-spain',
-        reboundRaceId: '2026-10-04-bahrain',
+        reboundRaceId: null,
         setbackDetail: ['Brakes failure DNF from P4 grid at inaugural Madring Spanish GP', '马德里环赛道新西班牙大奖赛自 P4 发车因刹车故障退赛'],
-        returnDate: '2026-10-04',
-        daysGap: 21,
-        daysNote: ['returned to podium (P3) at relocated Sepang round', '21 天后在马来西亚雪邦站重返领奖台（第 3 名）'],
-        title: ['Madring brakes retirement answered by Sepang podium & career pole #105 in Mexico', '马德里刹车退赛后雪邦迅速登台回应，并在墨西哥锁定第 105 杆'],
+        returnDate: null,
+        daysGap: null,
+        daysNote: ['Baku P6 follows; snapshot ends at Rd 15 (26 Sep 2026)', '随后巴库站第 6 完赛，档案快照截至 9 月底第 15 站'],
+        title: ['Madring brakes retirement and holding P3 through Baku', '马德里刹车故障退赛与巴库站稳住年度前三'],
         text: [
-          'Retired by brakes failure while fighting inside the top four at Madrid’s inaugural Spanish GP, Hamilton hits right back three weeks later with P3 from the front row at Sepang (host of the relocated Bahrain round), then lights up qualifying in Mexico City on 1 November for his 105th F1 pole position — holding P3 in the 2026 WDC standings (267 points) after 21 rounds through Las Vegas.',
-          '9 月新赛道马德里环赛（Spanish GP）前四争夺中遭遇刹车故障退赛；21 天后在重返亚洲的雪邦站（替代巴林举行）自头排发车登上季军领奖台；11 月 1 日墨西哥站一举突破 105 杆大关并夺亚，截至 11 月 22 日第 21 站拉斯维加斯后暂列 2026 年度车手榜第三（267 分）。'
+          'Retired by brakes failure while fighting inside the top four at Madrid’s inaugural Spanish GP, Hamilton scored P6 in Baku on 26 September to hold P3 in the 2026 WDC standings (199 points) after 15 rounds.',
+          '9 月新赛道马德里环赛（Spanish GP）前四争夺中遭遇刹车故障退赛；两周后在 9 月 26 日第 15 站阿塞拜疆巴库站以第 6 名完赛拿分，截至 9 月底暂列 2026 年度车手榜第三（199 分）。'
         ],
-        sources: ['f1db', 'openf1', 'ferrari', 'wiki2026']
+        sources: ['f1db', 'openf1', 'wiki2026']
       }
     ]
   }
@@ -418,12 +418,12 @@ const SETBACK_LEDGER = [
     comeback: ['Won the 2026 Barcelona-Catalunya GP (#106) by 19.561s for maiden Ferrari GP victory.', '448 天后在巴塞罗那兑现法拉利正赛首胜（第 106 胜），赛季连登 7 次领奖台。']
   },
   {
-    date: '2026-09-13', team: 'ferrari', returnDate: '2026-10-04', daysOut: 21,
-    daysNote: ['Madring brakes', '21 天后雪邦重返领奖台 + 墨西哥 105 杆'],
+    date: '2026-09-13', team: 'ferrari', returnDate: null, daysOut: null,
+    daysNote: ['Madring brakes', '最新退赛 · 快照截至 9 月底第 15 站'],
     title: ['Madring Spanish GP brakes DNF', '2026 马德里环西班牙站前四争夺突发刹车退赛'],
-    raceId: '2026-09-13-spain', reboundRaceId: '2026-10-04-bahrain',
+    raceId: '2026-09-13-spain', reboundRaceId: null,
     impact: ['Lost points in the inaugural Madrid street round while starting P4.', '排位第 4 位在马德里新街道赛因刹车系统退赛失分。'],
-    comeback: ['Qualified P2 and finished P3 at Sepang, then grabbed career pole #105 in Mexico.', '21 天后在替代巴林的雪邦站夺季军，11 月 1 日墨西哥再破 105 杆位大关。']
+    comeback: ['Followed by P6 in Baku (26 Sep 2026), holding P3 in the standings on 199 points through Round 15.', '9 月 26 日巴库站以第 6 名完赛拿分，截至第 15 站以 199 分暂列年度第三。']
   }
 ];
 
@@ -470,7 +470,7 @@ export function Journey() {
         <p className="journey-lead">
           {t(
             'A Stevenage schoolboy whose father worked four jobs to keep a second-hand #44 kart running — rising to seven Formula One World Championships, surviving Abu Dhabi 2021 and a 945-day drought, tearing up at Silverstone, and wearing Scuderia Ferrari red at forty-one.',
-            '从斯蒂夫尼奇依靠父亲兼职打工勉强维系的 44 号卡丁车起步，到 10 岁直面迈凯伦掌门人、新秀一分惜败、巴西最后一弯首冠、质疑声中北上梅赛德斯缔造七冠王朝；又在 2021 阿布扎比至暗一夜与 945 天无胜漫冬后泪洒银石，最终披上法拉利战袍跨越 106 胜与 105 杆。'
+            '从斯蒂夫尼奇依靠父亲兼职打工勉强维系的 44 号卡丁车起步，到 10 岁直面迈凯伦掌门人、新秀一分惜败、巴西最后一弯首冠、质疑声中北上梅赛德斯缔造七冠王朝；又在 2021 阿布扎比至暗一夜与 945 天无胜漫冬后泪洒银石，最终披上法拉利战袍跨越 106 胜与 104 杆。'
           )}
         </p>
         <dl className="journey-hero-stats">

@@ -43,8 +43,8 @@ test('all structured records resolve, are unique and use valid sources and nonne
   }
 });
 
-test('full career ledger matches reconciled 2007-2026 Rd 21 F1 totals and edge cases', () => {
-  assert.equal(races.length, 401);
+test('full career ledger matches reconciled 2007-2026 Rd 15 (Sep 2026) F1 totals and edge cases', () => {
+  assert.equal(races.length, 395);
   assert.equal(races.filter(r => r.finishType !== 'dns').length, snapshot.starts);
   assert.equal(wins.length, 106);
   assert.equal(wins.length, snapshot.wins);
@@ -68,9 +68,9 @@ test('full career ledger matches reconciled 2007-2026 Rd 21 F1 totals and edge c
   const racePoints = races.reduce((sum, r) => sum + r.points, 0);
   const seasonPoints = seasonStats.reduce((sum, s) => sum + s.points, 0);
   const eraPoints = chapters.reduce((sum, ch) => sum + eraTotals[ch.id].points, 0);
-  assert.equal(racePoints, 5285.5);
-  assert.equal(seasonPoints, 5285.5);
-  assert.equal(eraPoints, 5285.5);
+  assert.equal(racePoints, 5217.5);
+  assert.equal(seasonPoints, 5217.5);
+  assert.equal(eraPoints, 5217.5);
   assert.equal(chapters.reduce((sum, ch) => sum + eraTotals[ch.id].starts, 0), races.length);
   assert.equal(chapters.reduce((sum, ch) => sum + eraTotals[ch.id].wins, 0), wins.length);
 
@@ -94,10 +94,10 @@ test('full career ledger matches reconciled 2007-2026 Rd 21 F1 totals and edge c
   assert.equal(byRace['2025-03-23-china'].sprintPoints, 8);
 
   assert.equal(races.filter(r => r.season === '2020').length, 16);
-  const bahrain2026 = byRace['2026-10-04-bahrain'];
-  assert.equal(bahrain2026.circuit, 'sepang');
-  assert.equal(bahrain2026.country, 'malaysia');
-  assert.equal(races.filter(r => r.season === '2026').length, 21);
+  const baku2026 = byRace['2026-09-26-azerbaijan'];
+  assert.equal(baku2026.circuit, 'baku');
+  assert.equal(baku2026.round, 15);
+  assert.equal(races.filter(r => r.season === '2026').length, 15);
   assert.equal(seasonStats.find(s => s.season === '2026').status, 'partial');
 });
 
@@ -141,7 +141,7 @@ test('teammate comparisons use the same session for each driver', () => {
 test('filters, pagination, sorting and race totals preserve zero vs null', () => {
   const filters = new URLSearchParams('team=ferrari&tier=podium');
   const ferrariPodiums = races.filter(row => racePredicate(row, filters));
-  assert.equal(ferrariPodiums.length, 7);
+  assert.equal(ferrariPodiums.length, 5);
   assert.ok(ferrariPodiums.every(row => row.team === 'ferrari' && row.podium));
   assert.equal(wins.filter(row => winPredicate(row, new URLSearchParams('chelem=1'))).length, 6);
   assert.equal(gridBand(0), 'back');

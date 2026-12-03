@@ -44,7 +44,7 @@ const curatedSources = {
     'https://www.mercedesamgf1.com/reports/hungarian-gp-lewis-secures-200th-grand-prix-podium', ['Location of career podium No. 200', '生涯第 200 次登台地点']),
   f1CareerRecords2026: auditSource('Formula 1', 'Lewis Hamilton’s career records in numbers',
     'https://www.formula1.com/en/latest/article/in-numbers-the-incredible-records-hamilton-holds-ahead-of-his-400th-grand-prix.1yNnQ8vuefRFhQj4AprTh0.1yNnQ8vuefRFhQj4AprTh0',
-    ['First Ferrari Grand Prix win and pole No. 105', '法拉利正赛首胜及生涯第 105 杆']),
+    ['Career F1 records and milestone summary', 'F1 生涯历史纪录与里程碑汇总']),
   f1Results2012: auditSource('Formula 1', '2012 Lewis Hamilton · race-by-race results',
     'https://www.formula1.com/en/results/2012/drivers/LEWHAM01/lewis-hamilton', ['2012 retirement count and dates', '2012 赛季退赛数及日期']),
   mercedesMove2012: auditSource('Mercedes-AMG Petronas', 'Hamilton to Mercedes · team announcement (reprinted)',
@@ -53,7 +53,7 @@ const curatedSources = {
     'F1DB',
     'F1DB Open Formula One Database (v2026.21.0)',
     'https://github.com/f1db/f1db/releases/tag/v2026.21.0',
-    ['Full race-by-race F1 entrants, qualifying, sprint results, fastest laps, standings and circuits through 2026 Rd 21', '截至 2026 年第 21 站的全部 F1 正赛、排位、冲刺赛、最快圈速、积分榜与赛道主库']
+    ['Full race-by-race F1 entrants, qualifying, sprint results, fastest laps, standings and circuits through 2026 Rd 15', '截至 2026 年第 15 站的全部 F1 正赛、排位、冲刺赛、最快圈速、积分榜与赛道主库']
   ),
   openf1: source(
     'OpenF1',
