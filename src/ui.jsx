@@ -579,10 +579,10 @@ export function ExportMenu({ rows, fullRows, name, chart, asOf, chartMeta }) {
     if (!svg) return null;
     const style = getComputedStyle(document.documentElement);
     const copy = svg.cloneNode(true);
-    const bg = style.getPropertyValue('--surface-page').trim() || '#F4F6F9';
-    const ink = style.getPropertyValue('--color-text-primary').trim() || '#141A26';
-    const sub = style.getPropertyValue('--color-text-secondary').trim() || '#4A5568';
-    const grid = style.getPropertyValue('--chart-grid').trim() || '#E2E8F0';
+    const bg = style.getPropertyValue('--surface-page').trim() || '#F5F5F3';
+    const ink = style.getPropertyValue('--color-text-primary').trim() || '#161616';
+    const sub = style.getPropertyValue('--color-text-secondary').trim() || '#50504C';
+    const grid = style.getPropertyValue('--chart-grid').trim() || '#E3E3DE';
     copy.querySelectorAll('.gridline').forEach(el => { el.setAttribute('stroke', grid); });
     copy.querySelectorAll('.baseline').forEach(el => { el.setAttribute('stroke', ink); });
     copy.querySelectorAll('.plot').forEach(el => {

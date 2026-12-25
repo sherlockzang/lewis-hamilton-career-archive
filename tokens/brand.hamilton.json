@@ -4,11 +4,13 @@
   "font-sans": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans SC\", \"Noto Sans TC\", \"Microsoft YaHei\", \"Microsoft JhengHei\", system-ui, sans-serif",
   "font-condensed": "\"IBM Plex Sans Condensed\", \"SF Pro Display\", \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Noto Sans TC\", sans-serif",
   "font-mono": "\"SF Mono\", \"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
-  "hero-background": "#111827",
-  "hero-background-end": "#1A243B",
+  "hero-background": "#121212",
+  "hero-background-end": "#1C1C1A",
   "hero-text": "#FFFFFF",
-  "hero-secondary": "#C6D3E8",
-  "hero-brass": "#ECC978",
+  "hero-secondary": "#CFCFC9",
+  "hero-brass": "#FFD60A",
   "hero-rule": "rgba(255,255,255,0.12)",
-  "hero-scrim": "rgba(17,24,39,0.78)"
+  "hero-scrim": "rgba(18,18,18,0.78)",
+  "signature": "#FFD60A",
+  "signature-ink": "#161616"
 }

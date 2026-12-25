@@ -17,7 +17,7 @@
 }
 .site-guide .dialog-heading .button:hover { background: var(--surface-sunken); color: var(--color-text-primary); }
 .guide-progress-bar { height: var(--space-0-5); background: var(--surface-sunken); }
-.guide-progress-bar span { display: block; height: 100%; background: var(--ui-accent); transition: width var(--duration-base) var(--ease-standard); }
+.guide-progress-bar span { display: block; height: 100%; background: var(--signature); transition: width var(--duration-base) var(--ease-standard); }
 .guide-layout { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); }
 .guide-topics { background: var(--surface-page); border-inline-end: var(--hairline); padding: var(--space-4) var(--space-3); }
 .guide-topics ol { list-style: none; display: grid; gap: var(--space-1); }

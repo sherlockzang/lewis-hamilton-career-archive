@@ -1,5 +1,18 @@
 export const releases = [
   {
+    version: '0.2.2',
+    date: '2026-12-25',
+    summary: ['A colour scheme of its own: helmet yellow on carbon black. No career data changed.', '换上专属配色：头盔黄与碳黑，生涯数据没有改动。'],
+    changes: [
+      ['Yellow, after the helmet Hamilton has worn since karting, now marks the headline win count, main buttons, current tabs and key links. Backgrounds are neutral in both light and dark modes.',
+        '黄色取自 Hamilton 从卡丁车时期就戴的头盔，用于首页胜场数、主要按钮、当前标签与重点链接；浅色与深色模式的底色都改为中性色。'],
+      ['Orange, teal and red now stand only for McLaren, Mercedes and Ferrari, so interface colours no longer look like team data.',
+        '橙、绿、红只代表迈凯伦、梅赛德斯与法拉利，界面颜色不再与车队数据混淆。'],
+      ['The site icon is now a yellow 44 on black.', '网站图标改为黑底黄字的 44。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.2.1',
     date: '2026-12-25',
     summary: ['Layout, wording and display fixes across the site; no career data changed.', '修正全站的版式、用语与显示错误，生涯数据没有改动。'],

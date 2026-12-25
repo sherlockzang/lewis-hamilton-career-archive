@@ -240,7 +240,7 @@ export function buildPosterPayload(spec = {}, locale = 'zh-CN') {
 const LIGHT_DOTS = { mclaren: '#B84A00', mercedes: '#00756D', ferrari: '#C8102E' };
 const LIGHT_ACCENT = { mclaren: '#B84A00', mercedes: '#006B63', ferrari: '#B91C1C' };
 const THEMES = {
-  broadsheet: era => ({ bg: '#F4F6F9', ink: '#141A26', muted: '#4A5568', line: '#D3DBE3', off: '#D9E0E7', dots: LIGHT_DOTS, accent: LIGHT_ACCENT[era] || '#006B63' }),
+  broadsheet: era => ({ bg: '#F5F5F3', ink: '#161616', muted: '#50504C', line: '#D9D9D3', off: '#DEDED8', dots: LIGHT_DOTS, accent: LIGHT_ACCENT[era] || '#161616' }),
   noir: () => ({
     bg: '#0E0E0E', ink: '#F4F4F2', muted: '#ABABA8', line: 'rgba(244,244,242,0.22)', off: 'rgba(244,244,242,0.17)', accent: '#F4F4F2',
     dots: { mclaren: '#FB923C', mercedes: '#5EEAD4', ferrari: '#F87171' }
@@ -251,7 +251,7 @@ const THEMES = {
       mercedes: { bg: '#E4EFEE', ink: '#0E2425', muted: '#446365', line: '#C4D7D5', off: '#CCDCD9' },
       ferrari: { bg: '#F1E5E6', ink: '#3B1218', muted: '#754F55', line: '#DCC4C7', off: '#E0CACE' }
     }[era] || { bg: '#E4EFEE', ink: '#0E2425', muted: '#446365', line: '#C4D7D5', off: '#CCDCD9' }),
-    dots: LIGHT_DOTS, accent: LIGHT_ACCENT[era] || '#006B63'
+    dots: LIGHT_DOTS, accent: LIGHT_ACCENT[era] || '#161616'
   })
 };
 

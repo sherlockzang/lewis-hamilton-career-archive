@@ -28,7 +28,7 @@
 .period-tabs a[aria-current] {
   color: var(--color-text-primary);
   font-weight: 600;
-  border-color: var(--ui-accent);
+  border-color: var(--signature);
 }
 .period-tools {
   display: flex;

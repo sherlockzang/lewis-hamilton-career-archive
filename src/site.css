@@ -85,7 +85,7 @@ main.lab { overflow: visible; }
 .section-tabs::-webkit-scrollbar { display: none; }
 .section-tabs a { padding: var(--space-2) 0; min-height: var(--control-height); text-decoration: none; display: inline-flex; align-items: center; color: var(--color-text-secondary); font-weight: 500; white-space: nowrap; flex-shrink: 0; }
 .section-tabs a:hover { color: var(--color-text-primary); }
-.section-tabs a[aria-current] { color: var(--color-text-primary); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--space-0-5)) var(--ui-accent); }
+.section-tabs a[aria-current] { color: var(--color-text-primary); font-weight: 600; box-shadow: inset 0 -3px var(--signature); }
 .stats-strip { display: grid; grid-template-columns: repeat(var(--ledger-columns), minmax(0, 1fr)); background: var(--surface-raised); border: var(--hairline); border-radius: 1.125rem; overflow: hidden; box-shadow: var(--shadow-card); }
 .stat { padding: var(--space-4); border-top: var(--hairline); border-inline-end: var(--hairline); min-width: 0; }
 .stat dt { min-height: 1lh; }
@@ -150,7 +150,7 @@ main.lab { overflow: visible; }
 .icon-button { width: var(--touch-height); min-height: var(--touch-height); padding: 0; border-radius: var(--radius-full); }
 .theme-toggle-btn svg { transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .theme-toggle-btn.is-spinning svg { transform: rotate(180deg) scale(1.12); }
-.button.primary { background: var(--surface-inverse); color: var(--color-text-inverse); box-shadow: var(--shadow-pill); }
+.button.primary { background: var(--signature); color: var(--signature-ink); box-shadow: var(--shadow-pill); }
 .button.primary:hover { opacity: .92; transform: translateY(-1px); }
 .button.secondary, .menu > summary {
   border: 1px solid var(--lg-border); background: var(--lg-pill-bg);
@@ -360,7 +360,7 @@ dialog::backdrop {
 .ballon-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   padding: var(--space-2) var(--space-4); min-height: var(--control-height); border-radius: var(--radius-full);
-  background: var(--hero-text); color: var(--hero-background); font-size: var(--body-s); font-weight: 600; text-decoration: none;
+  background: var(--signature); color: var(--signature-ink); font-size: var(--body-s); font-weight: 600; text-decoration: none;
 }
 .ballon-cta:hover { opacity: .9; }
 .ballon-showcase .source-note { margin: 0; color: var(--hero-secondary); }
@@ -580,7 +580,7 @@ dialog::backdrop {
 .page-tabs::-webkit-scrollbar { display: none; }
 .page-tabs a { display: inline-flex; align-items: center; min-height: var(--touch-height); color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; border-bottom: var(--space-0-5) solid transparent; }
 .page-tabs a:hover { color: var(--color-text-primary); }
-.page-tabs a[aria-current] { color: var(--color-text-primary); font-weight: 600; border-color: var(--ui-accent); }
+.page-tabs a[aria-current] { color: var(--color-text-primary); font-weight: 600; border-color: var(--signature); }
 .page-tabs + .page-head, .page-tabs + * > .page-head:first-child { padding-top: var(--space-6); }
 .search-dialog { margin-top: max(var(--space-6), 10vh); }
 .search-field { display: flex; align-items: center; gap: var(--space-2); border: var(--input-border); border-radius: var(--radius-xs); padding: 0 var(--space-3); background: var(--surface-raised); }
@@ -1087,8 +1087,8 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 .curve-stop-mclaren { stop-color: var(--era-mclaren); }
 .curve-stop-mercedes { stop-color: var(--era-mercedes); }
 .curve-stop-ferrari { stop-color: var(--era-ferrari); }
-.curve-area-top { stop-color: var(--ui-accent); stop-opacity: 0.22; }
-.curve-area-bottom { stop-color: var(--ui-accent); stop-opacity: 0.01; }
+.curve-area-top { stop-color: var(--color-text-primary); stop-opacity: 0.12; }
+.curve-area-bottom { stop-color: var(--color-text-primary); stop-opacity: 0.01; }
 .career-ms-stem {
   stroke: color-mix(in srgb, var(--marker-brass) 36%, transparent);
   stroke-width: 1;
@@ -1402,3 +1402,13 @@ li:not(:first-child) > .goal-card:first-child { border-top: 0; }
 @media (max-width: 47.99rem) {
   .ballon-num { font-size: var(--title-m); white-space: nowrap; }
 }
+
+/* Signature yellow: the helmet Hamilton has worn since karting. On light surfaces it marks, never carries, text. */
+.section-head .next-link, .text-button, .career-focus-link {
+  text-decoration: underline; text-decoration-color: var(--signature);
+  text-decoration-thickness: 2px; text-underline-offset: .3em;
+}
+.table-wrap .text-button, .lab-mobile-record .text-button, .text-button:disabled { text-decoration: none; }
+.table-wrap .text-button:hover { text-decoration: underline; }
+.home-total { color: var(--signature); }
+.ballon-showcase, .journey-hero { box-shadow: inset 0 0 0 1px var(--hero-rule); }
