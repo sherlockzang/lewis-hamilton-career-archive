@@ -1,5 +1,16 @@
 export const releases = [
   {
+    version: '0.2.4',
+    date: '2026-12-26',
+    summary: ['A liquid glass tab bar on phones. No career data changed.', '手机底部标签栏换成液态玻璃效果，生涯数据没有改动。'],
+    changes: [
+      ['The bottom bar now bends the page behind it. Hold it and the selection lifts into a lens; drag to another section and let go to open it.',
+        '底部标签栏会折射后面的页面内容；按住时选中项浮起成放大镜，拖到其他栏目松手即可打开。'],
+      ['Based on Liquid Glass UI (MIT licence).', '效果基于开源组件 Liquid Glass UI（MIT 许可）。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.2.3',
     date: '2026-12-25',
     summary: ['A new home page photo. No career data changed.', '更换首页主图，生涯数据没有改动。'],
