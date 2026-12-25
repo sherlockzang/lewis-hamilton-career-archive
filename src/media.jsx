@@ -4,15 +4,16 @@ const photos = {
   cover: {
     file: 'hamilton-cover', small: 'hamilton-cover-small', width: 1320, height: 854, cropped: true,
     description: [
-      'Lewis Hamilton smiling with his hand over his heart in front of supporters at Silverstone during the 2022 British Grand Prix weekend',
-      '2022 年英国大奖赛银石赛道周末期间，刘易斯·汉密尔顿摘下头盔右手抚胸向主场车迷微笑致意'
+      'Lewis Hamilton in a dark overcoat outside the black door of 10 Downing Street, London, on 4 June 2025',
+      '2025 年 6 月 4 日，刘易斯·汉密尔顿身穿深色大衣，站在伦敦唐宁街 10 号的黑色大门前'
     ],
-    credit: 'Jen Ross', license: 'CC BY 2.0', terms: 'by/2.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Lewis_Hamilton,_British_GP_2022_(52382788875)_(cropped).jpg',
+    credit: 'Lauren Hurley / No 10 Downing Street', license: 'OGL v3.0',
+    licenseUrl: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+    source: 'https://commons.wikimedia.org/wiki/File:Sir_Lewis_Hamilton_in_front_of_10_Downing_Street.jpg',
     mobile: {
-      file: 'hamilton-cover-mobile', small: 'hamilton-cover-mobile-small', wSmall: 414, wLarge: 745,
-      credit: 'Jen Ross', license: 'CC BY 2.0', terms: 'by/2.0',
-      source: 'https://commons.wikimedia.org/wiki/File:Lewis_Hamilton,_British_GP_2022_(52382788875)_(cropped).jpg'
+      file: 'hamilton-cover-mobile', small: 'hamilton-cover-mobile-small', wSmall: 640, wLarge: 1080,
+      credit: 'Lauren Hurley / No 10',
+      source: 'https://commons.wikimedia.org/wiki/File:Sir_Lewis_Hamilton_in_front_of_10_Downing_Street.jpg'
     }
   },
   mclaren: {
@@ -73,7 +74,7 @@ export function ArchivePhoto({ id, hero = false }) {
       <a className={mob ? 'photo-credit-desktop' : undefined} href={photo.source}>{photo.credit}</a>
       {mob && <a className="photo-credit-mobile" href={mob.source}>{mob.credit || photo.credit}</a>}
       {' · '}
-      <a href={'https://creativecommons.org/licenses/' + photo.terms + '/'}>{photo.license}</a>
+      <a href={photo.licenseUrl ?? 'https://creativecommons.org/licenses/' + photo.terms + '/'}>{photo.license}</a>
       {' · '}
       {photo.cropped ? t('Cropped and resized', '已裁切、缩放') : t('Resized', '已缩放')}
     </figcaption>

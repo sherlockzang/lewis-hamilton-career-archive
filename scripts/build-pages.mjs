@@ -31,7 +31,7 @@ const escapeHtml = value => String(value ?? '')
 
 const photo = name => `${base}photos/${name}.webp`;
 const heroPreload = [
-  ['(max-width: 47.99rem)', `${photo('hamilton-cover-mobile-small')} 414w, ${photo('hamilton-cover-mobile')} 745w`, '100vw'],
+  ['(max-width: 47.99rem)', `${photo('hamilton-cover-mobile-small')} 640w, ${photo('hamilton-cover-mobile')} 1080w`, '100vw'],
   ['(min-width: 48rem)', `${photo('hamilton-cover-small')} 660w, ${photo('hamilton-cover')} 1320w`, '(max-width: 48rem) 100vw, 50vw']
 ].map(([media, srcset, sizes]) =>
   `<link rel="preload" as="image" type="image/webp" fetchpriority="high" media="${media}" imagesrcset="${srcset}" imagesizes="${sizes}">`

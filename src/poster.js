@@ -19,7 +19,7 @@ export const POSTER_THEMES = [
 ];
 
 export const POSTER_PHOTOS = [
-  { id: 'cover', file: 'hamilton-cover.webp', focusX: 0.5, cropY: 0.16, span: 0.72, credit: 'Jen Ross, CC BY 2.0', label: ['Silverstone Portrait', '银石致意'] },
+  { id: 'cover', file: 'hamilton-cover.webp', focusX: 0.7, cropY: 0.16, span: 0.6, credit: 'Lauren Hurley / No 10, OGL v3.0', label: ['Downing Street', '唐宁街 10 号'] },
   { id: 'ferrari', file: 'hamilton-ferrari.webp', focusX: 0.5, cropY: 0.48, span: 0.78, credit: 'Jen Ross, CC BY 4.0', label: ['Ferrari SF-25', '法拉利战车'] },
   { id: 'mercedes', file: 'hamilton-mercedes.webp', focusX: 0.5, cropY: 0.42, span: 0.78, credit: 'fuji.tim, CC BY-SA 2.0', label: ['Mercedes W13', '梅赛德斯 W13'] },
   { id: 'mclaren', file: 'hamilton-mclaren.webp', focusX: 0.5, cropY: 0.48, span: 0.8, credit: 'Mark McArdle, CC BY-SA 2.0', label: ['McLaren 2007', '迈凯伦新秀'] },

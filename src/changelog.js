@@ -1,5 +1,15 @@
 export const releases = [
   {
+    version: '0.2.3',
+    date: '2026-12-25',
+    summary: ['A new home page photo. No career data changed.', '更换首页主图，生涯数据没有改动。'],
+    changes: [
+      ['The home page, shared-link preview and default poster now use a June 2025 portrait of Hamilton outside 10 Downing Street, with a separate closer crop for phones.',
+        '首页、分享链接预览与默认海报改用 Hamilton 2025 年 6 月在唐宁街 10 号门前的照片，手机版另作近景裁切。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.2.2',
     date: '2026-12-25',
     summary: ['A colour scheme of its own: helmet yellow on carbon black. No career data changed.', '换上专属配色：头盔黄与碳黑，生涯数据没有改动。'],

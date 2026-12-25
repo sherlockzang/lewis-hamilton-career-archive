@@ -859,7 +859,7 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 .archive-photo figcaption a:hover { text-decoration: underline; }
 .home-intro .archive-photo { position: relative; display: block; margin: 0; min-width: 0; }
 .home-intro .archive-photo picture { height: 100%; }
-.home-intro .archive-photo img { border-radius: 0; height: 100%; min-height: 0; object-position: 50% 18%; }
+.home-intro .archive-photo img { border-radius: 0; height: 100%; min-height: 0; object-position: 78% 18%; }
 .home-intro .archive-photo figcaption {
   position: absolute; inset-inline-end: var(--space-3); inset-block-end: var(--space-3);
   padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs);
