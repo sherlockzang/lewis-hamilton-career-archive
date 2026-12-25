@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ClipboardList, Compass, House, Menu, Moon, Search, Settings, Sun, SunMoon, Trophy, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ClipboardList, Compass, Globe, House, Menu, Moon, Search, Settings, Sun, SunMoon, Trophy, X } from 'lucide-react';
 import { byRace, circuits, honours, races, records, reviewed, seasonStats, teams, wins } from './archive.js';
 import { currentRelease } from './changelog.js';
 import { hasSeenGuide, markGuideSeen, SiteGuide } from './guide.jsx';
@@ -11,9 +11,9 @@ import { TabBar } from './tabBar.jsx';
 import { Dialog, Segment } from './ui.jsx';
 
 const localeOptions = [
-  ['zh-CN', '简体中文', '简', 'zh-CN'],
-  ['zh-TW', '繁體中文', '繁', 'zh-TW'],
-  ['en-GB', 'English', 'EN', 'en']
+  ['zh-CN', '简体中文', 'zh-CN'],
+  ['zh-TW', '繁體中文', 'zh-TW'],
+  ['en-GB', 'English', 'en']
 ];
 
 const pages = {
@@ -287,11 +287,11 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
       <div className="header-tools">
         <button className="icon-button search-trigger" onClick={openSearch} aria-label={t('Search archive ⌘K', '搜索 ⌘K')} aria-keyshortcuts="Control+K Meta+K" title="⌘K / Ctrl+K"><Search size={18} aria-hidden="true" /><span className="search-copy">{t('Search archive', '搜索')}</span>{' '}<kbd aria-hidden="true">⌘K</kbd></button>
         <details className="menu lang-menu">
-          <summary aria-label={currentLocale[2] + ' · ' + t('Language', '语言') + ' · ' + currentLocale[1]} title={t('Switch language', '切换语言')}>
-            <span>{currentLocale[2]}</span><ChevronDown size={13} aria-hidden="true" />
+          <summary className="icon-button" aria-label={t('Language', '语言') + ' · ' + currentLocale[1]} title={t('Switch language', '切换语言')}>
+            <Globe size={18} aria-hidden="true" />
           </summary>
           <div className="popup lang-popup">
-            {localeOptions.map(([code, name, , tag]) => <button key={code} type="button" lang={tag}
+            {localeOptions.map(([code, name, tag]) => <button key={code} type="button" lang={tag}
               aria-current={lang === code ? 'true' : undefined}
               onClick={event => { event.currentTarget.closest('details').removeAttribute('open'); setLocale(code); }}>
               <span>{name}</span>{lang === code && <span aria-hidden="true">✓</span>}
@@ -333,7 +333,7 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
         <div className="settings-lang">
           <span className="label">{t('Language', '界面语言')}</span>
           <Segment label={t('Language', '界面语言')} value={lang} onChange={setLocale}
-            items={localeOptions.map(([code, name, , tag]) => [code, <span lang={tag}>{name}</span>])} />
+            items={localeOptions.map(([code, name, tag]) => [code, <span lang={tag}>{name}</span>])} />
         </div>
         <button type="button" className="button secondary" onClick={cycleTheme}><SunMoon size={16} aria-hidden="true" />{themeLabel}</button>
         <button type="button" className="button secondary" onClick={() => { setSettings(false); setShowGuide(true); }}>
