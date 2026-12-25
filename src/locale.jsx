@@ -112,7 +112,7 @@ export const seasonLabel = value => value ?? '—';
 export const padded = value => String(value).padStart(4, '0');
 export const winLabel = value => value == null ? '—' : '#' + value;
 export const raceCodeLabel = value => value ?? '—';
-export const pointsLabel = value => value == null ? '—' : Number.isInteger(value) ? String(value) : value.toFixed(1);
+export const pointsLabel = value => value == null ? '—' : value.toLocaleString('en-GB', { maximumFractionDigits: 1 });
 
 export const posDisplay = (pos, posText, t) => {
   if (pos != null) return 'P' + pos;
@@ -159,3 +159,4 @@ export const finishTiers = {
   dsq: ['Disqualified (DSQ)', '取消成绩 (DSQ)'],
   dns: ['Did not start (DNS)', '未起跑 (DNS)']
 };
+export { raceStatus } from './status.js';

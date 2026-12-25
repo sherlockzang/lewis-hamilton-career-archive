@@ -145,7 +145,7 @@ async function winFlow() {
 async function raceFlow() {
   await check('race filtering, search, data headers and scoped Lab link', () => withPage(desktop, async page => {
     await open(page, '/races?team=ferrari&per=10');
-    await assertTitle(page, 'Race centre');
+    await assertTitle(page, 'Races');
     const table = page.locator('.entry-results table');
     await expect(table).toBeVisible();
     assert.equal(await table.locator('tbody tr').count(), 10);
@@ -224,7 +224,7 @@ async function keyboardAndLab() {
     await page.keyboard.press('g');
     await page.keyboard.press('m');
     await expect(page).toHaveURL(/\/races/);
-    await assertTitle(page, 'Race centre');
+    await assertTitle(page, 'Races');
     await page.keyboard.press('f');
     await expect(page.locator('.entry-filters .filter-rail summary').first()).toBeFocused();
     await page.getByRole('link', { name: 'Open in Lab' }).focus();
@@ -314,13 +314,13 @@ async function guideFlow() {
 async function traditionalChineseFlow() {
   await check('Traditional Chinese (zh-TW) switcher, bilingual F1 labels, search and WCAG', () => withPage(desktop, async page => {
     await open(page, '/wins', 'zh-CN');
-    await assertTitle(page, '分站胜场档案');
+    await assertTitle(page, '胜场');
     const langMenu = page.locator('.lang-menu');
     await langMenu.locator('summary').click();
     await langMenu.getByRole('button', { name: '繁體中文' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
     await expect(page).toHaveURL(/lang=zh-TW/);
-    await assertTitle(page, '分站勝場檔案');
+    await assertTitle(page, '勝場');
     await expect(page.locator('.opp-zh').first()).toBeVisible();
     await axe(page);
     const searchInput = page.locator('.entry-search input');

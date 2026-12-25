@@ -269,7 +269,7 @@ const JOURNEY_CHAPTERS = [
       {
         id: 'sochi-brazil-2021', date: '2021-11-14', kind: 'turn', team: 'mercedes',
         raceId: '2021-11-14-sao-paulo',
-        title: ['100th F1 Win at Sochi & 25-place São Paulo recovery', '索契达成百年首百胜 + 巴西圣保罗总计超车 25 位逆转夺冠'],
+        title: ['100th F1 Win at Sochi & 25-place São Paulo recovery', '索契达成 F1 首个百胜 + 巴西圣保罗总计超车 25 位逆转夺冠'],
         text: [
           'First claiming Win #100 in dramatic Sochi rain (26 Sep), Hamilton is disqualified from Friday qualifying at Interlagos for a DRS millimetre infringement, rockets from P20 to P5 in Saturday’s Sprint, serves a 5-place engine penalty to start P10 on Sunday, and hunts down Verstappen to win.',
           '9 月索契雨战达成 F1 历史首位百胜先生；11 月巴西站因排位赛尾翼 0.2 毫米违规被贬至第 20 起步，先在冲刺赛一路狂追至第 5，周日再叠加罚退从第 10 位正赛出发并正面超越维斯塔潘夺冠。'
@@ -434,18 +434,18 @@ export function Journey() {
   const [compact, setCompact] = useState(false);
 
   const kindMeta = {
-    origin: { label: t('Origin', '起点'), icon: Compass, cls: 'kind-origin' },
-    turn: { label: t('Turning point', '转折节点'), icon: Flame, cls: 'kind-turn' },
-    glory: { label: t('Pinnacle', '巅峰加冕'), icon: Trophy, cls: 'kind-glory' },
-    setback: { label: t('Drought & adversity', '逆境与低谷'), icon: HeartCrack, cls: 'kind-setback' },
+    origin: { label: t('Origin', '童年起点'), icon: Compass, cls: 'kind-origin' },
+    turn: { label: t('Turning point', '关键转折'), icon: Flame, cls: 'kind-turn' },
+    glory: { label: t('Pinnacle', '荣耀加冕'), icon: Trophy, cls: 'kind-glory' },
+    setback: { label: t('Drought & adversity', '低谷与挫折'), icon: HeartCrack, cls: 'kind-setback' },
     dnf: { label: t('Major DNF', '重大退赛'), icon: ShieldAlert, cls: 'kind-dnf' }
   };
 
   const pills = [
-    ['all', t('Full story', '完整历程')],
-    ['trials', t('Setbacks & comebacks', '挫折与逆袭')],
-    ['dnfs', t('Major DNFs', '只看重大退赛')],
-    ['glory', t('Milestones & crowns', '仅看高光时刻')]
+    ['all', t('Full story', '全部')],
+    ['trials', t('Setbacks & comebacks', '挫折与反弹')],
+    ['dnfs', t('Major DNFs', '仅退赛')],
+    ['glory', t('Milestones & crowns', '仅高光')]
   ];
 
   const filterNode = n => {
@@ -465,7 +465,6 @@ export function Journey() {
   return <div className="journey-page">
     <section className="journey-hero">
       <div className="journey-hero-inner">
-        <p className="journey-eyebrow">{t('Biography & resilience ledger · 1985 — 2026', '生平深度档案 · 1985 — 2026')}</p>
         <h1>{t('The Road Here: Sir Lewis Hamilton', '汉密尔顿的来时路')}</h1>
         <p className="journey-lead">
           {t(
@@ -478,20 +477,20 @@ export function Journey() {
           <div><dt>{t('World titles', '世界冠军')}</dt><dd>{num(snapshot.titles)}×</dd></div>
           <div><dt>{t('Wins / Poles', '胜场 / 杆位')}</dt><dd>{num(snapshot.wins)} / {num(snapshot.poles)}</dd></div>
           <div><dt>{t('GP starts', 'F1 正赛出场')}</dt><dd>{num(snapshot.starts)}</dd></div>
-          <div><dt>{t('Drought broken', '银石终结低谷')}</dt><dd className="journey-stat-label">945 {t('days', '天')}</dd></div>
+          <div><dt>{t('Drought broken', '最长无胜期')}</dt><dd className="journey-stat-label">945 {t('days', '天')}</dd></div>
         </dl>
         <div className="journey-hero-actions">
-          <NextLink href="/honours">{t('7× WDC & Royal honours cabinet', '进入七冠与爵士荣誉陈列柜')}</NextLink>
-          <NextLink href="/wins">{t('Explore all 106 victories', '浏览全部 106 场分站胜利')}</NextLink>
-          <a className="next-link" href="#setback-ledger">{t('Jump to DNF & Comeback Ledger', '直达重大退赛与反弹清单')} <ArrowRight size={15} aria-hidden="true" /></a>
+          <NextLink href="/honours">{t('7× WDC & Royal honours cabinet', '查看荣誉')}</NextLink>
+          <NextLink href="/wins">{t('Explore all 106 victories', '查看胜场')}</NextLink>
+          <a className="next-link" href="#setback-ledger">{t('Jump to DNF & Comeback Ledger', '查看退赛与反弹')} <ArrowRight size={15} aria-hidden="true" /></a>
         </div>
       </div>
     </section>
 
     <div className="journey-controls">
       <nav className="section-tabs journey-chapter-nav" aria-label={t('Journey chapters', '来时路章节')}>
-        {visibleChapters.map(ch => <a key={ch.id} href={'#' + ch.id}><span className="catalogue">{ch.num}</span> {t(ch.short)}</a>)}
-        <a href="#setback-ledger"><ShieldAlert size={14} aria-hidden="true" /> {t('Setback Ledger', '退赛与反弹清单')}</a>
+        {visibleChapters.map(ch => <a key={ch.id} href={'#' + ch.id}>{t(ch.short)}</a>)}
+        <a href="#setback-ledger"><ShieldAlert size={14} aria-hidden="true" /> {t('Setback Ledger', '退赛与反弹')}</a>
       </nav>
       <div className="journey-filter-bar">
         <div className="journey-pills" role="group" aria-label={t('Filter story nodes', '筛选历程节点')}>
@@ -501,9 +500,9 @@ export function Journey() {
             onClick={() => setParams({ mood: key === 'all' ? null : key })}>{label}</button>)}
         </div>
         <div className="journey-meta-right">
-          <span className="meta">{totalNodes} {t('chapters & turning points', '个关键节点')}</span>
+          <span className="meta">{totalNodes} {t('chapters & turning points', '个事件')}</span>
           <button type="button" className="text-button" onClick={() => setCompact(v => !v)}>
-            {compact ? t('Expanded reading', '展开全文') : t('Compact scan', '精简速览')}
+            {compact ? t('Expanded reading', '展开全文') : t('Compact scan', '精简显示')}
           </button>
         </div>
       </div>
@@ -512,9 +511,8 @@ export function Journey() {
     {visibleChapters.map(ch => (
       <section className={'journey-chapter ' + ch.era} id={ch.id} key={ch.id}>
         <header className="journey-chapter-head">
-          <div className="journey-chapter-num">{ch.num}</div>
           <div>
-            <p className="catalogue meta">{ch.span}</p>
+            <p className="meta">{ch.span}</p>
             <h2>{t(ch.title)}</h2>
             {!compact && <p className="journey-chapter-intro">{t(ch.intro)}</p>}
           </div>
@@ -552,7 +550,7 @@ export function Journey() {
                       <ArrowRight size={14} aria-hidden="true" />
                     </Link>}
                     {reboundRace && <Link className="journey-race-link rebound-link" href={racePath(reboundRace)}>
-                      <span>{t('Comeback: ', '反弹正名：')}{date(reboundRace.date, true)} · {gpLabel(reboundRace.gp, zh, hant)} ({posDisplay(reboundRace.position, reboundRace.positionText, t)})</span>
+                      <span>{t('Comeback: ', '反弹：')}{date(reboundRace.date, true)} · {gpLabel(reboundRace.gp, zh, hant)} ({posDisplay(reboundRace.position, reboundRace.positionText, t)})</span>
                       <ArrowRight size={14} aria-hidden="true" />
                     </Link>}
                   </div>
@@ -565,8 +563,8 @@ export function Journey() {
       </section>
     ))}
 
-    <Section id="setback-ledger" label={t('Major DNF, drought & comeback ledger', '重大退赛、低谷与反弹清单')}
-      action={<span className="meta">{SETBACK_LEDGER.length} {t('documented turning setbacks', '次重大退赛 / 低谷反弹记录')}</span>}>
+    <Section id="setback-ledger" label={t('Major DNF, drought & comeback ledger', '重大退赛与反弹')}
+      action={<span className="meta">{SETBACK_LEDGER.length} {t('documented turning setbacks', '次重大退赛与低谷')}</span>}>
       <p className="meta journey-ledger-note">{t('Every career-defining mechanical failure, disqualification or winless drought documented in FIA/F1DB records, paired with the exact rebound race.', '每项重大机械故障退赛、赛后取消成绩或漫长冠军荒均标明事发日期与重返胜轨/领奖台日期，并可一键跳转查阅两站完整赛况。')}</p>
       <div className="setback-ledger-grid">
         {SETBACK_LEDGER.map(item => {

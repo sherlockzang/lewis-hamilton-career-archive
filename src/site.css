@@ -106,7 +106,6 @@ main.lab { overflow: visible; }
 .mclaren { --series: var(--era-mclaren); }
 .ferrari { --series: var(--era-ferrari); }
 .mercedes { --series: var(--era-mercedes); }
-.mclaren { --series: var(--era-mclaren); }
 .cat1 { --series: var(--chart-cat-1); }
 .cat2 { --series: var(--chart-cat-2); }
 .cat3 { --series: var(--chart-cat-3); }
@@ -121,8 +120,8 @@ main.lab { overflow: visible; }
 .team .club-badge { height: 1.25rem; }
 /* The name, not the crest, sits on the text baseline. */
 .team > span, .opponent > span:last-child { align-self: baseline; }
-.table-wrap .team, .scoreboard-team .team { text-decoration: none; }
-.table-wrap .team:hover, .scoreboard-team .team:hover { text-decoration: underline; }
+.table-wrap .team, .table-wrap .score, .gp-hero-car .team { text-decoration: none; }
+.table-wrap .team:hover, .gp-hero-car .team:hover { text-decoration: underline; }
 .goal-number { white-space: nowrap; text-decoration: none; }
 .goal-number:hover { text-decoration: underline; }
 .option-zero { color: var(--color-text-secondary); }
@@ -368,9 +367,9 @@ dialog::backdrop {
 .ballon-showcase .source-note a { color: var(--hero-text); }
 .ballon-showcase .source-note > summary:hover { color: var(--hero-text); }
 .ballon-visual-mobile { display: flex; flex-shrink: 0; }
-.ballon-visual-mobile .ballon-emblem { width: 4.5rem; height: auto; filter: drop-shadow(0 6px 14px var(--scrim)); }
+.ballon-visual-mobile .crown-emblem { width: 4.5rem; height: auto; filter: drop-shadow(0 6px 14px var(--scrim)); }
 .ballon-visual-desktop { display: none; justify-content: center; align-items: center; position: relative; z-index: 1; }
-.ballon-visual-desktop .ballon-emblem { width: 11.5rem; height: auto; filter: drop-shadow(0 10px 24px var(--scrim)); }
+.ballon-visual-desktop .crown-emblem { width: 11.5rem; height: auto; filter: drop-shadow(0 10px 24px var(--scrim)); }
 @media (max-width: 47.99rem) {
   .ballon-cta { width: 100%; }
 }
@@ -908,8 +907,6 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
   background: transparent;
 }
 .chapter-name { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.chapter-mclaren { display: grid; grid-template-columns: repeat(2, .8rem); gap: var(--space-0-5); width: var(--space-6); }
-.chapter-mclaren .club-badge { width: .75rem; height: .75rem; }
 .chapters > li:last-child .chapter { border-bottom: 0; }
 .chapter:hover { background: var(--surface-raised); }
 .chapter-stat { text-align: end; }
@@ -954,7 +951,7 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 .fixture-link { display: inline-block; text-decoration: none; }
 .fixture-link:hover .fixture-team { text-decoration: underline; text-underline-offset: .19em; }
 .result-pill {
-  display: inline-grid; place-items: center; width: var(--space-5); height: var(--space-5);
+  display: inline-grid; place-items: center; min-width: var(--space-5); height: var(--space-5); padding-inline: var(--space-1); white-space: nowrap;
   border-radius: var(--radius-xs); font: 600 var(--label-s)/1 var(--font-condensed);
   color: var(--color-text-inverse); flex-shrink: 0;
 }
@@ -979,7 +976,7 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 .match-card-scores span { min-height: var(--space-6); line-height: var(--space-6); }
 .match-card-scores .driver-score { color: var(--color-text-primary); font-weight: 600; }
 .match-card-arrow { grid-column: 3; grid-row: 2; }
-.table-wrap .result-pill { margin-inline-end: var(--space-2); }
+.table-wrap .result-pill { margin-inline-end: 0; }
 .desktop-sort-hide { display: block; }
 @media (min-width: 768px) {
   .list-tools.has-cards .mobile-sort-control { display: none; }
@@ -1078,16 +1075,17 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 }
 .career-zone { opacity: 0.06; }
 .career-zone.mclaren { fill: var(--era-mclaren); }
-.career-zone.mclaren { fill: var(--era-mclaren); }
+.career-zone.mercedes { fill: var(--era-mercedes); }
 .career-zone.ferrari { fill: var(--era-ferrari); }
 .career-zone-label {
   font: 600 var(--label-s)/1 var(--font-sans);
   opacity: 0.85;
 }
 .career-zone-label.mclaren { fill: var(--era-mclaren); }
+.career-zone-label.mercedes { fill: var(--era-mercedes); }
 .career-zone-label.ferrari { fill: var(--era-ferrari); }
 .curve-stop-mclaren { stop-color: var(--era-mclaren); }
-.curve-stop-mclaren { stop-color: var(--era-mclaren); }
+.curve-stop-mercedes { stop-color: var(--era-mercedes); }
 .curve-stop-ferrari { stop-color: var(--era-ferrari); }
 .curve-area-top { stop-color: var(--ui-accent); stop-opacity: 0.22; }
 .curve-area-bottom { stop-color: var(--ui-accent); stop-opacity: 0.01; }
@@ -1161,7 +1159,7 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
   background: var(--series, var(--era-ferrari));
 }
 .career-era-dot.mclaren { --series: var(--era-mclaren); }
-.career-era-dot.mclaren { --series: var(--era-mclaren); }
+.career-era-dot.mercedes { --series: var(--era-mercedes); }
 .career-era-dot.ferrari { --series: var(--era-ferrari); }
 .career-hm-cell {
   position: relative; height: 1.55rem; border-radius: var(--radius-xs);
@@ -1355,7 +1353,7 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 .seven-crowns-showcase { position: relative; }
 .driver-team { font-weight: 600; color: var(--color-text-primary); }
 .chapter-era-dot { display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: var(--radius-full); background: var(--series, var(--era-mercedes)); flex-shrink: 0; }
-.career-hm-cell.tier-win { background: var(--era-mercedes); color: var(--color-text-inverse); border-color: var(--era-mercedes); }
+.career-hm-cell.tier-win { background: var(--series); color: var(--color-text-inverse); border-color: var(--series); }
 .career-hm-cell.tier-podium { background: color-mix(in srgb, var(--series) 68%, var(--surface-raised)); color: var(--color-text-inverse); border-color: color-mix(in srgb, var(--series) 78%, transparent); }
 .career-hm-cell.tier-pts { background: color-mix(in srgb, var(--series) 26%, var(--surface-raised)); border-color: color-mix(in srgb, var(--series) 34%, transparent); }
 .career-hm-cell.tier-dnf { background: color-mix(in srgb, var(--result-loss) 18%, var(--surface-raised)); color: var(--result-loss); border-color: color-mix(in srgb, var(--result-loss) 40%, transparent); }
@@ -1369,4 +1367,38 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
   .header-inner { gap: var(--space-2); }
   .wordmark strong { font-size: var(--title-m); }
   .mobile-wordmark { display: none; }
+}
+
+.chelem-list { list-style: none; margin: 0; padding: 0; border-top: var(--hairline); }
+.chelem-list li { border-bottom: var(--hairline); }
+.chelem-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: var(--space-3); padding: var(--space-3) var(--space-2); text-decoration: none; color: inherit;
+}
+.chelem-row:hover { background: var(--surface-sunken); }
+.chelem-main { display: grid; gap: var(--space-1); min-width: 0; }
+.chelem-badge {
+  font: 600 var(--label-s)/1 var(--font-sans); padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs); background: var(--surface-sunken); white-space: nowrap;
+}
+.chelem-badge.slam { background: var(--highlight-brass); color: var(--color-text-brass); }
+@media (max-width: 47.99rem) {
+  .chelem-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .chelem-row > .meta { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) and (max-width: 63.99rem) {
+  .stats-strip.stats-compact { display: flex; flex-wrap: wrap; }
+  .stats-strip.stats-compact .stat { flex: 1 1 22%; }
+}
+.barcode-actions > .export { order: 3; }
+.barcode-actions > .tools { margin-inline-start: auto; }
+.timeline-band.early { background: var(--color-text-tertiary, var(--border-strong)); }
+@media (max-width: 47.99rem) {
+  .barcode-actions > .export { order: 0; }
+  .barcode-actions > .tools { margin-inline-start: 0; }
+}
+.period-entries > li:has(> .goal-card) { border-bottom: 0; }
+li:not(:first-child) > .goal-card:first-child { border-top: 0; }
+@media (max-width: 47.99rem) {
+  .ballon-num { font-size: var(--title-m); white-space: nowrap; }
 }

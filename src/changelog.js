@@ -1,5 +1,19 @@
 export const releases = [
   {
+    version: '0.2.1',
+    date: '2026-12-25',
+    summary: ['Layout, wording and display fixes across the site; no career data changed.', '修正全站的版式、用语与显示错误，生涯数据没有改动。'],
+    changes: [
+      ['Restored the race page header, the season rows on phones and the win colours in the heatmap. Retired and disqualified results now fit their labels.',
+        '修复比赛详情页头部、手机端赛季列表与热力墙的胜场颜色；「退赛」「取消成绩」标签不再溢出。'],
+      ['Corrected the title count on the honours poster, the 5,301.5 career points shown as 5,302, and retirement wording on race posters.',
+        '更正荣誉海报的世界冠军数量、被显示为 5,302 的生涯总积分（应为 5,301.5），以及退赛场次海报的文字。'],
+      ['Simplified Chinese wording throughout and used Chinese team names consistently in the Chinese versions.',
+        '简化全站中文用语，中文界面统一使用中文车队名。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.2.0',
     date: '2026-12-25',
     summary: ['Full 2026 season completion (23 rounds through Abu Dhabi) and full Kane-aligned redesign: Liquid Glass navigation, shareable data posters, 3-mode career output charts and plain-Chinese UI copy.',

@@ -104,7 +104,7 @@ function valueFor(rows, key) {
 function formatMetric(rows, key, num) {
   const value = valueFor(rows, key);
   if (value == null) return '—';
-  return num(value, metrics[key].precision) + (metrics[key].unit === 'percentage' ? '%' : '');
+  return num(value, metrics[key].unit === 'points' && Number.isInteger(value) ? 0 : metrics[key].precision) + (metrics[key].unit === 'percentage' ? '%' : '');
 }
 
 function rollWindow(rows, index, roll) {
@@ -127,8 +127,8 @@ function category(row, group) {
   return teams[row.team]?.era || row.team;
 }
 
-function categoryLabel(key, group) {
-  if (group === 'era') return teams[key]?.name || key;
+function categoryLabel(key, group, t) {
+  if (group === 'era') return t ? t(teams[key]?.name || key) : teams[key]?.name || key;
   return seasonLabel(key);
 }
 
@@ -230,7 +230,7 @@ function Presets({ params, setValues }) {
     update({ name: label });
     setDialog(false);
   };
-  return <><details className="menu lab-presets"><summary>{t('Presets', '预设')} <ChevronDown size={14} aria-hidden="true" /></summary><div className="popup">
+  return <><details className="menu lab-presets"><summary>{t('Presets', '常用图表')} <ChevronDown size={14} aria-hidden="true" /></summary><div className="popup">
     {Object.entries(presets).map(([key, item]) => <button key={key} onClick={e => { update({ ...clear, ...item.params, name: t(item.label) }); e.currentTarget.closest('details').open = false; }}>{t(item.label)}</button>)}
     {Object.entries(saved).map(([label, query]) => <button key={label} onClick={e => { update({ ...clear, ...Object.fromEntries(new URLSearchParams(query)) }); e.currentTarget.closest('details').open = false; }}>{label}</button>)}
     <button onClick={e => { e.currentTarget.closest('details').open = false; setName(params.get('name') || ''); setDialog(true); }}>{t('Save current view', '保存当前视图')}</button>
@@ -249,7 +249,7 @@ function MetricPicker({ labels, max, update }) {
     const next = labels.includes(key) ? labels.filter(item => item !== key) : [...labels, key];
     if (next.length && next.length <= max) update({ metric: next });
   }
-  return <div className="lab-metrics"><span className="label">{t('Metrics', '指标')}</span><div className="tools">
+  return <div className="lab-metrics"><span className="label">{t('Metrics', '数据项')}</span><div className="tools">
     {!single && labels.map(key => <button type="button" className="chip" key={key} aria-label={t('Remove ' + t(metrics[key].label), '移除 ' + t(metrics[key].label))} onClick={() => change(key)}>{t(metrics[key].label)} <span aria-hidden="true">×</span></button>)}
     <details className="menu lab-picker"><summary>{single ? t(metrics[labels[0]].label) : t('Choose metrics', '选择指标')} <ChevronDown size={14} aria-hidden="true" /></summary><div className="popup">
       <Field label={t('Find a metric', '查找指标')} type="search" value={query} onChange={e => setQuery(e.target.value)} />
@@ -277,14 +277,14 @@ function TimelineBrush({ rows, from, to, update }) {
     ? Array.from({ length: maxMarks }, (_, i) => dates[Math.round(i * (dates.length - 1) / (maxMarks - 1))])
     : dates;
   return <div className="lab-brush">
-    <div className="tools lab-brush-head"><span className="label">{t('Timeline selection', '时间轴范围')}</span><output>{date(start, true)} – {date(end, true)}</output>
+    <div className="tools lab-brush-head"><span className="label">{t('Timeline selection', '时间范围')}</span><output>{date(start, true)} – {date(end, true)}</output>
       <button className="text-button" onClick={() => update({ brushFrom: null, brushTo: null })} disabled={!from && !to}>{t('Clear selection', '清除选择')}</button></div>
     <div className="lab-brush-track" aria-hidden="true">{markDates.map(({ date: day }) =>
       <span key={day} className={(day >= start && day <= end ? 'brush-include ' : '') + 'brush-mark'} />)}</div>
     <div className="lab-brush-fields">
-      <label><span>{t('Selection start', '选择起点')}</span><input type="range" min={0} max={dates.length - 1} value={fromIndex}
+      <label><span>{t('Selection start', '起点')}</span><input type="range" min={0} max={dates.length - 1} value={fromIndex}
         aria-valuetext={date(start)} onChange={event => update({ brushFrom: dates[Math.min(Number(event.target.value), toIndex)].date })} /></label>
-      <label><span>{t('Selection end', '选择终点')}</span><input type="range" min={0} max={dates.length - 1} value={toIndex}
+      <label><span>{t('Selection end', '终点')}</span><input type="range" min={0} max={dates.length - 1} value={toIndex}
         aria-valuetext={date(end)} onChange={event => update({ brushTo: dates[Math.max(Number(event.target.value), fromIndex)].date })} /></label>
     </div>
   </div>;
@@ -343,7 +343,7 @@ function Inspector({ current, hovered, rows, chosen, custom, comparison, onClear
         <dt>{t('Poles', '杆位')}</dt><dd>{rows.length ? num(totals.poles) : '—'}</dd>
         <dt>{t('Podiums', '领奖台')}</dt><dd>{rows.length ? num(totals.podiums) : '—'}</dd>
         <dt>{t('Points', '总积分')}</dt><dd>{rows.length ? pointsLabel(totals.points) : '—'}</dd>
-        {custom && <><dt>{t('Scope A / B', '范围 A / B')}</dt><dd>{comparison.map(scope => scope.rows.length).join(' / ')}</dd></>}
+        {custom && <><dt>{t('Scope A / B', 'A 组 / B')}</dt><dd>{comparison.map(scope => scope.rows.length).join(' / ')}</dd></>}
         {chosen.filter(key => !['wins', 'poles', 'podiums', 'points'].includes(key)).map(key => <div key={key} className="inspector-grid-row">
           <dt>{t(metrics[key].label)}</dt><dd>{formatMetric(rows, key, num)}</dd>
         </div>)}
@@ -371,9 +371,9 @@ function LabTable({ rows, labels, groupNames, hovered, pin, activate, setHover, 
   const columns = [
     { key: 'date', label: t('Date', '日期'), value: row => row.date, render: row => <button className="text-button" aria-pressed={pin === row.id} onClick={() => activate(row.id)}>{date(row.date, true)}</button> },
     { key: 'gp', label: t('Grand Prix', '大奖赛'), value: row => row.gp, render: row => <Link href={racePath(row)}>{gpLabel(row.gp, zh, hant)}</Link> },
-    { key: 'team', label: t('Team', '车队'), value: row => row.team, render: row => <Team id={row.team} /> },
+    { key: 'team', label: t('Team', '车队'), value: row => row.team, render: row => <Team id={row.team} plain /> },
     ...(groupNames ? [{ key: 'scope', label: t('Scope', '范围'), value: row => groupNames(row.id) }] : []),
-    ...labels.map(key => ({ key, label: metrics[key].short, numeric: true, value: row => valueFor(valuesFor(row), key), render: row => formatMetric(valuesFor(row), key, num) }))
+    ...labels.map(key => ({ key, label: t(metrics[key].short, metrics[key].label[1]), numeric: true, value: row => valueFor(valuesFor(row), key), render: row => formatMetric(valuesFor(row), key, num) }))
   ];
   const order = columns.find(col => col.key === sort.replace(/^-/, '')) || columns[0];
   const direction = sort.startsWith('-') ? -1 : 1;
@@ -384,14 +384,14 @@ function LabTable({ rows, labels, groupNames, hovered, pin, activate, setHover, 
   });
   return <>
     <div className="lab-table-controls">
-      <Select label={t('Sort records', '记录排序')} value={sort} onChange={onSort} choices={columns.flatMap(col => [[col.key, col.label + ' ↑'], ['-' + col.key, col.label + ' ↓']])} />
+      <Select label={t('Sort records', '排序')} value={sort} onChange={onSort} choices={columns.flatMap(col => [[col.key, col.label + ' ↑'], ['-' + col.key, col.label + ' ↓']])} />
     </div>
-    <Rows id="lab-data-table" caption={t('Lab race data', '分析平台分站数据')} rows={sorted} columns={columns} sort={sort} selectedId={pin}
+    <Rows id="lab-data-table" caption={t('Lab race data', '逐场数据')} rows={sorted} columns={columns} sort={sort} selectedId={pin}
       rowClass={row => hovered === row.id ? 'lab-hover-row' : undefined} onSelect={row => activate(row.id)} onHover={row => setHover(row?.id || null)}
       onSort={value => onSort(value.split(',')[0])} compact mobile={row => <div className="lab-mobile-record">
         <div><button className="text-button" aria-pressed={pin === row.id} onClick={() => activate(row.id)}>{date(row.date, true)}</button>
-        <span>{gpLabel(row.gp, zh, hant)}</span> <Team id={row.team} /></div>
-        <span className="num">{labels.map(key => metrics[key].short + ' ' + formatMetric(valuesFor(row), key, num)).join(' · ')}</span>
+        <span>{gpLabel(row.gp, zh, hant)}</span> <Team id={row.team} plain /></div>
+        <span className="num">{labels.map(key => t(metrics[key].short, metrics[key].label[1]) + ' ' + formatMetric(valuesFor(row), key, num)).join(' · ')}</span>
       </div>} />
   </>;
 }
@@ -404,7 +404,7 @@ function buildChartData(comparison, settings, chosen, t, date) {
   const { compare, group, x, roll, view } = settings;
   const overlay = compare !== 'none' && (comparison.length > 1 || compare === 'custom');
   const byOrdinal = overlay && (x === 'match' || compare === 'custom' && group !== 'none');
-  const label = (row, i, cluster) => cluster !== undefined ? categoryLabel(row, cluster) : x === 'match' ? String(i + 1) : date(row.date, true);
+  const label = (row, i, cluster) => cluster !== undefined ? categoryLabel(row, cluster, t) : x === 'match' ? String(i + 1) : date(row.date, true);
   const allGroups = comparison.map(({ label: scope, rows }, groupIndex) => ({
     label: scope,
     points: pointsFor(rows, settings, label).map((point, i) => ({
@@ -477,7 +477,7 @@ export function Lab() {
   const explicitComparands = selected(params, 'compareValues').filter(key => categorySets.has(key)).slice(0, 3);
   const comparands = explicitComparands.length ? explicitComparands : categoryKeys.slice(-3);
   const comparison = custom ? [{ label: 'A', rows: a }, { label: 'B', rows: b }]
-    : comparative ? comparands.map(key => ({ label: categoryLabel(key, compare), rows: categorySets.get(key) }))
+    : comparative ? comparands.map(key => ({ label: categoryLabel(key, compare, t), rows: categorySets.get(key) }))
     : [{ label: '', rows: a }];
   const fullMatches = uniqueRaces(comparison);
   const data = subset(fullMatches, brushFrom, brushTo);
@@ -536,7 +536,7 @@ export function Lab() {
   const exportable = !['heatmap', 'table'].includes(view) && firstChart?.rows.some(row => firstChart.series.some(ser => Number.isFinite(row[ser.key])));
   const filterActions = <div className="lab-scope-controls">
     <Select label={t('Compare', '比较')} value={compare} choices={Object.entries(modes).map(([key, name]) => [key, t(name)])} onChange={setCompare} />
-    {custom && <Segment label={t('Edit scope', '选择编辑范围')} items={[['a', t('Scope A', '范围 A')], ['b', t('Scope B', '范围 B')]]} value={editing} onChange={setEditing} />}
+    {custom && <Segment label={t('Edit scope', '编辑分组')} items={[['a', t('Scope A', 'A 组')], ['b', t('Scope B', 'B 组')]]} value={editing} onChange={setEditing} />}
     <Field label={t('Find a Grand Prix', '查找大奖赛')} type="search" value={activeParams.get('q') || ''} onChange={e => editFilters({ q: e.target.value })} />
   </div>;
 
@@ -545,7 +545,7 @@ export function Lab() {
     <a className="skip button primary" href="#lab-data">{t('Skip to data', '跳到数据')}</a>
     <div className="lab-toolbar">
       <div className="lab-heading">
-        <h1>{t('Analytics Lab', '分析平台')}</h1>{params.get('name') && <p className="meta">{params.get('name')}</p>}
+        <h1>{t('Analytics Lab', '数据分析')}</h1><p className="meta">{params.get('name') || t('Pick races and a measure to draw a chart, or start from a ready-made one.', '选择比赛与数据即可生成图表，也可从「常用图表」开始。')}</p>
       </div>
       <div className="tools lab-tools">
         <button className="button secondary lab-toggle-query" aria-controls={queryId} aria-expanded={!queryCollapsed}
@@ -554,10 +554,10 @@ export function Lab() {
         <button className="icon-button" aria-label={t('Undo', '撤销')} title={t('Undo', '撤销')} disabled={!history.canUndo} onClick={undo}><Undo2 size={18} /></button>
         <button className="icon-button" aria-label={t('Redo', '重做')} title={t('Redo', '重做')} disabled={!history.canRedo} onClick={redo}><Redo2 size={18} /></button>
         <ExportMenu rows={dataExport(data)} fullRows={dataExport(fullMatches)} chart={exportable ? chart : undefined}
-          name="lab" asOf={data.at(-1)?.date || reviewed} chartMeta={{ title: t('Analytics Lab', '分析平台'), subtitle: chosen.map(key => t(metrics[key].label)).join(' · ') }} />
+          name="lab" asOf={data.at(-1)?.date || reviewed} chartMeta={{ title: t('Analytics Lab', '数据分析'), subtitle: chosen.map(key => t(metrics[key].label)).join(' · ') }} />
         <button className="button secondary lab-inspector-toggle" aria-controls={wide ? inspectorId : undefined}
           aria-expanded={wide ? !inspectorCollapsed : inspectorDialog}
-          onClick={() => wide ? setInspectorCollapsed(value => !value) : setInspectorDialog(true)}>{t('Inspector', '检查器')}</button>
+          onClick={() => wide ? setInspectorCollapsed(value => !value) : setInspectorDialog(true)}>{t('Inspector', '数据详情')}</button>
       </div>
     </div>
     <div className={'lab-workbench' + (queryCollapsed ? ' query-collapsed' : '') + (inspectorCollapsed ? ' inspector-collapsed' : '')}>
@@ -566,17 +566,17 @@ export function Lab() {
       </div>
       <section id="lab-chart" className="lab-canvas" aria-label={t('Chart canvas', '图表画布')} tabIndex={-1}>
         <h2 className="sr-only">{t('Chart canvas', '图表画布')}</h2>
-        <p className="meta lab-selection-note">{t(`Chart covers ${num(data.length)} archived Grands Prix`, `图表涵盖 ${num(data.length)} 场大奖赛`)} · <Link href="/data/coverage">{t('Coverage', '覆盖范围')}</Link></p>
+        <p className="meta lab-selection-note">{t(`Chart covers ${num(data.length)} archived Grands Prix`, `图表包含 ${num(data.length)} 场大奖赛`)} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link></p>
         <div className="lab-controls">
           <MetricPicker labels={chosen} max={maxMetrics} update={update} />
           <Select label={t('Chart type', '图表类型')} value={view} choices={Object.entries(views).map(([key, value]) => [key, t(value)])} onChange={value => update({ view: value === 'bars' ? null : value })} />
-          <details className="lab-chart-options" open={x !== 'match' || group !== 'none' || !!roll ? true : undefined}>
+          <details className="lab-chart-options" open={x !== 'match' || params.has('group') || !!roll ? true : undefined}>
             <summary>{t('Chart options', '图表设置')} <ChevronDown size={14} aria-hidden="true" /></summary>
             <div className="lab-selects">
               <Select label={t('X-axis', '横轴')} value={x} choices={[['match', t('Race', '场次')], ['date', t('Date', '日期')]]} onChange={value => update({ x: value === 'match' ? null : value })} />
-              <Select label={t('Group by', '分组')} value={group} choices={[['none', t(modes.none)], ['season', t('Season', '赛季')], ['era', t('Constructor', '车队')]]}
+              <Select label={t('Group by', '分组方式')} value={group} choices={[['none', t(modes.none)], ['season', t('Season', '赛季')], ['era', t('Constructor', '车队')]]}
                 onChange={value => update({ group: value === 'none' ? null : value, roll: null })} />
-              <Select label={t('Rolling window', '滚动窗口')} value={roll} all={t('Off', '关闭')} choices={rollingOptions.map(value => [value, value.endsWith('m') ? t(value.slice(0, -1) + ' races', value.slice(0, -1) + ' 场') : t(value.slice(0, -1) + ' days', value.slice(0, -1) + ' 天')])}
+              <Select label={t('Rolling window', '近期平均')} value={roll} all={t('Off', '关闭')} choices={rollingOptions.map(value => [value, value.endsWith('m') ? t(value.slice(0, -1) + ' races', value.slice(0, -1) + ' 场') : t(value.slice(0, -1) + ' days', value.slice(0, -1) + ' 天')])}
                 onChange={value => update({ roll: value, group: null, ...(value && ['bars', 'step', 'heatmap'].includes(view) ? { view: 'line' } : {}) })} />
             </div>
           </details>
@@ -597,17 +597,17 @@ export function Lab() {
               chartRef={i === 0 ? chart : undefined} active={active} onPoint={row => pinMatch(row, true)} onHover={handleHover}
               height={chartData.length > 1 ? 160 : chartSize >= 240 && chartSize <= 560 && !small ? chartSize : small ? 240 : 360}
               xLabel={group !== 'none' && view !== 'step' && !roll ? t(modes[group]) : xLabel}
-              yLabel={chartData.length > 1 ? t(unitLabels[unit]) : null} />;
+              yLabel={chartData.length > 1 ? t(unitLabels[unit]) : null} noExport />;
           })}
         {fullMatches.length > 0 && <TimelineBrush rows={fullMatches} from={brushFrom} to={brushTo} update={update} />}
         <div id="lab-data" className="lab-data">
-          <div className="tools lab-data-head"><h2>{t('Selected Grands Prix', '所选分站数据')}</h2><span className="meta">{num(data.length)} {t('rows', '行')}</span></div>
+          <div className="tools lab-data-head"><h2 className="label">{t('Data', '数据')}</h2><span className="meta">{num(data.length)} {t('rows', '场')}</span></div>
           <LabTable rows={data} labels={chosen} groupNames={compare !== 'none' ? id => comparison.filter(s => s.rows.some(r => r.id === id)).map(s => s.label).join(' / ') : null}
             hovered={hover} pin={pin} activate={id => pinMatch(id, false)} setHover={setHover} sort={activeSort} onSort={sort => update({ sort })} rolling={versions} />
         </div>
       </section>
-      <aside id={inspectorId} className="lab-inspector" aria-label={t('Selection inspector', '数据检查器')}>{inspector}</aside>
+      <aside id={inspectorId} className="lab-inspector" aria-label={t('Selection inspector', '数据详情')}>{inspector}</aside>
     </div>
-    <Dialog open={inspectorDialog} close={() => setInspectorDialog(false)} title={t('Inspector', '数据检查器')} className="sheet">{inspector}</Dialog>
+    <Dialog open={inspectorDialog} close={() => setInspectorDialog(false)} title={t('Inspector', '数据详情')} className="sheet">{inspector}</Dialog>
   </div>;
 }

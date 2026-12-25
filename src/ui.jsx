@@ -34,7 +34,7 @@ export function Stats({ items, ids, asOf, selectedScope, className = '', hideMis
   const visible = hideMissing ? items.filter(([, value]) => value != null && value !== '—') : items;
   const omitted = hideMissing ? items.filter(([, value]) => value == null || value === '—').map(([label]) => label) : [];
   const shown = visible.length ? visible : items;
-  return <div className={className}><dl className={'stats-strip' + (hideMissing ? ' stats-compact' : '')} style={hideMissing ? { '--stat-cols': Math.min(shown.length, 6) } : undefined}>{shown.map(([label, value, caption], i) => <div key={i} className="stat">
+  return <div className={className}><dl className="stats-strip stats-compact" style={{ '--stat-cols': shown.length > 7 ? Math.ceil(shown.length / 2) : shown.length }}>{shown.map(([label, value, caption], i) => <div key={i} className="stat">
     <dt className="label">{label}</dt><dd className="stat-value">{value ?? '—'}</dd>{caption && <dd className="meta">{caption}</dd>}
   </div>)}</dl>{omitted.length > 0 && <p className="meta stat-omitted">{t('Not recorded: ', '暂无记录：')}{omitted.join(' · ')}</p>}{ids && <SourceNote ids={ids} asOf={asOf} selectedScope={selectedScope} />}</div>;
 }
@@ -486,8 +486,8 @@ export function RaceRow({ row }) {
     <ArrowRight size={16} className="match-card-arrow" aria-hidden="true" />
     <span className="match-card-foot">
       <span>{t('Grid', '起步')} {gridDisplay(row.grid, t)} → {posText}</span>
-      {row.pole && <span className="comp">P1 POLE</span>}
-      {row.fastestLap && <span className="comp">FL</span>}
+      {row.pole && <span className="comp">{t('Pole', '杆位')}</span>}
+      {row.fastestLap && <span className="comp">{t('FL', '最快圈')}</span>}
       {row.grandChelem && <span className="milestone-tag"><span aria-hidden="true">◆</span> {t('Grand Chelem', '大满贯')}</span>}
       {!row.grandChelem && milestone && <span className="milestone-tag"><span aria-hidden="true">◆</span> {milestone}</span>}
     </span>
@@ -503,7 +503,7 @@ export function WinRow({ win }) {
   return <Link className="goal-card" href={winPath(win)}>
     <span className="goal-card-body">
       <span className="goal-card-head">
-        <span className="catalogue goal-card-no">{win.milestone && <span className="brass" aria-hidden="true">◆ </span>}{winLabel(win.number)}</span>
+        <span className="catalogue goal-card-no">{winLabel(win.number)}</span>
         <span className="goal-card-opp">
           <TeamFlag id={row.country} />
           <strong>{gpLabel(row.gp, zh, hant)}</strong>
@@ -641,16 +641,16 @@ export function ExportMenu({ rows, fullRows, name, chart, asOf, chartMeta }) {
   };
   const closeMenu = event => { event.currentTarget.closest('details').open = false; };
   return <details className="menu export">
-    <summary>{t('Export', '导出')} <Download size={14} aria-hidden="true" /></summary>
+    <summary><Download size={16} aria-hidden="true" /> {t('Export', '导出')} <ChevronDown size={14} aria-hidden="true" /></summary>
     <div className="popup">
       {chart && <>
-        <button type="button" onClick={e => { exportPng(); closeMenu(e); }}>{t('PNG (chart)', 'PNG（图表）')}</button>
-        <button type="button" onClick={e => { exportSvg(); closeMenu(e); }}>{t('SVG (chart)', 'SVG（图表）')}</button>
+        <button type="button" onClick={e => { exportPng(); closeMenu(e); }}>{t('PNG (chart)', '图片（PNG）')}</button>
+        <button type="button" onClick={e => { exportSvg(); closeMenu(e); }}>{t('SVG (chart)', '矢量图（SVG）')}</button>
       </>}
-      <button type="button" onClick={e => { save(new Blob([csv(rows, location.search, asOf)], { type: 'text/csv;charset=utf-8' }), 'csv'); closeMenu(e); }}>{t('CSV (current selection)', 'CSV（当前选择）')}</button>
-      {fullRows && <button type="button" onClick={e => { save(new Blob([csv(fullRows, location.search, asOf)], { type: 'text/csv;charset=utf-8' }), 'csv'); closeMenu(e); }}>{t('CSV (full query)', 'CSV（完整查询）')}</button>}
+      <button type="button" onClick={e => { save(new Blob([csv(rows, location.search, asOf)], { type: 'text/csv;charset=utf-8' }), 'csv'); closeMenu(e); }}>{t('CSV (current selection)', '表格（CSV）· 当前结果')}</button>
+      {fullRows && <button type="button" onClick={e => { save(new Blob([csv(fullRows, location.search, asOf)], { type: 'text/csv;charset=utf-8' }), 'csv'); closeMenu(e); }}>{t('CSV (full query)', '表格（CSV）· 全部结果')}</button>}
       <button type="button" onClick={e => { save(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }), 'json'); closeMenu(e); }}>JSON</button>
-      <button type="button" onClick={e => { navigator.clipboard?.writeText(location.href); setNotice(t('Copied', '已复制')); closeMenu(e); }}>{notice || t('Copy link', '复制链接')}</button>
+      <button type="button" onClick={e => { navigator.clipboard?.writeText(location.href); setNotice(t('Copied', '已复制')); closeMenu(e); }}>{notice || t('Copy link', '复制当前链接')}</button>
     </div>
   </details>;
 }

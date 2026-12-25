@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { byRace, circuits, races, records, reviewed, snapshot, teams, wins } from './archive.js';
 import { ChartFrame, RaceWeekendChart } from './charts.jsx';
-import { circuitLabel, gpLabel, gridDisplay, padded, pointsLabel, posDisplay, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
+import { circuitLabel, gpLabel, gridDisplay, padded, pointsLabel, posDisplay, raceStatus, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
 import { ArchivePhoto } from './media.jsx';
 import { PosterButton } from './posterTrigger.jsx';
 import {
@@ -107,7 +107,7 @@ function useRaceColumns() {
     { key: 'chassis', label: t('Chassis', '赛车底盘'), optional: true, value: row => row.chassis },
     { key: 'sprint', label: t('Sprint', '冲刺赛'), optional: true, value: row => row.sprintPosition ?? 99, render: row => row.sprintPosition != null ? `P${row.sprintPosition} (${pointsLabel(row.sprintPoints)} ${t('pts', '分')})` : '—' },
     { key: 'teammate', label: t('Teammate', '队友'), optional: true, value: row => row.teammate },
-    { key: 'status', label: t('Status', '状态'), optional: true, value: row => row.status },
+    { key: 'status', label: t('Status', '状态'), optional: true, value: row => raceStatus(row.status, t) },
     { key: 'open', label: <span className="sr-only">{t('Open', '详情')}</span>, numeric: true, render: () => <ArrowRight size={15} className="row-open-arrow" aria-hidden="true" /> }
   ];
 }
@@ -125,8 +125,8 @@ function SelectionSummary({ rows }) {
     [t('Win %', '胜率'), stats.winRate != null ? num(stats.winRate, 1) + '%' : '—'],
     [t('Avg finish', '场均完赛'), stats.avgFinish != null ? num(stats.avgFinish, 2) : '—']
   ];
-  return <section className="selection-strip" aria-label={t('Summary of selection', '当前选择摘要')}>
-    <h2 className="label">{t('Summary of selection', '当前选择摘要')}</h2>
+  return <section className="selection-strip" aria-label={t('Summary of selection', '所选比赛合计')}>
+    <h2 className="label">{t('Summary of selection', '所选比赛合计')}</h2>
     <dl>{cells.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
   </section>;
 }
@@ -143,13 +143,13 @@ export function Races() {
   };
   useEntryShortcuts({ filterKeys: raceFilters, change: setParams });
   return <div className="entries-page matches-page">
-    <PageHeader title={t('Race centre', '比赛中心')}
-      meta={<>{t(`Formula One race entries through ${date(lastRaceDate)}`, `F1 大奖赛正赛记录收录至 ${date(lastRaceDate)}`)} · <Link href="/data/coverage">{t('Coverage', '覆盖范围')}</Link></>}
+    <PageHeader title={t('Races', '比赛')}
+      meta={<>{t(`Formula One race entries through ${date(lastRaceDate)}`, `全部 F1 正赛，更新到 ${date(lastRaceDate)}`)} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link></>}
       action={<EntrySearch />} />
     <div className="entries-layout matches-layout">
       <div className="entry-filters match-filter-tools">
         <Segment label={t('Constructor scope', '车队范围')} value={teamFilter ?? 'all'}
-          items={[['all', t('All eras', '全部车队')], ['mclaren', 'McLaren'], ['mercedes', 'Mercedes'], ['ferrari', 'Ferrari']]}
+          items={[['all', t('All', '全部')], ['mclaren', t('McLaren')], ['mercedes', t('Mercedes')], ['ferrari', t('Ferrari')]]}
           onChange={value => setParams({ team: value === 'all' ? null : value, page: null })} />
         <FilterRail values={params} setValues={setParams} data={races} predicate={racePredicate} />
       </div>
@@ -158,12 +158,12 @@ export function Races() {
         {data.length ? <SortedRows data={data} columns={columns} defaultSort="-date" caption={t('Selected Grands Prix', '精选 F1 大奖赛')}
           preference="races" mobile={row => <RaceRow row={row} />} onSelect={row => navigate(racePath(row))}
           rowClass={row => (row.milestone || wins.some(w => w.race === row.id && w.milestone)) ? 'entry-milestone' : ''}
-          extra={<NextLink href={scopeLink('/lab', params, raceFilters)}>{t('Open in Lab', '在分析平台打开')}</NextLink>} />
+          extra={<NextLink href={scopeLink('/lab', params, raceFilters)}>{t('Open in Lab', '生成图表')}</NextLink>} />
           : <Empty action={<ClearSelection />}>{t('The archived races contain no results for these filters.', '档案中没有符合当前筛选条件的比赛。')}</Empty>}
         {!!data.length && <div className="result-actions"><ExportMenu rows={data.map(raceExport)} name="races" asOf={lastRaceDate} /></div>}
         <SourceNote ids={raceSources(data)} asOf={reviewed} selectedScope />
         {!!data.length && <details className="selection-details">
-          <summary>{t('Selection statistics', '所选比赛统计')}</summary><SelectionSummary rows={data} />
+          <summary>{t('Selection statistics', '所选比赛合计')}</summary><SelectionSummary rows={data} />
         </details>}
       </div>
     </div>
@@ -214,7 +214,6 @@ export function RaceDetail({ row }) {
           </div>
           <p className="gp-hero-circuit"><CircuitLink id={row.circuit} bilingual /></p>
           <div className="gp-hero-car">
-            <ConstructorBadge id={row.team} />
             <Team id={row.team} />
             {row.chassis && <span className="meta catalogue">· {row.chassis}</span>}
             {row.pole && <span className="gp-pill">{t('Pole', '杆位')}</span>}
@@ -225,7 +224,7 @@ export function RaceDetail({ row }) {
         <div className={'gp-hero-result ' + posClass}>
           <span className="label">{t('Classification', '正赛排名')}</span>
           <strong>{posText}</strong>
-          <span className="meta">{row.dnf && row.position != null ? t('DNF', '退赛') + ' · ' + (row.dnfReason || row.status) : row.status}</span>
+          <span className="meta">{row.dnf && row.position != null ? t('DNF', '退赛') + ' · ' + raceStatus(row.dnfReason || row.status, t) : raceStatus(row.status, t)}</span>
           <span className="gp-hero-delta num">
             {t('Grid', '起步')} {gridDisplay(row.grid, t)} → {posText}
             {deltaText != null && deltaText !== '0' && <> ({deltaText})</>}
@@ -236,7 +235,7 @@ export function RaceDetail({ row }) {
     </div>
 
     <div className="entry-detail-grid">
-      <Section label={t('Race outcome & context', '正赛赛果与节点')}>
+      <Section label={t('Race outcome & context', '比赛结果')}>
         <Stats items={[
           [t('Qualifying', '排位赛'), row.qualifying != null ? 'P' + row.qualifying : '—'],
           [t('Starting grid', '发车顺位'), gridDisplay(row.grid, t)],
@@ -244,19 +243,19 @@ export function RaceDetail({ row }) {
           [t('Points', '获得积分'), pointsLabel(row.points)],
           [t('Laps', '完成圈数'), row.laps != null ? `${num(row.laps)}${row.raceLaps ? '/' + num(row.raceLaps) : ''}` : '—']
         ]} hideMissing />
-        {winRecord && <p style={{ marginTop: 'var(--space-4)' }}><WinNo win={winRecord} /> · <Link href={winPath(winRecord)}>{t('Open victory entry', '打开分站胜场档案')} →</Link></p>}
+        {winRecord && <NextLink href={winPath(winRecord)}>{t(`Win ${winRecord.number} in detail`, `生涯第 ${winRecord.number} 胜`)}</NextLink>}
         <RelatedRecords row={row} />
       </Section>
 
-      <Section label={t('Weekend dossier', '分站档案信息')} className="entry-aside">
+      <Section label={t('Weekend dossier', '比赛信息')} className="entry-aside">
         <Facts fields={[
           [t('Grand Prix', '大奖赛'), gpLabel(row.gp, zh, hant)],
           [t('Circuit', '赛道'), <CircuitLink id={row.circuit} bilingual />],
           [t('Season', '赛季'), <Season id={row.season} />],
           [t('Constructor', '车队'), <Team id={row.team} />],
           [t('Chassis / Engine', '底盘 / 引擎'), [row.chassis, row.engine].filter(Boolean).join(' · ') || null],
-          [t('Time / Gap', '完赛用时 / 差距'), row.timeOrGap || row.dnfReason || null],
-          [t('Sprint result', '冲刺赛成绩'), row.sprintPosition != null ? `P${row.sprintPosition} (${pointsLabel(row.sprintPoints)} ${t('pts', '分')})` : null],
+          [t('Time / Gap', '完赛用时 / 差距'), row.timeOrGap || (row.dnfReason && raceStatus(row.dnfReason, t)) || null],
+          ...(row.sprintGrid == null && row.sprintPosition == null ? [] : [[t('Sprint result', '冲刺赛成绩'), row.sprintPosition != null ? `P${row.sprintPosition} (${pointsLabel(row.sprintPoints)} ${t('pts', '分')})` : null]]),
           [t('Fastest lap time', '个人最快圈速'), row.fastestLapTime],
           [t('Laps led', '领跑圈数'), row.lapsLed != null ? num(row.lapsLed) : null]
         ]} />
@@ -264,19 +263,19 @@ export function RaceDetail({ row }) {
       </Section>
     </div>
 
-    <Section label={t('Weekend position flow', '排位至正赛名次轨迹')}>
+    <Section label={t('Weekend position flow', '名次变化')}>
       <RaceWeekendChart row={row} />
     </Section>
 
     {row.id === '2024-07-07-great-britain' && <ArchivePhoto id="mercedes" />}
     {row.id === '2026-06-14-barcelona-catalunya' && <ArchivePhoto id="ferrari" />}
 
-    <Section label={t('Context', '档案关联')}>
+    <Section label={t('Context', '相关内容')}>
       <p>{t(`Round ${row.round} of the ${row.season} Formula One World Championship (${seasonRaces.length} races held through this date).`, `${row.season} 赛季第 ${row.round} 站（截至本站已进行 ${seasonRaces.length} 站）。`)}</p>
       <div className="tools">
         <NextLink href={seasonPath(row.season)}>{row.season} {t('season', '赛季')}</NextLink>
         <NextLink href={circuitPath(row.circuit)}>{circuitLabel(c?.name, zh, hant)}</NextLink>
-        <NextLink href={scoped('/races', 'team', row.team)}>{teams[row.team]?.name} {t('races', '全部参赛')}</NextLink>
+        <NextLink href={scoped('/races', 'team', row.team)}>{t(teams[row.team]?.name + ' races', teams[row.team]?.name + ' 时期全部比赛')}</NextLink>
       </div>
     </Section>
 
@@ -287,7 +286,7 @@ export function RaceDetail({ row }) {
 function useWinColumns() {
   const { t, zh, hant, date } = useLocale();
   return [
-    { key: 'number', label: 'Win', value: row => row.number, render: row => <WinNo win={row} /> },
+    { key: 'number', label: t('No.', '次序'), value: row => row.number, render: row => <WinNo win={row} /> },
     { key: 'date', label: t('Date', '日期'), value: row => winMatch(row).date, render: row => <Link className="entry-date" href={racePath(winMatch(row))}>{date(winMatch(row).date, true)}</Link> },
     { key: 'gp', label: t('Grand Prix', '大奖赛'), value: row => winMatch(row).gp, render: row => <span className="fixture-team driver-team"><TeamFlag id={winMatch(row).country} /><span>{gpLabel(winMatch(row).gp, zh, hant)}</span></span> },
     { key: 'circuit', label: t('Circuit', '赛道'), value: row => circuits[winMatch(row).circuit]?.name, render: row => <CircuitLink id={winMatch(row).circuit} bilingual /> },
@@ -323,13 +322,13 @@ function WinJump({ grid }) {
     }
   };
   return <div className="goal-jump">
-    <form onSubmit={jump} className="goal-jump-form"><label htmlFor="win-jump">{t('Go to Win No.', '按胜场编号直达')}</label>
-      <input id="win-jump" inputMode="numeric" pattern="[0-9]{1,3}" placeholder={String(wins.length).padStart(3, '0')} value={number} onChange={event => { setNumber(event.target.value); setNotice(''); }} required />
+    <form onSubmit={jump} className="goal-jump-form"><label htmlFor="win-jump">{t('Go to Win No.', '按次序查找')}</label>
+      <input id="win-jump" inputMode="numeric" pattern="[0-9]{1,3}" placeholder={String(wins.length)} value={number} onChange={event => { setNumber(event.target.value); setNotice(''); }} required />
       <button type="submit" className="button primary">{t('Go to win', '查看胜场')}<ArrowRight size={16} aria-hidden="true" /></button>
       {notice && <span className="meta" role="status">{notice}</span>}
     </form>
-    <div className="milestone-buttons" aria-label={t('Milestone victories', '里程碑分站胜利')}>{milestoneWinNumbers.map(value => <Link key={value} href={'/wins/' + value}
-      onClick={event => toggle(event, value)}><span className="brass" aria-hidden="true">◆</span> {winLabel(value)}</Link>)}</div>
+    <div className="milestone-row-label"><span className="meta">{t('Milestones', '里程碑')}</span><div className="milestone-buttons" role="group" aria-label={t('Milestone victories', '里程碑分站胜利')}>{milestoneWinNumbers.map(value => <Link key={value} href={'/wins/' + value}
+      onClick={event => toggle(event, value)}>{winLabel(value)}</Link>)}</div></div>
   </div>;
 }
 
@@ -355,7 +354,7 @@ function WinGrid({ data, start = 1, end, colour = 'team', active = null }) {
   function keydown(event, number) {
     const index = occupied.indexOf(number);
     const step = { ArrowLeft: -1, ArrowRight: 1 };
-    const columns = matchMedia('(min-width: 64rem)').matches ? 25 : 20;
+    const columns = 25;
     let target;
     if (event.key === 'Home') target = occupied[0];
     if (event.key === 'End') target = occupied.at(-1);
@@ -368,7 +367,7 @@ function WinGrid({ data, start = 1, end, colour = 'team', active = null }) {
   }
 
   const legendItems = colour === 'team'
-    ? [['mclaren', 'McLaren'], ['mercedes', 'Mercedes'], ['ferrari', 'Ferrari']]
+    ? [['mclaren', t('McLaren')], ['mercedes', t('Mercedes')], ['ferrari', t('Ferrari')]]
     : colour === 'grid'
       ? gridBandChoices(t).map(([k, lbl], idx) => ['cell-cat-' + (idx + 1), lbl])
       : [['cell-cat-3', t('Grand Chelem', '大满贯')], ['cell-cat-2', t('From pole', '杆位夺冠')], ['cell-cat-6', t('Non-pole win', '非杆位夺冠')]];
@@ -377,13 +376,13 @@ function WinGrid({ data, start = 1, end, colour = 'team', active = null }) {
     <div className="goal-grid-head">
       <ul className="grid-legend">
         {legendItems.map(([cls, lbl]) => <li key={lbl}><i className={cls} aria-hidden="true" />{lbl}</li>)}
-        <li><i className="cell-gap" aria-hidden="true" />{t('Future slot', '预留空位')}</li>
-        <li><i className="cell-filtered" aria-hidden="true" />{t('Outside filters', '筛选范围外')}</li>
+        <li><i className="cell-gap" aria-hidden="true" />{t('Future slot', '暂无记录')}</li>
+        <li><i className="cell-filtered" aria-hidden="true" />{t('Outside filters', '不符合筛选')}</li>
       </ul>
     </div>
-    <div className="goal-grid" role="group" aria-label={t('Numbered victory grid', '分站胜场编号方格矩阵')}>
+    <div className="goal-grid" role="group" aria-label={t('Numbered victory grid', '胜场网格')}>
       {bands.map(numbers => <div className="goal-grid-row" key={numbers[0]}>
-        <span className="goal-grid-start catalogue" aria-hidden="true">{String(numbers[0]).padStart(3, '0')}</span>
+        <span className="goal-grid-start catalogue" aria-hidden="true">{numbers[0]}</span>
         <div className="goal-grid-cells">{numbers.map(number => {
           const w = numberedWins.get(number);
           if (!w) return <span key={number} id={'win-slot-' + number} tabIndex={-1} className="goal-cell cell-gap" title={winLabel(number)} />;
@@ -394,11 +393,11 @@ function WinGrid({ data, start = 1, end, colour = 'team', active = null }) {
             onFocus={() => setFocused(number)} onKeyDown={event => keydown(event, number)} onClick={() => setPreview(w)}
             className={`goal-cell ${fits.has(w.id) ? winGridColour(w, colour) : 'cell-filtered'}${w.milestone ? ' cell-milestone' : ''}`} />;
         })}</div>
-        <span className="goal-grid-end catalogue" aria-hidden="true">{String(numbers.at(-1)).padStart(3, '0')}</span>
+        <span className="goal-grid-end catalogue" aria-hidden="true">{numbers.at(-1)}</span>
       </div>)}
     </div>
     <Dialog open={!!preview} close={() => setPreview(null)} title={preview ? winLabel(preview.number) : t('Win preview', '胜场预览')} className="entry-drawer">
-      {preview && <><WinRow win={preview} /><SourceNote ids={preview.sources} asOf={winMatch(preview).date} /><NextLink href={winPath(preview)}>{t('Open full victory entry', '打开完整胜场档案')}</NextLink></>}
+      {preview && <><WinRow win={preview} /><SourceNote ids={preview.sources} asOf={winMatch(preview).date} /><NextLink href={winPath(preview)}>{t('Open full victory entry', '查看胜场详情')}</NextLink></>}
     </Dialog>
   </div>;
 }
@@ -408,7 +407,7 @@ function WinCharts({ data }) {
   const { params, setParams } = useRoute();
   const series = [{ key: 'wins', label: t('Wins', '胜场'), color: 'cat1' }];
   const byTeam = ['mclaren', 'mercedes', 'ferrari'].map(k => ({
-    id: k, label: teams[k].name, wins: data.filter(w => winMatch(w).team === k).length
+    id: k, label: t(teams[k].name), wins: data.filter(w => winMatch(w).team === k).length
   }));
   const byGrid = gridBandChoices(t).map(([k, label]) => ({
     id: k, label, wins: data.filter(w => gridBand(winMatch(w).grid) === k).length
@@ -440,8 +439,8 @@ export function Wins() {
   const data = wins.filter(w => winPredicate(w, params)).toSorted((a, b) => b.number - a.number);
   useEntryShortcuts({ filterKeys: winFilters, change: setParams, view });
   return <div className="entries-page">
-    <PageHeader title={t('Grand Prix wins', '分站胜场档案')}
-      meta={<>{t(`${wins.length} Formula One victories through ${date(lastWinDate)}`, `F1 生涯 ${wins.length} 场分站冠军 · 收录至 ${date(lastWinDate)}`)} · <Link href="/data/coverage">{t('Coverage', '覆盖范围')}</Link></>}
+    <PageHeader title={t('Grand Prix wins', '胜场')}
+      meta={<>{t(`${wins.length} Formula One victories through ${date(lastWinDate)}`, `全部 F1 分站冠军，更新到 ${date(lastWinDate)}`)} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link></>}
       action={<EntrySearch winsPage />} />
     <WinJump grid={view === 'grid'} />
     <div className="entries-layout">
@@ -449,8 +448,8 @@ export function Wins() {
       <div className="entry-results">
         <ActiveFilters values={params} setValues={setParams} count={num(data.length)} noun={t('victories', '场胜利')} keys={winFilters} />
         <div className="goal-view-tools">
-          <Segment label={t('Win archive view', '胜场档案视图')} value={view} onChange={value => setParams({ view: value === 'ledger' ? null : value, page: null })} items={[
-            ['ledger', t('Ledger', '列表')], ['grid', t('Grid', '方格矩阵')], ['charts', t('Charts', '图表')]
+          <Segment label={t('Win archive view', '胜场视图')} value={view} onChange={value => setParams({ view: value === 'ledger' ? null : value, page: null })} items={[
+            ['ledger', t('Ledger', '列表')], ['grid', t('Grid', '网格')], ['charts', t('Charts', '图表')]
           ]} />
           <ExportMenu rows={data.map(winExport)} name="wins" asOf={lastWinDate} />
         </div>
@@ -475,11 +474,11 @@ export function WinNotFound({ number }) {
   const { t, date } = useLocale();
   const latest = numberedWins.get(wins.length);
   return <article className="goal-detail">
-    <PageHeader eyebrow={t('Victory archive', '胜场档案')} title={winLabel(number)}
+    <PageHeader eyebrow={t('Victory archive', '胜场')} title={winLabel(number)}
       description={t(`Victory No. ${number} falls beyond Lewis Hamilton’s verified total of ${wins.length} Grand Prix wins.`, `第 ${number} 胜超出当前截至 ${date(lastRaceDate)} 已核实的 ${wins.length} 场分站冠军总计。`)}
       meta={t(`Verified through ${date(lastRaceDate)}.`, `数据核对截至 ${date(lastRaceDate)}。`)} />
     <div className="tools">
-      <NextLink href="/wins">{t('Return to the victory archive', '返回胜场档案')}</NextLink>
+      <NextLink href="/wins">{t('Return to the victory archive', '返回胜场')}</NextLink>
       {latest && <NextLink href={winPath(latest)}>{t('Latest verified victory', '最新一场胜利')} · {winLabel(latest.number)}</NextLink>}
     </div>
     <SourceNote ids={snapshot.sources} asOf={snapshot.date} />
@@ -494,48 +493,52 @@ export function WinDetail({ win }) {
   const start = Math.floor((win.number - 1) / 25) * 25 + 1;
   return <article className="goal-detail">
     <div className="page-head">
-      <div className="detail-overline"><span className="label">{t('Grand Prix victory', 'F1 分站冠军')}</span><span className="poster-overline-right"><span className="catalogue">LH-W-{String(win.number).padStart(3, '0')}</span><PosterButton spec={{ kind: 'win', winNumber: win.number }} label={t('Win poster', '生成海报')} /></span></div>
-      <h1 className="goal-detail-number"><span className="label">Win</span><strong aria-label={t('Victory number ' + win.number, '第 ' + win.number + ' 场 F1 分站冠军')}>{String(win.number).padStart(3, '0')}</strong></h1>
-      {win.milestone && <div className="label brass"><span aria-hidden="true">◆</span> {t('Milestone victory', '里程碑胜利')}</div>}
+      <div className="heading-row">
+        <h1 className="goal-detail-number">{t(`Win ${win.number}`, `生涯第 ${win.number} 胜`)}</h1>
+        <PosterButton spec={{ kind: 'win', winNumber: win.number }} label={t('Win poster', '生成海报')} />
+      </div>
+      {win.milestone && <p className="milestone-tag"><span aria-hidden="true">◆</span> {t('Milestone', '里程碑')}</p>}
       <p className="goal-dek"><TeamFlag id={row.country} /> {gpLabel(row.gp, zh, hant)} · <Link href={racePath(row)}>{date(row.date)}</Link></p>
       <p className="meta"><CircuitLink id={row.circuit} bilingual /> · <Team id={row.team} /> · {row.chassis || '—'}</p>
     </div>
 
     <div className="entry-detail-grid">
-      <Section label={t('The victory', '夺冠详情')}>
+      <div className="entry-main">
+      <Section label={t('The victory', '比赛结果')}>
         <div className="goal-scoreboard">
           <div className="goal-scores">
             <div><span className="label">{t('Starting grid', '发车顺位')}</span><strong>{gridDisplay(row.grid, t)}</strong></div>
             <ArrowRight aria-hidden="true" size={20} />
-            <div><span className="label">{t('Finish', '正赛完赛')}</span><strong>P1</strong></div>
+            <div><span className="label">{t('Finish', '正赛名次')}</span><strong>P1</strong></div>
           </div>
           <p className="meta">{row.timeOrGap ? t('Race time', '完赛用时') + ' ' + row.timeOrGap : ''} {win.margin ? ' · ' + t('Margin over P2', '领先亚军') + ' ' + win.margin : ''}</p>
         </div>
         <RelatedRecords row={row} />
-        <NextLink href={racePath(row)}>{t('Open full Grand Prix dossier', '打开完整分站比赛档案')}</NextLink>
+        <NextLink href={racePath(row)}>{t('Open full Grand Prix dossier', '查看比赛')}</NextLink>
       </Section>
+      <Section label={t('In sequence', '相邻胜场')}>
+        <WinGrid data={wins} start={start} end={Math.min(Math.ceil(wins.length / 25) * 25, start + 24)} active={win.number} />
+      </Section>
+      </div>
 
-      <Section label={t('Catalogue entry', '档案条目')} className="entry-aside">
+      <Section label={t('Catalogue entry', '胜场信息')} className="entry-aside">
         <Facts fields={[
-          [t('Career win No.', '生涯胜场编号'), winLabel(win.number)],
+          [t('Career win No.', '生涯次序'), winLabel(win.number)],
           [t('Constructor', '车队'), <Team id={row.team} />],
-          [t('Constructor win No.', '该车队第几胜'), win.teamNumber != null ? `#${win.teamNumber}` : null],
+          [t('Constructor win No.', '车队次序'), win.teamNumber != null ? `#${win.teamNumber}` : null],
           [t('Season', '赛季'), <Season id={row.season} />],
-          [t('Season win No.', '当季第几胜'), win.seasonNumber != null ? `#${win.seasonNumber}` : null],
-          [t('Circuit win No.', '该赛道第几胜'), win.circuitNumber != null ? `#${win.circuitNumber}` : null],
+          [t('Season win No.', '赛季次序'), win.seasonNumber != null ? `#${win.seasonNumber}` : null],
+          [t('Circuit win No.', '赛道次序'), win.circuitNumber != null ? `#${win.circuitNumber}` : null],
           [t('Pole position', '杆位发车'), row.pole ? t('Yes', '是') : t('No', '否')],
           [t('Fastest lap', '最快圈速'), row.fastestLap ? t('Yes', '是') : t('No', '否')],
           [t('Grand Chelem', '大满贯'), win.grandChelem ? t('Yes (Pole + Win + FL + Led every lap)', '是（杆位+冠军+最快圈+全程领跑）') : t('No', '否')],
           [t('Runner-up (P2)', '本站亚军'), win.p2Driver],
-          [t('Winning margin', '夺冠优势'), win.margin]
+          [t('Winning margin', '夺冠优势'), win.margin],
+          [t('Entry ID', '本站编号'), 'LH-W-' + String(win.number).padStart(3, '0')]
         ]} />
         <SourceNote ids={win.sources} asOf={row.date} />
       </Section>
     </div>
-
-    <Section label={t('In sequence', '生涯胜场序列')}>
-      <WinGrid data={wins} start={start} end={Math.min(Math.ceil(wins.length / 25) * 25, start + 24)} active={win.number} />
-    </Section>
     <PrevNext rows={winOrder} active={win.id} path={winPath} label={label} />
   </article>;
 }

@@ -170,13 +170,13 @@
   background: var(--era-mercedes);
   border-bottom: 1px solid var(--surface-raised);
 }
+.season-strip-wdc-dot { color: var(--color-text-brass); }
 .season-strip strong {
   font: 500 var(--data-m) / 1 var(--font-condensed);
 }
 .periods .ferrari { --period-color: var(--era-ferrari); }
 .periods .mclaren { --period-color: var(--era-mclaren); }
 .periods .mercedes { --period-color: var(--era-mercedes); }
-.periods .mclaren { --period-color: var(--era-mclaren); }
 :is(.season-strip, .season-strip-legend) .mercedes { --period-color: var(--era-mercedes); }
 .periods .table-wrap .source-note {
   margin: 0;

@@ -1,3 +1,4 @@
+import { raceStatus } from './status.js';
 import {
   byRace, circuits, eraTotals, honours, races, records, seasonStats, snapshot, teams, wins
 } from './archive.js';
@@ -43,7 +44,7 @@ const longDate = (date, zh) => {
 const list = (items, zh) => (zh ? items.join('、') : items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0] ?? '');
 const groupBy = (rows, key) => rows.reduce((map, row) => map.set(key(row), [...(map.get(key(row)) ?? []), row]), new Map());
 const sorted = (rows, cmp) => [...rows].sort(cmp);
-const ptsText = val => val == null ? '0' : Number.isInteger(val) ? String(val) : val.toFixed(1);
+const ptsText = val => val == null ? '0' : val.toLocaleString('en-GB', { maximumFractionDigits: 1 });
 
 function winField() {
   const seasons = [...new Set(races.map(r => r.season))].sort();
@@ -73,7 +74,7 @@ function careerPoster(zh) {
 
 function racePoster(spec, zh) {
   const row = byRace[spec.raceId] ?? sorted(races, (a, b) => a.date.localeCompare(b.date)).at(-1);
-  const pos = row.position != null ? `P${row.position}` : row.finishType === 'dsq' ? 'DSQ' : 'DNF';
+  const pos = row.position != null ? `P${row.position}` : row.finishType === 'dsq' ? (zh ? '取消成绩' : 'DSQ') : (zh ? '退赛' : 'DNF');
   const grid = row.grid === 0 ? (zh ? '维修区' : 'PL') : row.grid != null ? `P${row.grid}` : '—';
   const badges = [
     row.pole ? (zh ? '杆位' : 'Pole') : null,
@@ -89,8 +90,8 @@ function racePoster(spec, zh) {
     era: eraOf(row.team),
     photo: ERA_PHOTO[eraOf(row.team)],
     hero: { prefix: zh ? `第 ${row.round} 站` : `Rd ${row.round}`, value: pos, unit: zh ? `${ptsText(row.points)} 分` : `${ptsText(row.points)} pts` },
-    title: zh ? `${row.season} ${gp}，${grid} 起步完赛 ${pos}` : `${row.season} ${gp}, ${grid} to ${pos}`,
-    detail: [longDate(row.date, zh), circ, mate, row.timeOrGap || row.status].filter(Boolean).join(zh ? '，' : ', '),
+    title: zh ? `${row.season} ${gp}，${grid} 起步，${row.position != null ? '完赛 ' : ''}${pos}` : `${row.season} ${gp}, ${grid} to ${pos}`,
+    detail: [longDate(row.date, zh), circ, mate, row.timeOrGap || raceStatus(row.dnfReason || row.status, (en, cn) => zh ? cn : en)].filter(Boolean).join(zh ? '，' : ', '),
     graphic: {
       type: 'scoreboard',
       sides: [
@@ -170,7 +171,6 @@ function seasonPoster(spec, zh) {
 }
 
 function honoursPoster(zh) {
-  const count = type => honours.filter(row => row.type === type).length;
   const grouped = sorted([...groupBy(honours, row => row.title)].map(([title, rows]) => ({
     value: String(rows.length),
     label: zh ? (rows[0].zhTitle || title) : title,
@@ -182,8 +182,8 @@ function honoursPoster(zh) {
     photo: 'podium',
     hero: { value: String(snapshot.titles), unit: zh ? '冠' : 'titles' },
     title: zh
-      ? `${count('title')} 座世界冠军，共收录 ${honours.length} 项荣誉与勋章`
-      : `${count('title')} World Championships · ${honours.length} honours & royal orders`,
+      ? `${snapshot.titles} 座世界冠军，共收录 ${honours.length} 项荣誉与勋章`
+      : `${snapshot.titles} World Championships · ${honours.length} honours & royal orders`,
     graphic: { type: 'list', rows: grouped.slice(0, 7) },
     note: zh ? '2021 年受封 Knight Bachelor 爵士' : 'Knighted (Knight Bachelor) in 2021',
     filename: `lewis-hamilton-honours-${snapshot.date}.png`
@@ -200,7 +200,7 @@ function recordsPoster(zh) {
     graphic: {
       type: 'list',
       rows: marks.map(r => ({
-        value: Number.isInteger(r.value) ? String(r.value) : String(r.value),
+        value: ptsText(r.value),
         label: zh ? r.title[1] : r.title[0],
         era: r.team ? eraOf(r.team) : undefined
       }))

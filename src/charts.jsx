@@ -345,16 +345,17 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
         })}
         <text x={(padL + xMer) / 2} y={padT + 14} textAnchor="middle" className="career-zone-label" style={{ fill: 'var(--era-mclaren)' }}>{teamName('mclaren')}</text>
         <text x={(xMer + xFer) / 2} y={padT + 14} textAnchor="middle" className="career-zone-label" style={{ fill: 'var(--era-mercedes)' }}>{teamName('mercedes')}</text>
-        <text x={(xFer + W - padR) / 2} y={padT + 14} textAnchor="middle" className="career-zone-label" style={{ fill: 'var(--era-ferrari)' }}>{teamName('ferrari')}</text>
+        <text x={(xFer + W - padR) / 2} y={padT - 6} textAnchor="middle" className="career-zone-label" style={{ fill: 'var(--era-ferrari)' }}>{teamName('ferrari')}</text>
         <path d={areaD} fill={`url(#${gradAreaId})`} />
         <path d={lineD} fill="none" stroke={`url(#${gradLineId})`} strokeWidth="2.6" strokeLinejoin="round" />
         {vis.milestones.map(m => {
           const cx = px(m.idx), cy = py(m.win);
           const active = m.win === activeMs?.win;
+          const nearZoneLabel = m.year >= 2025;
           return <g key={m.win} className="career-bar-group" onPointerEnter={() => setSelectedMs(m.win)} onClick={() => setSelectedMs(m.win)}>
             <line x1={cx} x2={cx} y1={cy} y2={py(0)} className="career-ms-stem" />
             <circle cx={cx} cy={cy} r={active ? 6 : 4.5} className={`career-ms-dot${active ? ' is-active' : ''}`} />
-            <text x={cx} y={cy - 10} textAnchor="middle" className="career-ms-label">#{m.win}</text>
+            <text x={cx} y={nearZoneLabel ? cy + 24 : cy - 10} textAnchor="middle" className="career-ms-label">#{m.win}</text>
             <text x={cx} y={py(0) + 18} textAnchor="middle" className="career-axis-txt">{m.year}</text>
           </g>;
         })}
@@ -400,16 +401,17 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
     </div>;
   };
 
-  return <div id={id} className="chart-frame">
-    <div className="tools barcode-actions">
-      <Segment label={t('Chart view', '图表视角')} value={mode}
-        items={[['seasons', t('Seasons', '赛季柱图')], ['curve', t('Cumulative', '累计曲线')], ['heatmap', t('Heatmap', '热力矩阵')]]}
-        onChange={switchMode} />
+  return <div id={id} className="barcode">
+    <div className="barcode-actions">
+      <p className="meta">{t(`${num(data.length)} starts · ${num(vis.totalWins)} wins`, `${num(data.length)} 场比赛 · ${num(vis.totalWins)} 胜`)} · {data[0]?.date.slice(0, 4) || '—'}–{asOf?.slice(0, 4) || '—'}</p>
+      <ExportMenu rows={data.map(r => ({ date: r.date, season: r.season, round: r.round, gp: r.gp, team: teams[r.team]?.name, grid: r.grid, pos: r.positionText, points: r.points }))} name={id} asOf={asOf} />
       <div className="tools">
+        <Segment label={t('Chart view', '图表视图')} value={table ? '' : mode}
+          items={[['seasons', t('Seasons', '赛季胜场')], ['curve', t('Cumulative', '累计曲线')], ['heatmap', t('Heatmap', '热力墙')]]}
+          onChange={switchMode} />
         <button type="button" className="button ghost" aria-pressed={table} onClick={() => setParams({ ['table-' + id]: table ? null : 1 })}>
-          {table ? t('View as chart', '查看图表') : t('View as table', '查看数据表')}
+          {table ? t('View chart', '返回图表') : t('View as table', '查看数据表')}
         </button>
-        <ExportMenu rows={data.map(r => ({ date: r.date, season: r.season, round: r.round, gp: r.gp, team: teams[r.team]?.name, grid: r.grid, pos: r.positionText, points: r.points }))} name={id} asOf={asOf} />
       </div>
     </div>
 
@@ -432,9 +434,9 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
           <div className="career-focus-left">
             {activeSeason.wdc && <span className="career-focus-pill">{t('World Champion', '世界冠军')}</span>}
             <span className="career-focus-main">{activeSeason.season} · {teamName(activeSeason.era)}</span>
-            <span className="meta">{activeSeason.wins} {t('wins', '胜')} · {activeSeason.poles} {t('poles', '杆')} · {activeSeason.podiums} {t('podiums', '台')} · {pointsLabel(activeSeason.points)} {t('pts', '分')}</span>
+            <span className="meta">{activeSeason.wins} {t('wins', '胜')} · {activeSeason.poles} {t('poles', '杆')} · {activeSeason.podiums} {t('podiums', '次登台')} · {pointsLabel(activeSeason.points)} {t('pts', '分')}</span>
           </div>
-          <Link className="career-focus-link" href={seasonPath(activeSeason.season)}>{t('Open season', '查看该赛季')} →</Link>
+          <Link className="career-focus-link" href={seasonPath(activeSeason.season)}>{t('Season detail', '查看赛季详情')} →</Link>
         </div>}
       </>}
       {mode === 'curve' && <>
@@ -445,7 +447,7 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
             <span className="career-focus-main">{date(activeMs.date, true)} · {gpLabel(activeMs.row.gp, zh, hant)}</span>
             <span className="meta">{teamName(activeMs.row.team)} · {circuitLabel(circuits[activeMs.row.circuit]?.name, zh, hant)}</span>
           </div>
-          <Link className="career-focus-link" href={racePath(activeMs.row)}>{t('Open race', '查看该站')} →</Link>
+          <Link className="career-focus-link" href={racePath(activeMs.row)}>{t('Open race', '查看比赛')} →</Link>
         </div>}
       </>}
       {mode === 'heatmap' && <>
@@ -459,22 +461,22 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
             </> : <>
               <span className="career-focus-pill">{activeSeason?.season}</span>
               <span className="career-focus-main">{teamName(activeSeason?.era)} · {activeSeason?.wins} {t('wins', '胜')}</span>
-              <span className="meta">{t('Click any round cell to inspect that race.', '点选任意方块可查看对应分站详情。')}</span>
+              <span className="meta">{t('Click any round cell to inspect that race.', '点选方块可查看对应比赛。')}</span>
             </>}
           </div>
           <Link className="career-focus-link" href={drillRace ? racePath(drillRace) : seasonPath(activeSeason?.season || '2026')}>
-            {drillRace ? t('Open race', '查看该站') : t('Open season', '查看该赛季')} →
+            {drillRace ? t('Open race', '查看比赛') : t('Open season', '查看赛季详情')} →
           </Link>
         </div>
       </>}
-      <div className="career-legend-bar">
+      <div className="chart-legend career-legend-bar">
         <div className="career-legend-items">
           {['mclaren', 'mercedes', 'ferrari'].map(era => <span className="legend-item" key={era}><i className={era} aria-hidden="true" />{teamName(era)}</span>)}
-          <span className="legend-item"><i className="chart-brass is-dot" aria-hidden="true" />{mode === 'heatmap' ? t('Pole position', '杆位') : t('World title season', '世界冠军赛季')}</span>
+          <span className="legend-item"><i className="chart-brass is-dot" aria-hidden="true" />{mode === 'heatmap' ? t('Pole position', '杆位') : t('World title season', '夺得总冠军的赛季')}</span>
         </div>
         {mode === 'heatmap' && <div className="career-scale-pills" aria-hidden="true">
           <span>{t('Win', '胜')}</span><i className="t-win" />
-          <span>{t('Podium', '台')}</span><i className="t-pod" />
+          <span>{t('Podium', '领奖台')}</span><i className="t-pod" />
           <span>{t('Pts', '得分')}</span><i className="t-pts" />
           <span>{t('DNF/DSQ', '退赛')}</span><i className="t-dnf" />
         </div>}
@@ -495,7 +497,7 @@ export function RaceWeekendChart({ row }) {
   const series = [
     { key: 'hamilton', label: 'Lewis Hamilton', color: teams[row.team]?.era }
   ];
-  return <ChartFrame id={'race-weekend-' + row.id} title={t('Weekend position trajectory', '周末名次走势')}
+  return <ChartFrame id={'race-weekend-' + row.id} title={t('Weekend position trajectory', '名次变化')}
     subtitle={gpLabel(row.gp, zh, hant)}
     rows={rows} series={series} kind="line" invert minValue={1} formatY={v => 'P' + (Number.isInteger(v) ? v : v.toFixed(1))} ids={row.sources} asOf={row.date} compact />;
 }

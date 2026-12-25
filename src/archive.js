@@ -50,14 +50,14 @@ export const circuits = circuitsData;
 export const chapters = [
   {
     id: 'mclaren',
-    name: ['McLaren', 'McLaren 迈凯伦'],
+    name: ['McLaren', '迈凯伦'],
     date: '2007–2012',
     url: '/career/mclaren',
     intro: ['From an astonishing nine-podium rookie debut to his first World Championship on the final corner at Interlagos.', '从新秀季连续 9 站登台的震撼起步，到 2008 年巴西最后一弯绝杀首冠的迈凯伦六年。']
   },
   {
     id: 'mercedes',
-    name: ['Mercedes', 'Mercedes 梅赛德斯'],
+    name: ['Mercedes', '梅赛德斯'],
     date: '2013–2024',
     url: '/career/mercedes',
     intro: ['Twelve seasons, six World Drivers’ Championships and 84 constructor wins that rewrote the Formula One record books.', '十二载银箭传奇，六座车手世界冠军与打破历史纪录的单队 84 场分站胜利。']
@@ -104,7 +104,7 @@ export const records = [
     ['Joint-most F1 World Drivers’ Championships', 'F1 历史并列最多世界冠军'],
     '2020-11-15', 'mercedes', 7, '2020-11-15-turkey',
     ['f1Driver', 'wikiRecords', 'wikiAchieve'],
-    ['With his wet-weather victory in Istanbul, Hamilton secured his seventh World Drivers’ Championship (2008, 2014, 2015, 2017, 2018, 2019, 2020), equalling Michael Schumacher.', '2020 年土耳其大奖赛雨战登顶后，汉密尔顿加冕生涯第 7 座世界车手总冠军（2008、2014、2015、2017–2020），追平迈克尔·舒马赫的历史最高纪录。'],
+    ['With his wet-weather victory in Istanbul, Hamilton secured his seventh World Drivers’ Championship (2008, 2014, 2015, 2017, 2018, 2019, 2020), equalling Michael Schumacher.', '2020 年土耳其大奖赛雨战登顶后，Hamilton 加冕生涯第 7 座世界车手总冠军（2008、2014、2015、2017–2020），追平 Michael Schumacher 的历史最高纪录。'],
     'record',
     { unit: ['titles', '座世界冠军'], benchmark: ['Michael Schumacher · 7 (2004)', '追平原纪录：Michael Schumacher · 7 冠'] }
   ),
@@ -113,7 +113,7 @@ export const records = [
     ['Most Grand Prix victories in F1 history', 'F1 历史分站冠军总数纪录'],
     '2026-06-14', 'ferrari', 106, '2026-06-14-barcelona-catalunya',
     ['f1db', 'wikiWinners', 'wikiRecords', 'openf1'],
-    ['Surpassed Michael Schumacher’s long-standing benchmark of 91 wins at Portimão in 2020, later extending the all-time mark to 106 with his maiden Scuderia Ferrari Grand Prix win in Barcelona.', '2020 年在葡萄牙波尔蒂芒以第 92 胜打破舒马赫保持的 91 胜历史纪录，并凭借 2026 巴塞罗那代表法拉利首胜将纪录延续至 106 场。'],
+    ['Surpassed Michael Schumacher’s long-standing benchmark of 91 wins at Portimão in 2020, later extending the all-time mark to 106 with his maiden Scuderia Ferrari Grand Prix win in Barcelona.', '2020 年在葡萄牙波尔蒂芒以第 92 胜打破 Michael Schumacher 保持的 91 胜历史纪录，并凭借 2026 巴塞罗那代表法拉利首胜将纪录延续至 106 场。'],
     'record',
     { unit: ['wins', '场胜场'], benchmark: ['Michael Schumacher · 91', '原纪录：Michael Schumacher · 91 胜'] }
   ),
@@ -149,7 +149,7 @@ export const records = [
     ['Most wins at a single Grand Prix / circuit', '单一分站与赛道最多胜场纪录（银石 9 胜）'],
     '2024-07-07', 'mercedes', 9, '2024-07-07-great-britain',
     ['f1db', 'wikiRecords', 'mercedes'],
-    ['Nine British Grand Prix victories at Silverstone (2008, 2014–2017, 2019–2021, 2024) broke Michael Schumacher’s 8 French GPs and Ayrton Senna’s 6 Monaco GPs benchmarks, alongside 16 Silverstone podiums.', '在银石赛道 9 次赢下英国大奖赛（2008、2014–2017、2019–2021、2024），打破舒马赫（法国 8 胜）与塞纳（摩纳哥 6 胜）保持的单一分站纪录，并在银石累计 16 次登台。'],
+    ['Nine British Grand Prix victories at Silverstone (2008, 2014–2017, 2019–2021, 2024) broke Michael Schumacher’s 8 French GPs and Ayrton Senna’s 6 Monaco GPs benchmarks, alongside 16 Silverstone podiums.', '在银石赛道 9 次赢下英国大奖赛（2008、2014–2017、2019–2021、2024），打破 Michael Schumacher（法国 8 胜）与 Ayrton Senna（摩纳哥 6 胜）保持的单一分站纪录，并在银石累计 16 次登台。'],
     'record',
     { unit: ['wins', '胜'], benchmark: ['Michael Schumacher · 8 (French GP)', '原纪录：Michael Schumacher · 8 胜'] }
   ),
@@ -158,7 +158,7 @@ export const records = [
     ['Most victories with a single constructor', '效力单一车队最多分站冠军纪录'],
     '2024-07-28', 'mercedes', 84, '2024-07-28-belgium',
     ['f1db', 'wikiRecords', 'mercedes'],
-    ['Eighty-four Grand Prix victories with Mercedes-AMG Petronas (2013–2024) stand well ahead of Michael Schumacher’s 72 with Ferrari.', '2013–2024 年为梅赛德斯车队赢下 84 场大奖赛胜利，大幅超越舒马赫在法拉利创造的 72 胜原纪录。'],
+    ['Eighty-four Grand Prix victories with Mercedes-AMG Petronas (2013–2024) stand well ahead of Michael Schumacher’s 72 with Ferrari.', '2013–2024 年为梅赛德斯车队赢下 84 场大奖赛胜利，大幅超越 Michael Schumacher 在法拉利创造的 72 胜原纪录。'],
     'record',
     { unit: ['wins', '胜'], benchmark: ['Michael Schumacher · 72 (Ferrari)', '原纪录：Michael Schumacher · 72 胜（法拉利）'] }
   ),
@@ -176,7 +176,7 @@ export const records = [
     ['Most seasons & longest span with a victory', '最多夺冠赛季（17 季）与最长夺冠跨度'],
     '2026-06-14', 'ferrari', 17, '2026-06-14-barcelona-catalunya',
     ['f1db', 'wikiRecords'],
-    ['Hamilton won in 15 consecutive seasons from debut (2007–2021, matching Schumacher), plus 2024 and 2026 — spanning 19 years, 4 days from Canada 2007 to Barcelona 2026.', '2007–2021 连续 15 赛季夺冠追平舒马赫后，又在 2024 与 2026 年站上最高领奖台，累计 17 个有冠军入账的赛季，首尾胜跨度长达 19 年 4 天。'],
+    ['Hamilton won in 15 consecutive seasons from debut (2007–2021, matching Schumacher), plus 2024 and 2026 — spanning 19 years, 4 days from Canada 2007 to Barcelona 2026.', '2007–2021 连续 15 赛季夺冠追平 Michael Schumacher 后，又在 2024 与 2026 年站上最高领奖台，累计 17 个有冠军入账的赛季，首尾胜跨度长达 19 年 4 天。'],
     'record',
     { unit: ['seasons', '个赛季'], benchmark: ['15 consecutive (2007–21) · 19y 4d span', '连续 15 季追平历史纪录 · 跨度历史第一'] }
   ),
@@ -200,7 +200,7 @@ export const records = [
   ),
   record(
     'maiden-win-canada-2007',
-    ['Maiden F1 Pole Position & Victory (Win #001)', 'F1 生涯首杆与首胜（第 001 胜）'],
+    ['Maiden F1 Pole Position & Victory (Win #1)', 'F1 生涯首杆与首胜（第 1 胜）'],
     '2007-06-10', 'mclaren', 1, '2007-06-10-canada',
     ['f1db', 'wiki2007', 'wikiAchieve'],
     ['Converted his first career pole into his maiden Formula One victory at Circuit Gilles Villeneuve in only his sixth Grand Prix start.', '个人第 6 场 F1 正赛便在蒙特利尔维伦纽夫赛道包揽首杆与首胜。'],
@@ -212,7 +212,7 @@ export const records = [
     ['100th Formula One Grand Prix Victory (Win #100)', 'F1 历史首位百胜车手（第 100 胜）'],
     '2021-09-26', 'mercedes', 100, '2021-09-26-russia',
     ['f1db', 'wikiAchieve', 'mercedes'],
-    ['Became the first driver in Formula One history to reach 100 Grand Prix victories after a late rain-tyre call in Sochi.', '2021 年俄罗斯索契收官阶段果断换上半雨胎逆转夺冠，成为 F1 百年历史上首位「百胜先生」。'],
+    ['Became the first driver in Formula One history to reach 100 Grand Prix victories after a late rain-tyre call in Sochi.', '2021 年俄罗斯索契收官阶段果断换上半雨胎逆转夺冠，成为 F1 历史上首位百胜车手。'],
     'milestone',
     { unit: ['wins', '胜'], benchmark: ['281st career start', '第 281 场正赛达成'] }
   ),
@@ -233,22 +233,22 @@ const honour = (id, title, zhTitle, type, team, season, sources, extra = {}) => 
 
 export const honours = [
   // 7x Formula One World Drivers' Championships
-  honour('wdc-2008', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mclaren', '2008', ['f1db', 'mclaren', 'wiki2008'], { note: ['Clinched by 1 point (98–97) on the final corner at Interlagos.', '巴西收官战最后一弯惊险夺得 P5，以 1 分（98–97）险胜马萨首封世界冠军。'] }),
+  honour('wdc-2008', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mclaren', '2008', ['f1db', 'mclaren', 'wiki2008'], { note: ['Clinched by 1 point (98–97) on the final corner at Interlagos.', '巴西收官战最后一弯惊险夺得 P5，以 1 分（98–97）险胜 Felipe Massa 首封世界冠军。'] }),
   honour('wdc-2014', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mercedes', '2014', ['f1db', 'mercedes', 'wiki2014']),
   honour('wdc-2015', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mercedes', '2015', ['f1db', 'mercedes', 'wiki2015']),
   honour('wdc-2017', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mercedes', '2017', ['f1db', 'mercedes', 'wiki2017']),
   honour('wdc-2018', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mercedes', '2018', ['f1db', 'mercedes', 'wiki2018']),
   honour('wdc-2019', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mercedes', '2019', ['f1db', 'mercedes', 'wiki2019']),
-  honour('wdc-2020', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mercedes', '2020', ['f1db', 'mercedes', 'wiki2020'], { note: ['Equalled Michael Schumacher’s all-time record of 7 world titles.', '追平迈克尔·舒马赫保持的 7 冠历史纪录。'] }),
+  honour('wdc-2020', 'FIA Formula One World Drivers’ Champion', 'F1 世界车手总冠军', 'wdc', 'mercedes', '2020', ['f1db', 'mercedes', 'wiki2020'], { note: ['Equalled Michael Schumacher’s all-time record of 7 world titles.', '追平 Michael Schumacher 保持的 7 冠历史纪录。'] }),
 
   // World Championship Top-3 Finishes
-  honour('wdc-2007-p2', 'Formula One World Championship · Runner-up (P2)', 'F1 年度车手总亚军', 'championship', 'mclaren', '2007', ['f1db', 'wiki2007'], { note: ['Lost rookie title by 1 point (109 vs Kimi Räikkönen’s 110).', '新秀赛季仅以 1 分之差惜败莱科宁屈居亚军（109 分）。'] }),
-  honour('wdc-2016-p2', 'Formula One World Championship · Runner-up (P2)', 'F1 年度车手总亚军', 'championship', 'mercedes', '2016', ['f1db', 'wiki2016'], { note: ['10 wins & 12 poles; finished 5 points behind teammate Nico Rosberg (380–385).', '单季 10 胜 12 杆，最终 5 分之差惜败队友罗斯伯格。'] }),
+  honour('wdc-2007-p2', 'Formula One World Championship · Runner-up (P2)', 'F1 年度车手总亚军', 'championship', 'mclaren', '2007', ['f1db', 'wiki2007'], { note: ['Lost rookie title by 1 point (109 vs Kimi Räikkönen’s 110).', '新秀赛季仅以 1 分之差惜败 Kimi Räikkönen 屈居亚军（109 分）。'] }),
+  honour('wdc-2016-p2', 'Formula One World Championship · Runner-up (P2)', 'F1 年度车手总亚军', 'championship', 'mercedes', '2016', ['f1db', 'wiki2016'], { note: ['10 wins & 12 poles; finished 5 points behind teammate Nico Rosberg (380–385).', '单季 10 胜 12 杆，最终 5 分之差惜败队友 Nico Rosberg。'] }),
   honour('wdc-2021-p2', 'Formula One World Championship · Runner-up (P2)', 'F1 年度车手总亚军', 'championship', 'mercedes', '2021', ['f1db', 'wiki2021'], { note: ['Finished 8 points behind Max Verstappen (387.5–395.5) after controversial Abu Dhabi finale.', '阿布扎比收官争议后以 387.5 分居亚军。'] }),
   honour('wdc-2023-p3', 'Formula One World Championship · Third Place (P3)', 'F1 年度车手季军', 'championship', 'mercedes', '2023', ['f1db', 'wiki2023'], { note: ['Best of the rest behind dominant Red Bull Racing with 234 points.', '驾驶梅赛德斯 W14 稳居年度第三（234 分）。'] }),
 
   // Individual Awards, FIA Trophies & Junior Championships
-  honour('laureus-2020', 'Laureus World Sportsman of the Year', '劳伦斯世界体育奖·年度最佳男运动员', 'individual', 'mercedes', '2020', ['laureus', 'wikiAchieve'], { shared: true, note: ['Joint winner alongside Lionel Messi in 2020.', '2020 年与梅西共同荣膺劳伦斯最佳男运动员奖。'] }),
+  honour('laureus-2020', 'Laureus World Sportsman of the Year', '劳伦斯世界体育奖·年度最佳男运动员', 'individual', 'mercedes', '2020', ['laureus', 'wikiAchieve'], { shared: true, note: ['Joint winner alongside Lionel Messi in 2020.', '2020 年与 Lionel Messi 共同荣膺劳伦斯最佳男运动员奖。'] }),
   honour('laureus-breakthrough-2008', 'Laureus World Breakthrough of the Year', '劳伦斯世界体育奖·年度最佳突破奖', 'individual', 'mclaren', '2008', ['wikiHamilton', 'laureus']),
   ...['2014', '2020'].map(s => honour(`bbc-spoty-${s}`, 'BBC Sports Personality of the Year', 'BBC 年度体育人物', 'individual', 'mercedes', s, ['bbcSpoty', 'wikiAchieve'])),
   ...['2015', '2016', '2017', '2018'].map(s => honour(`fia-pole-${s}`, 'FIA Pole Position Trophy / Pole Award', 'FIA 年度杆位大奖', 'individual', 'mercedes', s, ['fiaPortal', 'wikiAchieve'])),
@@ -271,15 +271,15 @@ export const honours = [
 const event = (id, date, team, type, title, text, sources, url) => ({ id, date, team, type, title, text, sources, url });
 
 export const timeline = [
-  event('born-stevenage', '1985-01-07', null, 'debut', ['Born in Stevenage, Hertfordshire', '出生于英国斯蒂夫尼奇'], ['Lewis Carl Davidson Hamilton is born in Stevenage; his father Anthony will later juggle multiple jobs to fund his karting.', '刘易斯·汉密尔顿生于英格兰斯蒂夫尼奇；父亲安东尼随后身兼数职打工筹款，支持年幼的他征战卡丁赛场。'], ['wikiHamilton'], '/journey#born-1985'),
-  event('dennis-encounter-1995', '1995-12', null, 'junior', ['Meets Ron Dennis at the Autosport Awards', '10 岁结识罗恩·丹尼斯：立约未来驾驶迈凯伦'], ['After winning the British Cadet Karting title at age 10, Hamilton tells McLaren boss Ron Dennis he wants to drive his F1 cars one day.', '10 岁夺得英国青少年组卡丁全国冠军后，在颁奖晚宴主动走向迈凯伦领队罗恩·丹尼斯立下“十年后驾驶您的赛车”之约。'], ['wikiHamilton'], '/journey#dennis-1995'),
+  event('born-stevenage', '1985-01-07', null, 'debut', ['Born in Stevenage, Hertfordshire', '出生于英国斯蒂夫尼奇'], ['Lewis Carl Davidson Hamilton is born in Stevenage; his father Anthony will later juggle multiple jobs to fund his karting.', 'Lewis Hamilton 生于英格兰斯蒂夫尼奇；父亲安东尼随后身兼数职打工筹款，支持年幼的他征战卡丁赛场。'], ['wikiHamilton'], '/journey#born-1985'),
+  event('dennis-encounter-1995', '1995-12', null, 'junior', ['Meets Ron Dennis at the Autosport Awards', '10 岁结识 Ron Dennis：立约未来驾驶迈凯伦'], ['After winning the British Cadet Karting title at age 10, Hamilton tells McLaren boss Ron Dennis he wants to drive his F1 cars one day.', '10 岁夺得英国青少年组卡丁全国冠军后，在颁奖晚宴主动走向迈凯伦领队 Ron Dennis 立下“十年后驾驶您的赛车”之约。'], ['wikiHamilton'], '/journey#dennis-1995'),
   event('mclaren-young-driver-1998', '1998', 'mclaren', 'transfer', ['Signed to McLaren Young Driver Programme', '13 岁正式签约迈凯伦青训体系'], ['Ron Dennis signs Hamilton to McLaren-Mercedes’s young driver support scheme at 13, making him the youngest driver under F1 team contract.', '13 岁获迈凯伦-梅赛德斯签下青训扶持合约，成为当时最年轻的 F1 厂商签约新星。'], ['wikiHamilton'], '/journey#mclaren-academy-1998'),
   event('gp2-title-2006', '2006-09', 'mclaren', 'junior', ['Wins rookie GP2 Series Championship', '新秀赛季夺得 GP2 总冠军'], ['Secures the 2006 GP2 title with ART Grand Prix to clinch a McLaren Formula One seat.', '代表 ART 车队在新秀赛季夺得 GP2 总冠军，正式叩开 F1 大门。'], ['wikiGp2', 'laureus'], '/journey#gp2-2006'),
   event('f1-debut-2007', '2007-03-18', 'mclaren', 'debut', ['F1 debut podium in Melbourne', '澳大利亚大奖赛 F1 首秀登台（季军）'], ['Finishes P3 on debut in Australia, launching a record run of 9 consecutive podiums.', '在墨尔本完成 F1 首秀并登上领奖台（第 3 名），开启连续 9 站登台的历史新秀纪录。'], ['f1db', 'wiki2007'], '/races/2007-03-18-australia'),
   event('first-win-2007', '2007-06-10', 'mclaren', 'milestone', ['Maiden pole & victory in Montreal', '加拿大大奖赛斩获 F1 首杆与生涯第 1 胜'], ['Hamilton claims his first Formula One pole and win at Circuit Gilles Villeneuve.', '于蒙特利尔维伦纽夫赛道锁定首个杆位并赢下个人第 1 座 F1 分站冠军。'], ['f1db', 'wikiWinners'], '/wins/1'),
   event('china-gravel-2007', '2007-10-07', 'mclaren', 'dnf', ['Shanghai pit-entry DNF & 1-point title loss', '上海退赛与新秀季 1 分惜败总冠军'], ['Worn tyres pitch Hamilton into the Shanghai pit-lane gravel trap (DNF); two weeks later he misses the 2007 title by 1 point in Brazil.', '在几乎触手可及的新秀首冠前夜因轮胎磨损滑进上海维修区通道砂石区退赛，最终在巴西站以 1 分之差屈居总亚军。'], ['f1db', 'wiki2007'], '/races/2007-10-07-china'),
-  event('first-title-2008', '2008-11-02', 'mclaren', 'honour', ['Maiden World Championship in Interlagos finale', '巴西收官战最后一弯首夺世界冠军'], ['Overtakes Timo Glock on the final corner to finish P5 and clinch the 2008 crown by 1 point.', '雨中最后一弯超越格洛克升至第 5，以 98–97 险胜马萨首封世界冠军。'], ['f1db', 'mclaren', 'wiki2008'], '/races/2008-11-02-brazil'),
-  event('singapore-dnf-2012', '2012-09-23', 'mclaren', 'dnf', ['Singapore gearbox failure while leading', '新加坡领跑时变速箱故障退赛（离队转折）'], ['Mechanical DNF while leading comfortably seals his resolve to leave McLaren for Mercedes for 2013.', '从杆位领跑退赛后促使汉密尔顿下定决心接受尼基·劳达邀约，于 2013 年转投梅赛德斯。'], ['f1db', 'wiki2012'], '/races/2012-09-23-singapore'),
+  event('first-title-2008', '2008-11-02', 'mclaren', 'honour', ['Maiden World Championship in Interlagos finale', '巴西收官战最后一弯首夺世界冠军'], ['Overtakes Timo Glock on the final corner to finish P5 and clinch the 2008 crown by 1 point.', '雨中最后一弯超越 Timo Glock 升至第 5，以 98–97 险胜 Felipe Massa 首封世界冠军。'], ['f1db', 'mclaren', 'wiki2008'], '/races/2008-11-02-brazil'),
+  event('singapore-dnf-2012', '2012-09-23', 'mclaren', 'dnf', ['Singapore gearbox failure while leading', '新加坡领跑时变速箱故障退赛（离队转折）'], ['Mechanical DNF while leading comfortably seals his resolve to leave McLaren for Mercedes for 2013.', '从杆位领跑退赛后促使 Hamilton 下定决心接受尼基·劳达邀约，于 2013 年转投梅赛德斯。'], ['f1db', 'wiki2012'], '/races/2012-09-23-singapore'),
   event('mercedes-move-2013', '2013-03-17', 'mercedes', 'transfer', ['Joins Mercedes amid widespread scepticism', '转投梅赛德斯：质疑声中开启银箭首秀'], ['Critics question leaving McLaren for Mercedes, yet Hamilton takes five poles and his first Silver Arrows win in Hungary by mid-season.', '在普遍不看好的舆论中转投梅赛德斯，首季即轰下 5 个杆位并于匈牙利斩获银箭首胜。'], ['f1db', 'mercedes'], '/career/mercedes'),
   event('malaysia-blowout-2016', '2016-10-02', 'mercedes', 'dnf', ['Sepang engine blowout in 2016 title fight', '马来西亚雪邦爆缸退赛痛失争冠主动'], ['Leading comfortably with 15 laps left when his power unit fails; misses the 2016 title by 5 points despite winning the final four races.', '雪邦赛道领跑时引擎突发爆缸，尽管随后四连胜收官仍以 5 分差距丢冠。'], ['f1db', 'wiki2016'], '/races/2016-10-02-malaysia'),
   event('hockenheim-recovery-2018', '2018-07-22', 'mercedes', 'milestone', ['P14-to-P1 comeback in German rain', '霍根海姆雨战 P14 发车逆转夺冠'], ['Bounces back from a double DNF at Austria 21 days earlier to win the German GP from 14th on the grid.', '距奥地利站双车机械退赛仅 21 天后，在德国大雨中自第 14 位发车逆转封王。'], ['f1db', 'wiki2018'], '/races/2018-07-22-germany'),
@@ -317,7 +317,7 @@ export const issues = [
     id: 'C-004',
     status: 'resolved',
     title: ['2021–2022 Sprint grid vs official Pole statistics', '2021–2022 年早期冲刺赛周末的官方杆位归属'],
-    text: ['In 2021 the Sprint result and applicable penalties set the Grand Prix grid and its pole position. At Silverstone, Hamilton was fastest in Friday qualifying and started the Grand Prix second after Verstappen won the Sprint and claimed pole. In 2022 the Friday qualifying winner received pole honours while the Sprint result still set the Grand Prix grid, subject to penalties.', '2021 年，冲刺赛结果和罚退共同决定正赛发车顺位及杆位。英国站汉密尔顿周五排位第一，维斯塔潘赢得冲刺赛并取得正赛杆位，汉密尔顿正赛从第二位起步。2022 年改由周五排位第一获得杆位荣誉，正赛发车顺位仍由冲刺赛结果和罚退决定。'],
+    text: ['In 2021 the Sprint result and applicable penalties set the Grand Prix grid and its pole position. At Silverstone, Hamilton was fastest in Friday qualifying and started the Grand Prix second after Verstappen won the Sprint and claimed pole. In 2022 the Friday qualifying winner received pole honours while the Sprint result still set the Grand Prix grid, subject to penalties.', '2021 年，冲刺赛结果和罚退共同决定正赛发车顺位及杆位。英国站 Hamilton 周五排位第一，Max Verstappen 赢得冲刺赛并取得正赛杆位，Hamilton 正赛从第二位起步。2022 年改由周五排位第一获得杆位荣誉，正赛发车顺位仍由冲刺赛结果和罚退决定。'],
     sources: ['f1db', 'f1Pole2021', 'f1Sprint2022']
   },
   {

@@ -85,7 +85,7 @@ function searchIndex(t, date, zh, hant) {
   const put = (group, href, label, terms = '', detail) => result.push({ href, label, group: t(group), detail, terms: searchTerm(label + ' ' + terms) });
   Object.entries(pages).forEach(([href, name]) => put(['Pages', '页面'], href, t(name), name.join(' ') + ' ' + (descriptions[href] || []).join(' '), descriptions[href] && t(descriptions[href])));
   Object.values(circuits).forEach(c => put(['Circuits', '赛道'], circuitPath(c.id), zh ? (c.zhName || c.shortName || c.name) : (c.shortName || c.name), `${c.name} ${c.shortName || ''} ${c.zhName || ''} ${c.country || ''}`, c.locality));
-  races.forEach(row => put(['Races', '比赛'], racePath(row), `${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row), `${date(row.date, true)} · ${teams[row.team]?.name}`));
+  races.forEach(row => put(['Races', '比赛'], racePath(row), `${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row), `${date(row.date, true)} · ${t(teams[row.team]?.name)}`));
   wins.forEach(win => {
     const row = byRace[win.race];
     if (!row) return;

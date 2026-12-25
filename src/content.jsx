@@ -36,10 +36,10 @@ export function Home() {
   const latestWin = wins.toSorted((a, b) => a.number - b.number).at(-1);
   const seasonCount = new Set(seasonStats.map(r => r.season)).size;
   const destinations = [
-    ['/journey', t('Journey', '来时路'), t('Stevenage to Ferrari', '从童年到七冠与法拉利')],
-    ['/honours', t('Honours', '荣誉'), t(`${num(honours.length)} honours`, `${honours.length} 项冠军与勋章`)],
-    ['/records', t('Records', '纪录'), t(`${num(records.length)} F1 marks`, `${records.length} 项纪录与大满贯`)],
-    ['/races', t('Races', '比赛'), t(`${num(races.length)} starts`, `${races.length} 场正式大奖赛`)],
+    ['/journey', t('Journey', '来时路'), t('Stevenage to Ferrari', '从童年到七冠')],
+    ['/honours', t('Honours', '荣誉'), t(`${num(honours.length)} honours`, `${honours.length} 项冠军与奖项`)],
+    ['/records', t('Records', '纪录'), t(`${num(records.length)} F1 marks`, `${records.length} 项纪录与里程碑`)],
+    ['/races', t('Races', '比赛'), t(`${num(races.length)} starts`, `${races.length} 场大奖赛`)],
     ['/wins', t('Wins', '胜场'), t(`${num(wins.length)} victories`, `${wins.length} 场分站冠军`)],
     ['/seasons', t('Seasons', '赛季'), t(`${seasonCount} seasons`, `${seasonCount} 个赛季`)],
     ['/circuits', t('Circuits', '赛道'), t(`${Object.keys(circuits).length} tracks`, `${Object.keys(circuits).length} 条 F1 赛道`)],
@@ -49,11 +49,11 @@ export function Home() {
     <section className="home-intro">
       <div className="home-intro-text">
         <div className="home-eyebrow-row">
-          <p className="label">{t('Formula One career archive', 'Lewis Hamilton 职业生涯')}</p>
+          <p className="label">{t('Formula One career archive', '刘易斯·汉密尔顿职业生涯')}</p>
           <PosterButton spec={{ kind: 'career' }} variant="hero" label={t('Share poster', '分享海报')} />
         </div>
         <h1 lang="en">{player.name}</h1>
-        <p className="dek">{t('Seven World Championships, every Grand Prix start, pole position and season across twenty F1 campaigns.', '七座世界冠军、二十个 F1 赛季的每一场比赛、杆位、领奖台与积分。')}</p>
+        <p className="dek">{t('Seven World Championships, every Grand Prix start, pole position and season across twenty F1 campaigns.', 'F1 生涯的每一场比赛、每一场胜利。')}</p>
         <div className="home-milestone">
           <strong className="home-total">{num(snapshot.wins)}</strong>
           <div>
@@ -128,15 +128,15 @@ export function Timeline() {
     if (id) document.getElementById('timeline-' + id)?.scrollIntoView();
   }
   return <>
-    <PageHeader eyebrow={t('Career timeline', '生涯时间线')} title={t('1985 to the present', '从 1985 年至今')}
-      description={t('Follow Stevenage karting, junior championships, McLaren, the Mercedes dynasty, major setbacks, records and Scuderia Ferrari.', '沿时间线查阅斯蒂夫尼奇卡丁起点、青年锦标赛、McLaren 首冠、Mercedes 王朝、重大退赛与挫折、历史纪录与法拉利篇章。')}
-      number={<>{num(events.length)} <small>{t('events in view', '条事件')}</small></>}
-      action={<NextLink href="/journey">{t('Read “The Road Here”', '阅读《汉密尔顿的来时路》')}</NextLink>} />
-    <Section className="timeline-rail" label={t('Career rail', '生涯索引')}>
+    <PageHeader title={t('Timeline', '时间线')}
+      description={t('Follow Stevenage karting, junior championships, McLaren, the Mercedes dynasty, major setbacks, records and Scuderia Ferrari.', '1985 年至今的青年赛事、转会、退赛、荣誉与纪录，按日期排列。')}
+      number={<>{num(events.length)} <small>{t('events in view', '个事件')}</small></>}
+      action={<NextLink href="/journey">{t('Read “The Road Here”', '阅读来时路')}</NextLink>} />
+    <Section className="timeline-rail" label={t('Career rail', '按年份跳转')}>
       <div className="timeline-rail-wrap">
         <div className="timeline-rail-grid" style={{ gridTemplateColumns: 'repeat(' + years.length + ', minmax(0, 1fr))' }}>
           {years.map(year => <div key={year}>
-            <div className={'timeline-band ' + (year < 2007 ? '' : year < 2013 ? 'mclaren' : year < 2025 ? 'mercedes' : 'ferrari')} aria-hidden="true" />
+            <div className={'timeline-band ' + (year < 2007 ? 'early' : year < 2013 ? 'mclaren' : year < 2025 ? 'mercedes' : 'ferrari')} aria-hidden="true" />
             <button className="timeline-jump" disabled={!groupKeys.some(key => key.startsWith(String(year)))} onClick={() => jump(year)}>{year}</button>
           </div>)}
         </div>
@@ -144,7 +144,7 @@ export function Timeline() {
     </Section>
     <div className="tools page-pad">
       <Segment label={t('Constructor scope', '车队范围')} value={scope}
-        items={[['all', t('All', '全部')], ['mclaren', 'McLaren'], ['mercedes', 'Mercedes'], ['ferrari', 'Ferrari']]}
+        items={[['all', t('All', '全部')], ['mclaren', t('McLaren')], ['mercedes', t('Mercedes')], ['ferrari', t('Ferrari')]]}
         onChange={team => setParams({ team: team === 'all' ? null : team })} />
       <Select label={t('Type', '类型')} value={kind} all={t('All types', '全部类型')} choices={Object.entries(labels)} onChange={type => setParams({ type })} />
       <details className="menu timeline-options">
@@ -165,7 +165,7 @@ export function Timeline() {
         <SourceNote ids={row.sources} asOf={row.date} />
       </li>)}</ol>
     </section>) : <Empty action={<button className="text-button" onClick={() => setParams({ team: null, type: null, zoom: null })}>{t('Clear all', '清除全部')}</button>} />}
-    <Section className="section-gap" label={t('Career race barcode', '全生涯比赛条码')}><Barcode rows={races} id="timeline-barcode" /></Section>
+    <Section className="section-gap" label={t('Career race barcode', '各赛季战绩')}><Barcode rows={races} id="timeline-barcode" /></Section>
   </>;
 }
 
@@ -218,12 +218,12 @@ export function Circuits({ id }) {
     const bestPos = finPositions.length ? Math.min(...finPositions) : null;
     const circuitWins = wins.filter(w => byRace[w.race]?.circuit === id);
     return <>
-      <PageHeader eyebrow={t('Circuit dossier', '赛道档案')}
-        title={<span lang="en">{c.name}</span>}
-        description={[circuitLabel(c.name, true, hant), c.locality, c.country].filter(Boolean).join(' · ')}
-        number={<>{stats.wins} <small>{t('wins at this circuit', '场该赛道分站胜利')}</small></>} detail />
+      <PageHeader eyebrow={zh ? <span lang="en">{c.name}</span> : undefined}
+        title={circuitLabel(c.name, zh, hant)}
+        description={<><TeamFlag id={c.country} /> <span lang="en">{c.locality}</span></>}
+        number={<>{stats.wins} <small>{t('wins at this circuit', '场胜利')}</small></>} detail />
       <SelectedNote />
-      <Section label={t('Circuit ledger', '赛道生涯总账')}>
+      <Section label={t('Circuit ledger', '数据总览')}>
         <Stats items={[
           [t('Starts', '发车'), stats.starts],
           [t('Wins', '胜场'), stats.wins],
@@ -235,7 +235,7 @@ export function Circuits({ id }) {
           [t('Win rate', '胜率'), stats.winRate != null ? num(stats.winRate, 1) + '%' : '—']
         ]} ids={raceSources(rows)} asOf={rows.at(-1)?.date} selectedScope />
       </Section>
-      <Section label={t('Grand Prix strip', '历次分站序列')} action={<NextLink href={scoped('/races', 'circuit', id)}>{t('Open in Race Centre', '在比赛中心查看')}</NextLink>}>
+      <Section label={t('Grand Prix strip', '历次比赛')} action={<NextLink href={scoped('/races', 'circuit', id)}>{t('Open in Race Centre', '在比赛列表查看')}</NextLink>}>
         <ul className="opponent-strip">{rows.map(row => <li key={row.id}>
           <Link href={racePath(row)} title={`${date(row.date, true)} · ${row.gp}`}>
             <span className={'result ' + (row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D')}>{raceOutcome(row, t)}</span>
@@ -245,26 +245,26 @@ export function Circuits({ id }) {
         <ul className="compact-list">{rows.toReversed().map(row => <li key={row.id}><RaceRow row={row} /></li>)}</ul>
         <SourceNote ids={raceSources(rows)} asOf={rows.at(-1)?.date} selectedScope />
       </Section>
-      <Section label={t('Victories at this circuit', '该赛道冠军列表')} action={<NextLink href={scoped('/wins', 'circuit', id)}>{t('Open in Victory Archive', '在胜场档案查看')}</NextLink>}>
+      <Section label={t('Victories at this circuit', '在此夺冠')} action={<NextLink href={scoped('/wins', 'circuit', id)}>{t('Open in Victory Archive', '在胜场列表查看')}</NextLink>}>
         {circuitWins.length
           ? <ul className="ruled-list">{circuitWins.map(w => {
               const r = byRace[w.race];
-              return <li key={w.id}><WinNo win={w} /> · <Link href={racePath(r)}>{date(r.date, true)} · <Team id={r.team} /></Link>{w.margin ? ' · ' + w.margin : ''}</li>;
+              return <li key={w.id}><WinNo win={w} /> · <Link href={racePath(r)}>{date(r.date, true)} · <Team id={r.team} plain /></Link>{w.margin ? ' · ' + w.margin : ''}</li>;
             })}</ul>
-          : <p className="meta">{t('No Formula One victory recorded at this circuit in the archive.', '汉密尔顿尚未在此赛道夺得 F1 分站冠军。')}</p>}
+          : <p className="meta">{t('No Formula One victory recorded at this circuit in the archive.', 'Hamilton 尚未在这条赛道夺冠。')}</p>}
       </Section>
     </>;
   }
 
   return <>
-    <PageHeader eyebrow={t('Analysis', '分析')} title={t('Circuits', '赛道档案')}
-      description={t('Every Formula One circuit Lewis Hamilton has raced on across twenty seasons.', '查阅刘易斯·汉密尔顿二十个赛季出战过的每一条 F1 赛道战绩。')}
+    <PageHeader title={t('Circuits', '赛道')}
+      description={t('Every Formula One circuit Lewis Hamilton has raced on across twenty seasons.', 'Hamilton 参加过比赛的每一条 F1 赛道。')}
       number={<>{ranking.length} <small>{t('circuits in view', '条赛道')}</small></>} />
     <SelectedNote />
-    <Section label={t('Circuit-by-circuit record', '分赛道统计')}>
+    <Section label={t('Circuit-by-circuit record', '各赛道战绩')}>
       <div className="tools page-pad">
         <input aria-label={t('Find a circuit', '搜索赛道')} placeholder={t('Find a circuit', '搜索赛道或城市')} value={params.get('q') || ''} onChange={event => setParams({ q: event.target.value, page: null }, { replace: true })} />
-        <Select label={t('Constructor', '车队')} value={params.get('team')} all={t('All constructors', '全部车队')} choices={Object.entries(teams).map(([id, team]) => [id, team.name])} onChange={team => setParams({ team, page: null })} />
+        <Select label={t('Constructor', '车队')} value={params.get('team')} all={t('All constructors', '全部车队')} choices={Object.entries(teams).map(([id, team]) => [id, t(team.name)])} onChange={team => setParams({ team, page: null })} />
         <Select label={t('Minimum starts', '最少发车')} value={String(minimum)} choices={[1, 2, 3, 5, 10].map(n => [String(n), String(n)])} onChange={n => setParams({ 'min-starts': n, page: null })} />
         <Segment label={t('Circuit outcome', '胜场筛选')} items={[['', t('All', '全部')], ['won', t('Won', '曾夺冠')], ['unwon', t('Winless', '未夺冠')]]} value={scope} onChange={scope => setParams({ scope, page: null })} />
         <Segment label={t('Circuit view', '赛道视图')} items={[['table', t('Table', '数据表')], ['scatter', t('Scatter', '散点图')]]} value={view} onChange={view => setParams({ view })} />
@@ -339,8 +339,8 @@ function SevenTitlesShowcase({ wdcHonours }) {
           <dd><span className="ballon-num">{num(snapshot.wins)} / {num(snapshot.poles)}</span><small>{t('All-time No. 1', '均居历史第一')}</small></dd>
         </div>
         <div>
-          <dt>{t('Royal honour', '王室爵位')}</dt>
-          <dd><span className="ballon-num">Kt</span><small>{t('Knight Bachelor · 2021', '2021 授爵（2009 MBE）')}</small></dd>
+          <dt>{t('Royal honour', '爵位')}</dt>
+          <dd><span className="ballon-num">{t('Sir', '爵士')}</span><small>{t('Knight Bachelor · 2021', '2021 年授爵 · 2009 年 MBE')}</small></dd>
         </div>
       </dl>
       <div className="ballon-foot">
@@ -378,10 +378,10 @@ export function Legacy({ mode, id }) {
     const race = row?.race ? byRace[row.race] : null;
     const unit = row?.unit ? t(row.unit) : '';
     return <>
-      <PageHeader eyebrow={<span className="brass">{row.type === 'record' ? '◇ ' + t('F1 Record', 'F1 历史纪录') : '◆ ' + t('Milestone', '生涯里程碑')}</span>}
+      <PageHeader eyebrow={row.type === 'record' ? t('Record', '纪录') : t('Milestone', '里程碑')}
         title={t(row.title)} description={t(row.detail)}
-        number={<>{row.valueLabel || num(row.value)}{unit && <small> {unit}</small>}</>} detail />
-      <Section label={t('Catalogue record', '档案条目')}>
+        number={<>{row.valueLabel || num(row.value, Number.isInteger(row.value) ? 0 : 1)}{unit && <small> {unit}</small>}</>} detail />
+      <Section label={t('Catalogue record', '纪录信息')}>
         <p className="meta">
           {row.team && <><Team id={row.team} /> · </>}
           {date(row.date)}
@@ -398,34 +398,34 @@ export function Legacy({ mode, id }) {
     const groups = ['wdc', 'championship', 'individual', 'order'];
     const labels = {
       wdc: t('F1 World Championships', 'F1 世界冠军'),
-      championship: t('Championship top-3 finishes', '年度积分榜前三（亚军 / 季军）'),
-      individual: t('Major awards, FIA & junior titles', '个人大奖、FIA 年度奖与青年锦标赛'),
-      order: t('British Royal Honours', '英国王室勋章与爵位')
+      championship: t('Championship top-3 finishes', '年度前三'),
+      individual: t('Major awards, FIA & junior titles', '个人荣誉'),
+      order: t('State honours', '国家勋章')
     };
-    const icons = { wdc: Crown, championship: Medal, individual: Trophy, order: Award };
+    const icons = { wdc: Crown, championship: Medal, individual: Award, order: Medal };
     const filteredHonours = honours.filter(row => !teamFilter || row.team === teamFilter);
     const wdcAll = honours.filter(row => row.type === 'wdc');
     const countOf = type => filteredHonours.filter(row => row.type === type).length;
-    const teamChoices = ['mclaren', 'mercedes', 'ferrari'].map(k => [k, teams[k].name]);
+    const teamChoices = ['mclaren', 'mercedes', 'ferrari'].map(k => [k, t(teams[k].name)]);
 
     return <>
       <PageHeader title={t('Honours & Awards', '荣誉')}
-        description={t('Seven Formula One World Championships, top-three championship finishes, Laureus, BBC SPOTY, FIA annual trophies, junior single-seater titles and British Royal Honours.', '7 座 F1 世界冠军、年度前三、个人大奖、青年赛冠军与英国王室勋章。')}
+        description={t('Seven Formula One World Championships, top-three championship finishes, Laureus, BBC SPOTY, FIA annual trophies, junior single-seater titles and British Royal Honours.', '7 座 F1 世界冠军、年度前三、个人奖项与国家勋章。')}
         number={<>{num(filteredHonours.length)} <small>{t('honours recorded', '项荣誉')}</small></>}
         action={<div className="tools"><PosterButton spec={{ kind: 'honours' }} label={t('Honours poster', '生成海报')} /><NextLink href="/records">{t('Records & achievements', '查看纪录')}</NextLink></div>} />
-      {(!teamFilter || teamFilter === 'mercedes' || teamFilter === 'mclaren') && <Section label={t('Pinnacle honours', '巅峰加冕')}>
+      {(!teamFilter || teamFilter === 'mercedes' || teamFilter === 'mclaren') && <Section label={t('Pinnacle honours', '代表荣誉')}>
         <SevenTitlesShowcase wdcHonours={wdcAll} />
       </Section>}
-      <Section label={t('Cabinet summary', '陈列概览')}>
+      <Section label={t('Cabinet summary', '荣誉概览')}>
         <Stats items={[
           [t('World titles', '世界冠军'), countOf('wdc')],
           [t('WDC top-3 medals', '年度前三'), countOf('championship')],
-          [t('Individual & FIA awards', '个人与 FIA 奖项'), countOf('individual')],
-          [t('Royal honours', '王室勋章'), countOf('order')]
+          [t('Individual & FIA awards', '个人荣誉'), countOf('individual')],
+          [t('State honours', '国家勋章'), countOf('order')]
         ]} />
       </Section>
-      <div className="tools page-pad">
-        <Select label={t('Constructor', '按车队筛选')} value={teamFilter} all={t('All constructors & career awards', '全部车队及个人奖项')} choices={teamChoices} onChange={team => setParams({ team })} />
+      <div className="tools page-pad timeline-tools honours-filters">
+        <Select label={t('Constructor', '车队')} value={teamFilter} all={t('All constructors & career awards', '全部车队')} choices={teamChoices} onChange={team => setParams({ team })} />
         {teamFilter && <button className="text-button" onClick={() => setParams({ team: null })}>{t('Clear filter', '清除筛选')}</button>}
       </div>
       <nav className="section-tabs" aria-label={t('Honours sections', '荣誉分区')}>
@@ -443,12 +443,12 @@ export function Legacy({ mode, id }) {
                 {card.entries.slice(1).map(extra => <span className="sr-only" id={extra.id} key={extra.id} />)}
                 <div className="honour-card-head">
                   <span className="honour-icon brass" aria-hidden="true"><Icon size={18} /></span>
-                  <span className="meta">{card.team ? <Team id={card.team} /> : t('Career / Royal', '生涯 / 王室')}</span>
+                  <span className="meta">{card.team ? <Team id={card.team} /> : t('Career / Royal', '其他')}</span>
                   {card.entries.length > 1 && <span className="honour-count brass">×{card.entries.length}</span>}
                 </div>
                 <h3>{zh && card.zhTitle ? t(card.title, card.zhTitle) : card.title}</h3>
                 {zh && card.zhTitle && <p className="meta honour-sub" lang="en">{card.title}</p>}
-                {card.note && <p className="meta">{t(card.note)}</p>}
+                {card.note && card.entries.length === 1 && <p className="meta">{t(card.note)}</p>}
                 <ul className="honour-seasons">
                   {card.entries.map(entry => {
                     const stat = /^\d{4}$/.test(entry.season) ? seasonStats.find(s => s.season === entry.season && (!entry.team || s.team === entry.team)) : null;
@@ -456,7 +456,7 @@ export function Legacy({ mode, id }) {
                       {stat ? <Link href={'/seasons/' + entry.season}>{entry.season}</Link> : <span>{entry.season}</span>}
                       {entry.shared && <small className="meta">{t('Joint / Shared', '共同获奖')}</small>}
                       {entry.provisional && <small className="meta">{t('Provisional (Rd 15)', '进行中排名')}</small>}
-                      {stat && <small className="meta">{stat.wins}{t('W', '胜')}/{stat.poles}{t('P', '杆')}</small>}
+                      {stat && <small className="meta">{stat.wins} {t('W', '胜')} / {stat.poles} {t('P', '杆')}</small>}
                     </li>;
                   })}
                 </ul>
@@ -486,11 +486,11 @@ export function Legacy({ mode, id }) {
   const totalFl = races.filter(r => r.fastestLap).length;
 
   const achievements = [
-    { id: 'all-time-wins', icon: Trophy, value: wins.length, unit: t('wins', '胜'), title: t('All-time Grand Prix wins', 'F1 历史胜场第一'), note: t(`Surpassed Michael Schumacher’s 91 · McL 21 · MER 84 · FER ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}`, `超越舒马赫 91 胜纪录（McLaren 21 · Mercedes 84 · Ferrari ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}）`), href: '/wins', era: 'mercedes' },
-    { id: 'all-time-poles', icon: Target, value: totalPoles, unit: t('poles', '杆'), title: t('All-time pole positions', 'F1 历史杆位之王'), note: t('Surpassed Michael Schumacher’s 68 · 105th pole in 2026 Mexico City', '打破 Michael Schumacher 68 杆纪录 · 2026 墨西哥城夺第 105 杆'), href: '/races?pole=1', era: 'ferrari' },
-    { id: 'all-time-podiums', icon: Medal, value: totalPodiums, unit: t('podiums', '次登台'), title: t('All-time podium finishes', 'F1 历史领奖台之王'), note: t('First driver to reach 200 Grand Prix podiums. The China 2025 Sprint win is recorded separately.', '首位达到 200 次正赛领奖台的车手。2025 中国站冲刺赛首胜单独统计。'), href: '/races?tier=podium', era: 'mercedes' },
-    { id: 'grand-chelems', icon: Crown, value: grandChelems.length, unit: t('slams', '次大满贯'), title: t('Grand Chelems (Career slams)', '大满贯统治力'), note: t(`Pole + Win + FL + Led every lap · +${hatTricks.length} F1 hat-tricks`, `单场包揽杆位、夺冠、最快圈与全程领跑 · 另有 ${hatTricks.length} 次帽子戏法`), href: '#classic-drives', era: 'mercedes' },
-    { id: 'circuits-won', icon: Flame, value: winningCircuits, unit: `/ ${Object.keys(circuits).length}`, title: t('Circuits conquered', '征服全球赛道'), note: t(`Won at ${winningCircuits} distinct Grands Prix circuits (all-time record)`, `在 ${winningCircuits} 条不同赛道斩获冠军（F1 历史第一）`), href: '/circuits?scope=won', era: 'mclaren' },
+    { id: 'all-time-wins', icon: Trophy, value: wins.length, unit: t('wins', '胜'), title: t('All-time Grand Prix wins', 'F1 历史胜场第一'), note: t(`Surpassed Michael Schumacher’s 91 · McL 21 · MER 84 · FER ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}`, `超越 Michael Schumacher 的 91 胜（McLaren 21 · Mercedes 84 · Ferrari ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}）`), href: '/wins', era: 'mercedes' },
+    { id: 'all-time-poles', icon: Target, value: totalPoles, unit: t('poles', '杆'), title: t('All-time pole positions', 'F1 历史杆位第一'), note: t('Surpassed Michael Schumacher’s 68 · 105th pole in 2026 Mexico City', '打破 Michael Schumacher 68 杆纪录 · 2026 墨西哥城夺第 105 杆'), href: '/races?pole=1', era: 'ferrari' },
+    { id: 'all-time-podiums', icon: Medal, value: totalPodiums, unit: t('podiums', '次登台'), title: t('All-time podium finishes', 'F1 历史领奖台第一'), note: t('First driver to reach 200 Grand Prix podiums. The China 2025 Sprint win is recorded separately.', '首位达到 200 次正赛领奖台的车手。2025 中国站冲刺赛首胜单独统计。'), href: '/races?tier=podium', era: 'mercedes' },
+    { id: 'grand-chelems', icon: Crown, value: grandChelems.length, unit: t('slams', '次大满贯'), title: t('Grand Chelems (Career slams)', '大满贯'), note: t(`Pole + Win + FL + Led every lap · +${hatTricks.length} F1 hat-tricks`, `单场包揽杆位、夺冠、最快圈与全程领跑 · 另有 ${hatTricks.length} 次帽子戏法`), href: '#classic-drives', era: 'mercedes' },
+    { id: 'circuits-won', icon: Flame, value: winningCircuits, unit: `/ ${Object.keys(circuits).length}`, title: t('Circuits conquered', '夺冠过的赛道'), note: t(`Won at ${winningCircuits} distinct Grands Prix circuits (all-time record)`, `在 ${winningCircuits} 条不同赛道斩获冠军（F1 历史第一）`), href: '/circuits?scope=won', era: 'mclaren' },
     { id: 'fastest-laps', icon: Award, value: totalFl, unit: t('FLs', '次最快圈'), title: t('Fastest laps & 5× DHL Award', '最快圈速与 5 届 DHL 奖'), note: t(`${totalFl} career fastest laps · ${num(snapshot.points, 1)} career championship points`, `生涯累计 ${totalFl} 次最快圈 · 总积分 ${num(snapshot.points, 1)} 分`), href: '/races?fl=1', era: 'ferrari' }
   ];
 
@@ -510,16 +510,16 @@ export function Legacy({ mode, id }) {
   return <>
     <PageHeader title={t('Records & Achievements', '纪录')}
       number={<>{records.length} <small>{t('official marks', '项纪录与里程碑')}</small></>}
-      description={t('All-time Formula One records with historical benchmarks alongside live achievements, win milestone ladder and Grand Chelems.', 'F1 历史纪录与原保持者对比，以及胜场阶梯与大满贯档案。')}
+      description={t('All-time Formula One records with historical benchmarks alongside live achievements, win milestone ladder and Grand Chelems.', 'F1 历史纪录，以及 403 场比赛中的里程碑。')}
       action={<div className="tools"><PosterButton spec={{ kind: 'records' }} label={t('Records poster', '生成海报')} /><NextLink href="/honours">{t('Honours cabinet', '查看荣誉')}</NextLink></div>} />
     <nav className="section-tabs" aria-label={t('Achievements sections', '成就分区')}>
-      <a href="#achievements-wall">{t('Achievements', '成就徽章')}</a>
-      <a href="#win-ladder">{t('Win milestone ladder', '胜场里程碑阶梯')}</a>
-      <a href="#record-book">{t('Record book', '历史纪录册')}</a>
-      <a href="#classic-drives">{t('Grand Chelems & hat-tricks', '大满贯与统治战绩')} ({combinedClassic.length})</a>
+      <a href="#achievements-wall">{t('Achievements', '生涯亮点')}</a>
+      <a href="#win-ladder">{t('Win milestone ladder', '胜场里程碑')}</a>
+      <a href="#record-book">{t('Record book', '全部纪录')}</a>
+      <a href="#classic-drives">{t('Grand Chelems & hat-tricks', '大满贯与帽子戏法')} ({combinedClassic.length})</a>
     </nav>
 
-    <Section id="achievements-wall" label={t('Career achievements', '实时数据成就徽章')}>
+    <Section id="achievements-wall" label={t('Career achievements', '生涯亮点')}>
       <div className="achievement-grid">
         {achievements.map(item => {
           const Icon = item.icon;
@@ -535,53 +535,53 @@ export function Legacy({ mode, id }) {
       </div>
     </Section>
 
-    <Section id="win-ladder" label={t('Career win milestone ladder', 'F1 胜场里程碑阶梯')}>
+    <Section id="win-ladder" label={t('Career win milestone ladder', '胜场里程碑')}>
       <ol className="century-ladder">
         {winLadder.map(({ n, win, race, startIndex, span }) => <li key={n} className={teams[race.team].era}>
           <Link href={winPath(win)}>
-            <span className="century-no brass">Win #{String(n).padStart(3, '0')}</span>
-            <strong className="catalogue">{date(race.date, true)}</strong>
-            <span className="century-opp"><TeamFlag id={race.country} /> {gpLabel(race.gp, zh, hant)}</span>
-            <span className="meta">{t(`Start #${startIndex}`, `第 ${startIndex} 场出赛`)}{span != null && <> · +{span}{t(' races', ' 场')}</>} · <Team id={race.team} /></span>
+            <span className="century-no">{t(`#${n}`, `第 ${n} 胜`)}</span>
+            <strong className="meta">{date(race.date, true)}</strong>
+            <span className="century-opp"><Team id={race.team} plain /> <span>{gpLabel(race.gp, zh, hant)}</span></span>
+            <span className="meta">{t(`Start ${startIndex}`, `生涯第 ${startIndex} 场`)}{span != null && <><br />{t(`${span} starts after the last`, `距上一个里程碑 ${span} 场`)}</>}</span>
           </Link>
         </li>)}
       </ol>
     </Section>
 
-    <Section id="record-book" label={t('Official F1 record book', '官方 F1 纪录册')}>
+    <Section id="record-book" label={t('Official F1 record book', '全部纪录')}>
       <div className="tools">
         <Segment label={t('Record type', '纪录类型')} items={[['all', t('All', '全部')], ['record', t('F1 Records', 'F1 历史纪录')], ['milestone', t('Milestones', '里程碑')]]} value={type} onChange={type => setParams({ type: type === 'all' ? null : type })} />
-        <Select label={t('Constructor', '车队')} value={team} all={t('All constructors', '全部车队')} choices={['mclaren', 'mercedes', 'ferrari'].map(k => [k, teams[k].name])} onChange={team => setParams({ team })} />
+        <Select label={t('Constructor', '车队')} value={team} all={t('All constructors', '全部车队')} choices={['mclaren', 'mercedes', 'ferrari'].map(k => [k, t(teams[k].name)])} onChange={team => setParams({ team })} />
       </div>
       {rows.length === 0 && <Empty action={<button className="text-button" onClick={() => setParams({ type: null, team: null })}>{t('Clear all', '清除全部')}</button>} />}
       <div className="record-grid">
         {rows.map(row => <article className={'record-card ' + (row.team ? teams[row.team].era : '')} key={row.id}>
           <div className="record-card-top">
-            <span className="brass catalogue">{row.type === 'record' ? '◇ ' + t('Record', '纪录') : '◆ ' + t('Milestone', '里程碑')} · {date(row.date, true)}</span>
-            <strong className="record-card-val">{row.valueLabel || num(row.value)} <small>{row.unit ? t(row.unit) : ''}</small></strong>
+            <span className="meta">{row.type === 'record' ? t('Record', '纪录') : t('Milestone', '里程碑')} · {date(row.date, true)}</span>
+            <strong className="record-card-val">{row.valueLabel || num(row.value, Number.isInteger(row.value) ? 0 : 1)} <small>{row.unit ? t(row.unit) : ''}</small></strong>
           </div>
           <h3><Link href={'/records/' + row.id}>{t(row.title)}</Link></h3>
           {row.benchmark && <p className="record-benchmark brass">{t(row.benchmark)}</p>}
           <p className="meta">{t(row.detail)}</p>
           <div className="record-card-foot">
             {row.team ? <Team id={row.team} /> : <span className="meta">{t('Career-wide', '全生涯纪录')}</span>}
-            {row.race && byRace[row.race] && <Link className="meta" href={racePath(byRace[row.race])}>{t('View race', '查看分站')} →</Link>}
+            {row.race && byRace[row.race] && <Link className="meta" href={racePath(byRace[row.race])}>{t('View race', '查看比赛')}</Link>}
           </div>
           <SourceNote ids={row.sources} asOf={row.date} />
         </article>)}
       </div>
     </Section>
 
-    <Section id="classic-drives" label={t('Grand Chelems & F1 hat-tricks', '大满贯（Grand Chelem）与分站帽子戏法')}
-      action={<span className="meta">{grandChelems.length} {t('Grand Chelems', '次大满贯')} · {hatTricks.length} {t('other hat-tricks (Pole + Win + FL)', '次分站戴帽')}</span>}>
-      <p className="meta scope-note">{t('A Formula One Grand Chelem requires pole position, race victory, fastest lap and leading every single lap of the Grand Prix from start to finish.', 'F1 大满贯（Grand Chelem）指单场大奖赛包揽杆位发车、分站冠军、正赛最快圈速，并从第 1 圈至冲线全场每一圈均处于领跑位置。')}</p>
+    <Section id="classic-drives" label={t('Grand Chelems & F1 hat-tricks', '大满贯与帽子戏法')}
+      action={<span className="meta">{grandChelems.length} {t('Grand Chelems', '次大满贯')} · {hatTricks.length} {t('other hat-tricks (Pole + Win + FL)', '次帽子戏法')}</span>}>
+      <p className="meta scope-note">{t('A Formula One Grand Chelem requires pole position, race victory, fastest lap and leading every single lap of the Grand Prix from start to finish.', '大满贯（Grand Chelem）：同一场比赛拿下杆位、冠军与最快圈，并且全程领跑。帽子戏法：拿下杆位、冠军与最快圈。')}</p>
       <ul className="chelem-list">
         {visibleClassic.map(({ win, race, tag }) => <li key={win.id} className={tag === 'slam' ? 'milestone-row' : ''}>
           <Link href={winPath(win)} className="chelem-row">
             <span className="catalogue meta">{date(race.date, true)}</span>
             <span className="chelem-main">
               <strong><TeamFlag id={race.country} /> {race.season} {gpLabel(race.gp, zh, hant)} · {winLabel(win.number)}</strong>
-              <span className="meta">{circuitLabel(circuits[race.circuit]?.name, zh, hant)} · {teams[race.team]?.name} · {gridDisplay(race.grid, t)} → P1{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
+              <span className="meta">{circuitLabel(circuits[race.circuit]?.name, zh, hant)} · {t(teams[race.team]?.name)} · {gridDisplay(race.grid, t)} → P1{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
             </span>
             <span className={'chelem-badge' + (tag === 'slam' ? ' slam' : '')}>{tag === 'slam' ? t('Grand Chelem', '大满贯') : t('Pole + Win + FL', '杆位+冠军+最快圈')}</span>
           </Link>
@@ -605,7 +605,7 @@ function Methodology() {
   </div>;
 }
 
-const tabs = { overview: ['Overview', '概览'], coverage: ['Coverage', '覆盖范围'], sources: ['Sources', '来源'], issues: ['Conflicts & gaps', '差异与缺漏'], changelog: ['Changelog', '更新记录'], methodology: ['Methodology', '统计口径'] };
+const tabs = { overview: ['Overview', '概览'], coverage: ['Coverage', '收录情况'], sources: ['Sources', '数据来源'], issues: ['Conflicts & gaps', '数据差异'], changelog: ['Changelog', '更新记录'], methodology: ['Methodology', '统计说明'] };
 
 export function DataPage({ id = 'overview', about = false }) {
   const { t, num, date } = useLocale();
@@ -623,34 +623,34 @@ export function DataPage({ id = 'overview', about = false }) {
   ];
   const scopeRows = years.map(yr => ({ id: yr, rows: races.filter(row => row.season === yr) }));
   return <>
-    <PageHeader eyebrow={t('Data transparency', '数据透明度')} title={about ? t('About the archive', '关于档案') : id === 'overview' ? t('About this data', '关于数据') : t(tabs[id])}
-      description={t('Authoritative F1 sources, statistical definitions, reconciliation decisions and current archive coverage.', '查看权威 F1 数据来源、统计口径、差异核平决定与当前覆盖边界。')}
-      number={<>{num(races.length)} <small>{t('Grand Prix dossiers', '场大奖赛完整入档')}</small></>} />
+    <PageHeader title={about ? t('About the archive', '关于本站') : id === 'overview' ? t('About this data', '数据说明') : t(tabs[id])}
+      description={t('Authoritative F1 sources, statistical definitions, reconciliation decisions and current archive coverage.', '数据来源、统计方法与尚缺的内容。')}
+      number={<>{num(races.length)} <small>{t('Grand Prix dossiers', '场比赛')}</small></>} />
     <nav className="section-tabs" aria-label={t('Data sections', '数据分区')}>
       {Object.entries(tabs).map(([value, name]) => <Link key={value} href={value === 'overview' ? '/data' : '/data/' + value} aria-current={!about && value === id ? 'page' : undefined}>{t(name)}</Link>)}
     </nav>
     {about && <Section label={t('About', '关于')}><p className="ownership-note">{t('Lewis Hamilton Career Archive is an independent, non-commercial historical ledger of Sir Lewis Hamilton’s Formula One World Championship career from Australia 2007 through the 2026 Abu Dhabi finale.', '本站为车迷制作的非商业网站，记录 Lewis Hamilton 自 2007 年澳大利亚站至 2026 年阿布扎比收官战的全部 F1 正式赛事。')}</p></Section>}
     {!about && id === 'overview' && <>
-      <Section label={t('Status ledger', '档案状态')}>
+      <Section label={t('Status ledger', '收录概况')}>
         <Stats items={[
           [t('Grand Prix starts', '正赛发车'), races.length],
-          [t('Indexed victories', '已编号胜场'), wins.length],
+          [t('Indexed victories', '胜场记录'), wins.length],
           [t('Pole positions', '杆位次数'), races.filter(r => r.pole).length],
           [t('Career DNFs', '生涯退赛'), snapshot.dnfs],
-          [t('Reconciled seasons', '核平赛季数'), years.length],
-          [t('Authoritative sources', '权威来源'), Object.keys(sources).length],
-          [t('Documented rulings', '口径与差异说明'), issues.length]
+          [t('Reconciled seasons', '已核对赛季'), years.length],
+          [t('Authoritative sources', '数据来源'), Object.keys(sources).length],
+          [t('Documented rulings', '数据差异'), issues.length]
         ]} />
         <SourceNote ids={[]} asOf={reviewed} selectedScope />
       </Section>
-      <Section label={t('What is covered', '覆盖范围')}><SelectedNote />
+      <Section label={t('What is covered', '收录内容')}><SelectedNote />
         <div className="prose">
           <p>{t(`The archive indexes all ${races.length} Championship Formula One Grands Prix and all ${wins.length} victories across 20 complete seasons (2007–2026), reconciled against F1DB v2026.23.0, English Wikipedia and OpenF1.`, `已完整收录 2007 至 2026 年共 20 个完整赛季的全部 ${races.length} 场 F1 正赛与 ${wins.length} 场分站冠军，并与 F1DB v2026.23.0、英文维基百科及 OpenF1 核对。`)}</p>
-          <NextLink href="/data/coverage">{t('Coverage matrix', '查看逐赛季覆盖表')}</NextLink>
+          <NextLink href="/data/coverage">{t('Coverage matrix', '各赛季收录情况')}</NextLink>
         </div>
       </Section>
     </>}
-    {!about && id === 'coverage' && <Section label={t('Coverage by season', '赛季覆盖表')}>
+    {!about && id === 'coverage' && <Section label={t('Coverage by season', '各赛季收录情况')}>
       <Notice>{t('Fractions show populated fields among indexed Grands Prix in each season. A dash shows unrecorded telemetry (e.g. modern pit stop or fastest-lap clock in pre-telemetry fields).', '分数表示该赛季已收录正赛中该字段完整度；— 表示无该项记录或未设该字段。')}</Notice>
       <Rows rows={scopeRows} columns={[{ key: 'season', label: t('Season', '赛季'), render: row => <Link href={'/seasons/' + row.id}>{seasonLabel(row.id)}</Link> }, ...metrics.map(([key, label]) => ({
         key, label, numeric: true, render: row => {
@@ -677,7 +677,7 @@ export function DataPage({ id = 'overview', about = false }) {
       <article className="record-item">
         <h3>{t('Season completeness & junior categories', '赛季完整性与青年赛说明')}</h3>
         <p>{t('All 23 Grands Prix of the 2026 World Championship are complete through Abu Dhabi (6 December 2026). Junior single-seater categories (Formula Renault UK, F3 Euro Series, GP2) appear in Journey / Honours context rather than the 403-race F1 statistical ledger.', '2026 赛季全部 23 站已完整收录至阿布扎比收官战（2026-12-06）。卡丁车、英国雷诺方程式、F3 欧锦赛与 GP2 夺冠战绩收录于《来时路》与《荣誉》，不混入 403 场 F1 统计主表。')}</p>
-        <NextLink href="/data/coverage">{t('Open coverage matrix', '查看覆盖表')}</NextLink>
+        <NextLink href="/data/coverage">{t('Open coverage matrix', '查看收录情况')}</NextLink>
       </article>
     </Section>}
     {!about && id === 'changelog' && <Section label={t('Releases', '版本记录')}>
@@ -701,7 +701,7 @@ export function DataPage({ id = 'overview', about = false }) {
 
 export function NotFound() {
   const { t } = useLocale();
-  return <><PageHeader eyebrow={t('Archive', '档案')} title={t('Page not found', '找不到该页面')} number="404" />
+  return <><PageHeader title={t('Page not found', '找不到该页面')} number="404" />
     <Empty title={t('Search or return to the overview', '搜索档案或返回首页')} action={<NextLink href="/">{t('Back to overview', '返回首页')}</NextLink>}>
       {t('Use the archive search to find a Grand Prix, win number, circuit or season.', '可使用全站搜索查找大奖赛、胜场编号、赛道或赛季。')}
     </Empty></>;
