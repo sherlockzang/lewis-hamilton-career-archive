@@ -1,29 +1,25 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-ext-400.css';
-import '@fontsource/ibm-plex-sans/latin-500.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/ibm-plex-sans/latin-ext-600.css';
-import '@fontsource/ibm-plex-sans-condensed/latin-500.css';
-import '@fontsource/ibm-plex-sans-condensed/latin-600.css';
-import '@fontsource/ibm-plex-sans-condensed/latin-ext-500.css';
-import '@fontsource/ibm-plex-sans-condensed/latin-ext-600.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-ext-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
-import '@fontsource/ibm-plex-mono/latin-ext-500.css';
+import './fonts.css';
 import './site.css';
 import { byCode, byRace, circuits, records, wins } from './archive.js';
 import { Circuits, DataPage, Home, Legacy, NotFound, Timeline } from './content.jsx';
-import { RaceDetail, Races, WinDetail, WinNotFound, Wins } from './entries.jsx';
-import { Career, Era } from './eras.jsx';
-import { Journey } from './journey.jsx';
-import { Lab } from './lab.jsx';
 import { Locale, useLocale } from './locale.jsx';
 import { Router, useRoute } from './router.jsx';
-import { SeasonCompare, SeasonDetail, Seasons, seasonIds } from './seasons.jsx';
 import { Shell, brand, pages } from './shell.jsx';
+
+const Journey = lazy(() => import('./journey.jsx').then(m => ({ default: m.Journey })));
+const Lab = lazy(() => import('./lab.jsx').then(m => ({ default: m.Lab })));
+const Races = lazy(() => import('./entries.jsx').then(m => ({ default: m.Races })));
+const RaceDetail = lazy(() => import('./entries.jsx').then(m => ({ default: m.RaceDetail })));
+const Wins = lazy(() => import('./entries.jsx').then(m => ({ default: m.Wins })));
+const WinDetail = lazy(() => import('./entries.jsx').then(m => ({ default: m.WinDetail })));
+const WinNotFound = lazy(() => import('./entries.jsx').then(m => ({ default: m.WinNotFound })));
+const Career = lazy(() => import('./eras.jsx').then(m => ({ default: m.Career })));
+const Era = lazy(() => import('./eras.jsx').then(m => ({ default: m.Era })));
+const Seasons = lazy(() => import('./seasons.jsx').then(m => ({ default: m.Seasons })));
+const SeasonDetail = lazy(() => import('./seasons.jsx').then(m => ({ default: m.SeasonDetail })));
+const SeasonCompare = lazy(() => import('./seasons.jsx').then(m => ({ default: m.SeasonCompare })));
 
 function resolvePage(path) {
   switch (path) {
@@ -62,7 +58,9 @@ function resolvePage(path) {
     const win = id.startsWith('entry-') && wins.find(row => row.id === id.slice(6));
     if (win) return <WinDetail win={win} />;
   }
-  if (module === 'seasons' && seasonIds.includes(id)) return <SeasonDetail id={id} />;
+  if (module === 'seasons' && /^\d{4}$/.test(id) && Number(id) >= 2007 && Number(id) <= 2026) {
+    return <SeasonDetail id={id} />;
+  }
   if (module === 'circuits' && Object.hasOwn(circuits, id)) return <Circuits id={id} />;
   if (module === 'records' && records.some(row => row.id === id)) return <Legacy mode="records" id={id} />;
   if (module === 'data' && ['coverage', 'sources', 'issues', 'changelog', 'methodology'].includes(id)) return <DataPage id={id} />;
@@ -73,10 +71,18 @@ function Title() {
   const { path } = useRoute();
   const { t } = useLocale();
   useEffect(() => {
-    const section = '/' + path.split('/')[1];
-    const title = pages[path] || pages[section];
-    const heading = document.querySelector('main h1')?.textContent;
-    document.title = path === '/' ? brand : (heading || (title && t(title)) || t('Archive', '档案')) + ' · ' + brand;
+    const syncTitle = () => {
+      const section = '/' + path.split('/')[1];
+      const title = pages[path] || pages[section];
+      const heading = document.querySelector('main h1')?.textContent;
+      document.title = path === '/' ? brand : (heading || (title && t(title)) || t('Archive', '页面')) + ' · ' + brand;
+    };
+    syncTitle();
+    const mainEl = document.querySelector('main');
+    if (!mainEl) return;
+    const observer = new MutationObserver(syncTitle);
+    observer.observe(mainEl, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [path, t]);
   return null;
 }
@@ -104,9 +110,23 @@ function App() {
     if (padded && Number(padded[1]) > 0) navigate('/wins/' + Number(padded[1]) + location.search + hash, { replace: true, scroll: false });
   }, [path, hash, navigate]);
   useEffect(() => {
-    if (hash) {
-      try { document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView(); } catch {}
-    }
+    if (!hash) return;
+    let id = '';
+    try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+    if (!id) return;
+    const scrollTarget = () => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      el.scrollIntoView();
+      return true;
+    };
+    if (scrollTarget()) return;
+    const obs = new MutationObserver(() => {
+      if (scrollTarget()) obs.disconnect();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    const timer = window.setTimeout(() => obs.disconnect(), 4000);
+    return () => { obs.disconnect(); window.clearTimeout(timer); };
   }, [path, hash]);
   const setLocale = next => {
     const resolved = resolveLocale(next);
@@ -119,7 +139,8 @@ function App() {
     localStorage.setItem('lh-theme', next);
     setTheme(next);
   };
-  return <Locale.Provider value={lang}><Shell theme={theme} cycleTheme={cycleTheme} setLocale={setLocale}>{resolvePage(path)}</Shell><Title /></Locale.Provider>;
+  const fallback = <div className="route-loading meta" role="status">{lang === 'en-GB' ? 'Loading…' : lang === 'zh-TW' ? '正在載入…' : '正在加载…'}</div>;
+  return <Locale.Provider value={lang}><Shell theme={theme} cycleTheme={cycleTheme} setLocale={setLocale}><Suspense fallback={fallback}>{resolvePage(path)}</Suspense></Shell><Title /></Locale.Provider>;
 }
 
 createRoot(document.getElementById('root')).render(<Router><App /></Router>);

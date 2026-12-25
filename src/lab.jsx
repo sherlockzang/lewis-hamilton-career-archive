@@ -272,10 +272,14 @@ function TimelineBrush({ rows, from, to, update }) {
   const toIndex = closestIndex(dates, to, 'end');
   const start = dates[fromIndex].date;
   const end = dates[toIndex].date;
+  const maxMarks = 80;
+  const markDates = dates.length > maxMarks
+    ? Array.from({ length: maxMarks }, (_, i) => dates[Math.round(i * (dates.length - 1) / (maxMarks - 1))])
+    : dates;
   return <div className="lab-brush">
     <div className="tools lab-brush-head"><span className="label">{t('Timeline selection', '时间轴范围')}</span><output>{date(start, true)} – {date(end, true)}</output>
       <button className="text-button" onClick={() => update({ brushFrom: null, brushTo: null })} disabled={!from && !to}>{t('Clear selection', '清除选择')}</button></div>
-    <div className="lab-brush-track" aria-hidden="true">{dates.map(({ date: day }) =>
+    <div className="lab-brush-track" aria-hidden="true">{markDates.map(({ date: day }) =>
       <span key={day} className={(day >= start && day <= end ? 'brush-include ' : '') + 'brush-mark'} />)}</div>
     <div className="lab-brush-fields">
       <label><span>{t('Selection start', '选择起点')}</span><input type="range" min={0} max={dates.length - 1} value={fromIndex}
@@ -457,7 +461,7 @@ export function Lab() {
   const custom = compare === 'custom';
   const view = Object.hasOwn(views, params.get('view')) ? params.get('view') : 'bars';
   const x = params.get('x') === 'date' ? 'date' : 'match';
-  const group = ['season', 'era'].includes(params.get('group')) ? params.get('group') : 'none';
+  const group = ['season', 'era', 'none'].includes(params.get('group')) ? params.get('group') : 'season';
   const roll = rollingOptions.includes(params.get('roll')) ? params.get('roll') : null;
   const brushFrom = params.get('brushFrom');
   const brushTo = params.get('brushTo');

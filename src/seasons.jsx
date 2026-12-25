@@ -6,6 +6,7 @@ import { pointsLabel, posDisplay, seasonLabel, useLocale } from './locale.jsx';
 import { byDate, circuitPath, racePath, raceSources, raceTotals, scoped, seasonPath, selected, sum, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { Empty, NextLink, Notice, PageHeader, PrevNext, RaceRow, Rows, Season, Section, Segment, Select, SelectedNote, SortedRows, SourceNote, Stats, Team, WinRow } from './ui.jsx';
+import { PosterButton } from './posterTrigger.jsx';
 import './periods.css';
 
 export const seasonIds = [...new Set([...seasonStats, ...races].map(row => row.season))].sort();
@@ -33,7 +34,7 @@ const cols = t => [
 
 const stateLabel = (row, t) => row.status === 'complete'
   ? (row.championshipPos === 1 ? t('World Champion', '世界冠军') : t('Completed', '已结束'))
-  : t('In progress · through Rd 15', '进行中 · 截至第 15 站');
+  : t('In progress', '进行中');
 
 export function PeriodTabs({ items }) {
   const { t } = useLocale();
@@ -241,8 +242,9 @@ export function SeasonDetail({ id }) {
   const teammate = stat?.teammate;
   return <div className="periods">
     <PageHeader eyebrow={t('Formula One season', 'F1 赛季')} title={id} detail era={stat ? teams[stat.team]?.era : undefined}
-      description={stat ? t(`${teams[stat.team]?.name} · ${stat.chassis || ''} · ${num(stat.wins)} wins, ${num(stat.poles)} poles and ${pointsLabel(stat.points)} points (WDC P${stat.championshipPos}).`, `${teams[stat.team]?.name} · ${stat.chassis || ''} · ${num(stat.wins)} 胜、${num(stat.poles)} 杆、${pointsLabel(stat.points)} 分（年终/当前排名第 ${stat.championshipPos}）。`) : ''}
-      meta={<>{stat && <Team id={stat.team} />} · {id === currentSeason ? t('In progress · through Rd 15', '进行中 · 截至第 15 站') : t('Completed season', '赛季已结束')} · {t('As of', '截至')} {date(stat?.asOf || reviewed)}</>} />
+      description={stat ? t(`${teams[stat.team]?.name} · ${stat.chassis || ''} · ${num(stat.wins)} wins, ${num(stat.poles)} poles and ${pointsLabel(stat.points)} points (WDC P${stat.championshipPos}).`, `${teams[stat.team]?.name} · ${stat.chassis || ''} · ${num(stat.wins)} 胜、${num(stat.poles)} 杆、${pointsLabel(stat.points)} 分（年终排名第 ${stat.championshipPos}）。`) : ''}
+      action={<PosterButton spec={{ kind: 'season', seasonId: id }} label={t('Season poster', '生成海报')} />}
+      meta={<>{stat && <Team id={stat.team} />} · {stat?.status === 'complete' ? t('Completed season', '赛季已结束') : t('In progress', '进行中')} · {t('As of', '截至')} {date(stat?.asOf || reviewed)}</>} />
     <PeriodTabs items={tabs} />
     <Section id="period-overview" label={t('Season ledger', '赛季总账')}>
       {stat && <Stats items={[

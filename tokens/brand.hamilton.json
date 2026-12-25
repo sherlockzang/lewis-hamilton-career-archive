@@ -1,14 +1,14 @@
 {
-  "font-serif": "\"Newsreader Variable\", \"Newsreader\", Georgia, \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Serif SC\", serif",
-  "font-display": "\"Newsreader Variable\", \"Newsreader\", -apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans TC\", \"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
-  "font-sans": "\"IBM Plex Sans\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans TC\", \"Noto Sans SC\", \"Microsoft JhengHei\", \"Microsoft YaHei\", system-ui, sans-serif",
-  "font-condensed": "\"IBM Plex Sans Condensed\", \"SF Pro Display\", \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans TC\", \"Noto Sans SC\", sans-serif",
-  "font-mono": "\"IBM Plex Mono\", \"SF Mono\", ui-monospace, Menlo, Consolas, monospace",
-  "hero-background": "#0C1018",
-  "hero-background-end": "#171E2C",
+  "font-serif": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans SC\", \"Noto Sans TC\", \"Microsoft YaHei\", \"Microsoft JhengHei\", system-ui, sans-serif",
+  "font-display": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans SC\", \"Noto Sans TC\", \"Microsoft YaHei\", \"Microsoft JhengHei\", system-ui, sans-serif",
+  "font-sans": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans SC\", \"Noto Sans TC\", \"Microsoft YaHei\", \"Microsoft JhengHei\", system-ui, sans-serif",
+  "font-condensed": "\"IBM Plex Sans Condensed\", \"SF Pro Display\", \"PingFang SC\", \"PingFang TC\", \"Hiragino Sans GB\", \"Noto Sans SC\", \"Noto Sans TC\", sans-serif",
+  "font-mono": "\"SF Mono\", \"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+  "hero-background": "#111827",
+  "hero-background-end": "#1A243B",
   "hero-text": "#FFFFFF",
-  "hero-secondary": "#CBD5E1",
+  "hero-secondary": "#C6D3E8",
   "hero-brass": "#ECC978",
-  "hero-rule": "rgba(255,255,255,0.16)",
-  "hero-scrim": "rgba(12,16,24,0.80)"
+  "hero-rule": "rgba(255,255,255,0.12)",
+  "hero-scrim": "rgba(17,24,39,0.78)"
 }

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { byCode, byRace, chapters, circuits, eraTotals, honours, issues, races, records, reviewed, seasonStats, snapshot, sources, teams, timeline, wins } from '../src/archive.js';
 import { csv, gridBand, paginate, racePredicate, raceTotals, searchTerm, sortRows, teammateHeadToHead, winPredicate } from '../src/model.js';
 import { toHans, toHant } from '../src/hant.js';
+import { buildPosterPayload } from '../src/poster.js';
 
 function unique(rows, key) {
   assert.equal(new Set(rows.map(row => row[key])).size, rows.length, 'Duplicate ' + key);
@@ -43,8 +44,8 @@ test('all structured records resolve, are unique and use valid sources and nonne
   }
 });
 
-test('full career ledger matches reconciled 2007-2026 Rd 15 (Sep 2026) F1 totals and edge cases', () => {
-  assert.equal(races.length, 395);
+test('full career ledger matches reconciled 2007-2026 complete 23-round F1 totals and edge cases', () => {
+  assert.equal(races.length, 403);
   assert.equal(races.filter(r => r.finishType !== 'dns').length, snapshot.starts);
   assert.equal(wins.length, 106);
   assert.equal(wins.length, snapshot.wins);
@@ -68,9 +69,9 @@ test('full career ledger matches reconciled 2007-2026 Rd 15 (Sep 2026) F1 totals
   const racePoints = races.reduce((sum, r) => sum + r.points, 0);
   const seasonPoints = seasonStats.reduce((sum, s) => sum + s.points, 0);
   const eraPoints = chapters.reduce((sum, ch) => sum + eraTotals[ch.id].points, 0);
-  assert.equal(racePoints, 5217.5);
-  assert.equal(seasonPoints, 5217.5);
-  assert.equal(eraPoints, 5217.5);
+  assert.equal(racePoints, 5301.5);
+  assert.equal(seasonPoints, 5301.5);
+  assert.equal(eraPoints, 5301.5);
   assert.equal(chapters.reduce((sum, ch) => sum + eraTotals[ch.id].starts, 0), races.length);
   assert.equal(chapters.reduce((sum, ch) => sum + eraTotals[ch.id].wins, 0), wins.length);
 
@@ -94,11 +95,18 @@ test('full career ledger matches reconciled 2007-2026 Rd 15 (Sep 2026) F1 totals
   assert.equal(byRace['2025-03-23-china'].sprintPoints, 8);
 
   assert.equal(races.filter(r => r.season === '2020').length, 16);
-  const baku2026 = byRace['2026-09-26-azerbaijan'];
-  assert.equal(baku2026.circuit, 'baku');
-  assert.equal(baku2026.round, 15);
-  assert.equal(races.filter(r => r.season === '2026').length, 15);
-  assert.equal(seasonStats.find(s => s.season === '2026').status, 'partial');
+  const bahrain2026 = byRace['2026-10-04-bahrain'];
+  assert.equal(bahrain2026.circuit, 'sepang');
+  assert.equal(bahrain2026.country, 'malaysia');
+  const mexico2026 = byRace['2026-11-01-mexico'];
+  assert.equal(mexico2026.pole, true);
+  assert.equal(mexico2026.position, 2);
+  assert.equal(byRace['2026-11-29-qatar'].position, 6);
+  assert.equal(byRace['2026-12-06-abu-dhabi'].position, 6);
+  assert.equal(races.filter(r => r.season === '2026').length, 23);
+  assert.equal(seasonStats.find(s => s.season === '2026').status, 'complete');
+  assert.equal(seasonStats.find(s => s.season === '2026').championshipPos, 5);
+  assert.equal(honours.some(h => h.id === 'wdc-2026-p3'), false);
 });
 
 test('classified retirements retain their official position and count consistently', () => {
@@ -141,7 +149,7 @@ test('teammate comparisons use the same session for each driver', () => {
 test('filters, pagination, sorting and race totals preserve zero vs null', () => {
   const filters = new URLSearchParams('team=ferrari&tier=podium');
   const ferrariPodiums = races.filter(row => racePredicate(row, filters));
-  assert.equal(ferrariPodiums.length, 5);
+  assert.equal(ferrariPodiums.length, 7);
   assert.ok(ferrariPodiums.every(row => row.team === 'ferrari' && row.podium));
   assert.equal(wins.filter(row => winPredicate(row, new URLSearchParams('chelem=1'))).length, 6);
   assert.equal(gridBand(0), 'back');
@@ -167,4 +175,29 @@ test('Traditional Chinese conversion and F1 search aliases resolve accurately', 
   assert.equal(searchTerm('桿位'), 'pole');
   assert.ok(races.some(row => racePredicate(row, new URLSearchParams('q=銀石'))));
   assert.ok(races.some(row => racePredicate(row, new URLSearchParams('q=法拉利'))));
+});
+
+test('shareable poster payloads build cleanly for all 6 F1 kinds across 3 locales', () => {
+  const specs = [
+    { kind: 'career' },
+    { kind: 'race', raceId: '2026-06-14-barcelona-catalunya' },
+    { kind: 'win', winNumber: 106 },
+    { kind: 'season', seasonId: '2026' },
+    { kind: 'honours' },
+    { kind: 'records' }
+  ];
+  for (const locale of ['zh-CN', 'zh-TW', 'en-GB']) {
+    for (const spec of specs) {
+      const payload = buildPosterPayload(spec, locale);
+      assert.equal(payload.kind, spec.kind);
+      assert.ok(payload.title && payload.filename.endsWith('.png'));
+      assert.ok(payload.hero?.value);
+      assert.ok(payload.graphic?.type);
+    }
+  }
+  const careerEn = buildPosterPayload({ kind: 'career' }, 'en-GB');
+  assert.equal(careerEn.hero.value, '106');
+  assert.ok(careerEn.title.includes('403'));
+  const season26 = buildPosterPayload({ kind: 'season', seasonId: '2026' }, 'zh-CN');
+  assert.equal(season26.hero.value, '283');
 });

@@ -4,6 +4,7 @@ import { byRace, circuits, races, records, reviewed, snapshot, teams, wins } fro
 import { ChartFrame, RaceWeekendChart } from './charts.jsx';
 import { circuitLabel, gpLabel, gridDisplay, padded, pointsLabel, posDisplay, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
 import { ArchivePhoto } from './media.jsx';
+import { PosterButton } from './posterTrigger.jsx';
 import {
   byDate, circuitPath, gridBand, raceFilters, racePath, racePredicate, raceSources, raceTotals, scoped, seasonPath, selected, winFilters, winPath, winPredicate
 } from './model.js';
@@ -203,7 +204,7 @@ export function RaceDetail({ row }) {
     <div className="page-head">
       <div className="detail-overline">
         <span><Season id={row.season} /> · {t(`Round ${row.round}`, `第 ${row.round} 站`)} · {date(row.date)}</span>
-        <span className="catalogue">{row.code}</span>
+        <span className="poster-overline-right"><span className="catalogue">{row.code}</span><PosterButton spec={{ kind: 'race', raceId: row.id }} label={t('Race poster', '生成海报')} /></span>
       </div>
       <div className="gp-hero">
         <div className="gp-hero-main">
@@ -493,7 +494,7 @@ export function WinDetail({ win }) {
   const start = Math.floor((win.number - 1) / 25) * 25 + 1;
   return <article className="goal-detail">
     <div className="page-head">
-      <div className="detail-overline"><span className="label">{t('Grand Prix victory', 'F1 分站冠军')}</span><span className="catalogue">LH-W-{String(win.number).padStart(3, '0')}</span></div>
+      <div className="detail-overline"><span className="label">{t('Grand Prix victory', 'F1 分站冠军')}</span><span className="poster-overline-right"><span className="catalogue">LH-W-{String(win.number).padStart(3, '0')}</span><PosterButton spec={{ kind: 'win', winNumber: win.number }} label={t('Win poster', '生成海报')} /></span></div>
       <h1 className="goal-detail-number"><span className="label">Win</span><strong aria-label={t('Victory number ' + win.number, '第 ' + win.number + ' 场 F1 分站冠军')}>{String(win.number).padStart(3, '0')}</strong></h1>
       {win.milestone && <div className="label brass"><span aria-hidden="true">◆</span> {t('Milestone victory', '里程碑胜利')}</div>}
       <p className="goal-dek"><TeamFlag id={row.country} /> {gpLabel(row.gp, zh, hant)} · <Link href={racePath(row)}>{date(row.date)}</Link></p>

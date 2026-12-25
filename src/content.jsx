@@ -7,7 +7,8 @@ import { circuitLabel, gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLab
 import { ArchivePhoto } from './media.jsx';
 import { byDate, circuitPath, racePath, racePredicate, raceSources, raceTotals, scoped, searchTerm, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
-import { ActiveFilters, CircuitLink, Empty, NextLink, Notice, PageHeader, RaceRow, Rows, Section, Segment, Select, SelectedNote, SortedRows, SourceNote, Stats, Team, TeamFlag, WinNo } from './ui.jsx';
+import { ActiveFilters, CircuitLink, Empty, MoreButton, NextLink, Notice, PageHeader, RaceRow, Rows, Section, Segment, Select, SelectedNote, ShowMore, SortedRows, SourceNote, Stats, Team, TeamFlag, TeamMark, WinNo } from './ui.jsx';
+import { PosterButton } from './posterTrigger.jsx';
 
 const recentDate = byDate.at(-1)?.date;
 const coverage = (rows, key) => rows.filter(row => row[key] != null).length;
@@ -18,10 +19,10 @@ function Chapters() {
     const total = eraTotals[row.id];
     return <li key={row.id}>
       <Link href={row.url} className={'chapter ' + row.id}>
-        <span><strong>{t(row.name)}</strong><small>{row.date}</small></span>
+        <span className="chapter-name"><TeamMark id={row.id} /><span><strong>{t(row.name)}</strong><small>{row.date}</small></span></span>
         {total && <span className="chapter-stat">
           <strong>{num(total.wins)} {t('W', '胜')}</strong>
-          <small>{num(total.starts)} {t('starts', '场')} · {num(total.titles)} {t('WDC', '冠')}</small>
+          <small>{num(total.starts)} {t('starts', '场')} · {num(total.titles)} {t('titles', '冠')}</small>
         </span>}
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
@@ -35,19 +36,24 @@ export function Home() {
   const latestWin = wins.toSorted((a, b) => a.number - b.number).at(-1);
   const seasonCount = new Set(seasonStats.map(r => r.season)).size;
   const destinations = [
-    ['/journey', t('The Road Here', '汉密尔顿的来时路'), t('From 1985 Stevenage to 7 titles, Silverstone 2024 & Ferrari', '1985 斯蒂夫尼奇起点、低谷反弹、银石再登顶与披上红衣')],
-    ['/honours', t('Honours cabinet', '荣誉陈列柜'), t('7 World Championships, Knighthood & FIA trophies', '7 座世界冠军、爵士封号与官方/王室荣誉殿堂')],
-    ['/records', t('Records & feats', '纪录与成就墙'), t(`${num(records.length)} F1 marks, Grand Chelems & classic drives`, `${records.length} 项 F1 历史纪录、大满贯与经典胜场档案`)],
-    ['/races', t('Race centre', '比赛中心'), t(`${num(races.length)} Grands Prix across ${seasonCount} F1 seasons`, `${races.length} 场大奖赛逐站发车、完赛与积分检索`)],
-    ['/wins', t('Victory archive', '胜场档案'), t(`${num(wins.length)} numbered Grand Prix victories`, `#001 至 #${wins.length} 全部 F1 分站冠军逐场记录`)],
-    ['/seasons', t('Season stats', '赛季统计'), t('Standings, points systems & teammate comparison', '20 赛季积分榜、战绩条带与多赛季对比')]
+    ['/journey', t('Journey', '来时路'), t('Stevenage to Ferrari', '从童年到七冠与法拉利')],
+    ['/honours', t('Honours', '荣誉'), t(`${num(honours.length)} honours`, `${honours.length} 项冠军与勋章`)],
+    ['/records', t('Records', '纪录'), t(`${num(records.length)} F1 marks`, `${records.length} 项纪录与大满贯`)],
+    ['/races', t('Races', '比赛'), t(`${num(races.length)} starts`, `${races.length} 场正式大奖赛`)],
+    ['/wins', t('Wins', '胜场'), t(`${num(wins.length)} victories`, `${wins.length} 场分站冠军`)],
+    ['/seasons', t('Seasons', '赛季'), t(`${seasonCount} seasons`, `${seasonCount} 个赛季`)],
+    ['/circuits', t('Circuits', '赛道'), t(`${Object.keys(circuits).length} tracks`, `${Object.keys(circuits).length} 条 F1 赛道`)],
+    ['/lab', t('Analytics', '数据分析'), t('Charts & CSV', '自选数据，生成图表')]
   ];
   return <>
     <section className="home-intro">
       <div className="home-intro-text">
-        <p className="label">{t('Formula One career archive', 'F1 职业生涯数据档案')}</p>
+        <div className="home-eyebrow-row">
+          <p className="label">{t('Formula One career archive', 'Lewis Hamilton 职业生涯')}</p>
+          <PosterButton spec={{ kind: 'career' }} variant="hero" label={t('Share poster', '分享海报')} />
+        </div>
         <h1 lang="en">{player.name}</h1>
-        <p className="dek">{t('Seven World Championships, every Grand Prix start, pole position and season across twenty Formula One campaigns.', '七座世界车手总冠军、二十个 F1 赛季的每一场正赛出场、杆位、领奖台与完备生涯总账。')}</p>
+        <p className="dek">{t('Seven World Championships, every Grand Prix start, pole position and season across twenty F1 campaigns.', '七座世界冠军、二十个 F1 赛季的每一场比赛、杆位、领奖台与积分。')}</p>
         <div className="home-milestone">
           <strong className="home-total">{num(snapshot.wins)}</strong>
           <div>
@@ -55,8 +61,8 @@ export function Home() {
             {latestWin && <NextLink href={winPath(latestWin)}>{t(`View win No. ${latestWin.number}`, `查看第 ${latestWin.number} 胜`)}</NextLink>}
           </div>
         </div>
-        <dl className="home-era-bar" aria-label={t('Career headline totals', '生涯核心总计')}>
-          <div><dt>{t('WDC', '总冠军')}</dt><dd>{num(snapshot.titles)}</dd></div>
+        <dl className="home-era-bar" aria-label={t('Career headline totals', '生涯核心数据')}>
+          <div><dt>{t('Titles', '总冠军')}</dt><dd>{num(snapshot.titles)}</dd></div>
           <div><dt>{t('Poles', '杆位')}</dt><dd>{num(snapshot.poles)}</dd></div>
           <div><dt>{t('Podiums', '领奖台')}</dt><dd>{num(snapshot.podiums)}</dd></div>
           <div><dt>{t('Starts', '正赛')}</dt><dd>{num(snapshot.starts)}</dd></div>
@@ -64,7 +70,7 @@ export function Home() {
       </div>
       <ArchivePhoto id="cover" hero />
     </section>
-    <nav className="home-destinations" aria-label={t('Explore the archive', '浏览档案')}>
+    <nav className="home-destinations" aria-label={t('Explore the archive', '浏览全站')}>
       {destinations.map(([href, label, description]) => <Link className="destination" key={href} href={href}>
         <strong>{label}</strong>
         <small>{description}</small>
@@ -72,12 +78,12 @@ export function Home() {
       </Link>)}
     </nav>
     <div className="home-sections">
-      <Section label={t('Recent Grands Prix', '最近参赛分站')} action={<NextLink href="/races">{t('All races', '全部比赛')}</NextLink>}>
+      <Section label={t('Recent Grands Prix', '最近比赛')} action={<NextLink href="/races">{t('All races', '全部比赛')}</NextLink>}>
         <ul className="compact-list">{latest.map(row => <li key={row.id}><RaceRow row={row} /></li>)}</ul>
       </Section>
-      <Section label={t('Constructor eras', '车队时期')} action={<NextLink href="/timeline">{t('Timeline', '查看时间线')}</NextLink>}><Chapters /></Section>
+      <Section label={t('Constructor eras', '效力车队')} action={<NextLink href="/timeline">{t('Timeline', '查看时间线')}</NextLink>}><Chapters /></Section>
     </div>
-    <Section label={t('Career race barcode', '全生涯比赛条码')} action={<NextLink href="/data/coverage">{t('Archive coverage', '档案覆盖范围')}</NextLink>}>
+    <Section label={t('Career output', '各赛季战绩')} action={<NextLink href="/data/coverage">{t('Archive coverage', '收录情况')}</NextLink>}>
       <Barcode rows={races} />
     </Section>
   </>;
@@ -308,48 +314,41 @@ function CrownEmblem() {
 function SevenTitlesShowcase({ wdcHonours }) {
   const { t, zh, num } = useLocale();
   const years = wdcHonours.map(h => h.season).sort();
-  return <article className="crown-showcase" id="seven-world-titles" aria-labelledby="crown-showcase-title">
-    <div className="crown-copy">
-      <div className="crown-eyebrow">
-        <Crown size={14} aria-hidden="true" />
-        <span>{t('Joint all-time F1 record · Knight Bachelor (2021)', 'F1 历史并列最多世界冠军 · 大英帝国下级勋位爵士（2021）')}</span>
-      </div>
-      <div className="crown-header-row">
-        <div className="crown-heading">
+  return <article className="ballon-showcase seven-crowns-showcase" id="seven-world-titles" aria-labelledby="crown-showcase-title">
+    <div className="ballon-copy">
+      <div className="ballon-header-row">
+        <div className="ballon-heading">
           <h2 id="crown-showcase-title">{zh ? t('7× World Drivers’ Champion', '七届 F1 世界车手总冠军') : '7× F1 World Champion'}</h2>
-          {zh && <span className="crown-en" lang="en">Sir Lewis Hamilton · Seven World Championships</span>}
+          <span className="ballon-en"><span lang="en">Sir Lewis Hamilton</span> · {t('2008 – 2020 · Knight Bachelor (2021)', '2008 – 2020 · 2021 年授爵')}</span>
         </div>
-        <div className="crown-visual-mobile"><CrownEmblem /></div>
+        <div className="ballon-visual-mobile"><CrownEmblem /></div>
       </div>
-      <p className="crown-dek">
+      <p className="ballon-dek">
         {t(
           'One world title with McLaren-Mercedes decided on the final corner at Interlagos (2008) followed by six championships in seven years with Mercedes-AMG Petronas (2014–2020), matching Michael Schumacher’s all-time Formula One benchmark.',
-          '2008 年代表迈凯伦在巴西最后一弯逆转封王，随后 2014–2020 年间率梅赛德斯七年六冠（两度卫冕、四连冠），追平迈克尔·舒马赫保持的 F1 历史最多世界冠军纪录，并在 2021 年获封爵士。'
+          '2008 年代表迈凯伦在巴西最后一弯逆转封王，2014–2020 年间率梅赛德斯七年六冠，追平 Michael Schumacher 的 F1 历史最多世界冠军纪录，并在 2021 年获封爵士。'
         )}
       </p>
-      <ul className="crown-years" aria-label={t('Championship seasons', '夺冠赛季')}>
-        {years.map(y => <li key={y}><Link href={'/seasons/' + y}>{y}</Link></li>)}
-      </ul>
-      <dl className="crown-metrics">
+      <dl className="ballon-metrics">
         <div>
           <dt>{t('World titles', '世界冠军')}</dt>
-          <dd><span className="crown-num">{num(years.length)}</span><small>{t('McLaren 1 · Mercedes 6', 'McLaren 1 · Mercedes 6')}</small></dd>
+          <dd><span className="ballon-num">{num(years.length)}</span><small>{t('McLaren 1 · Mercedes 6', '迈凯伦 1 · 梅赛德斯 6')}</small></dd>
         </div>
         <div>
-          <dt>{t('All-time wins / poles', '历史胜场 / 杆位')}</dt>
-          <dd><span className="crown-num">{num(snapshot.wins)} / {num(snapshot.poles)}</span><small>{t('Both F1 all-time No. 1', '均居 F1 历史第一')}</small></dd>
+          <dt>{t('Wins / Poles', '胜场 / 杆位')}</dt>
+          <dd><span className="ballon-num">{num(snapshot.wins)} / {num(snapshot.poles)}</span><small>{t('All-time No. 1', '均居历史第一')}</small></dd>
         </div>
         <div>
           <dt>{t('Royal honour', '王室爵位')}</dt>
-          <dd><span className="crown-num">Kt</span><small>{t('Knight Bachelor · 2021', '2021 年授爵（2009 MBE）')}</small></dd>
+          <dd><span className="ballon-num">Kt</span><small>{t('Knight Bachelor · 2021', '2021 授爵（2009 MBE）')}</small></dd>
         </div>
       </dl>
-      <div className="crown-foot">
-        <Link className="crown-cta" href="/seasons/2020">{t('Explore 2020 seventh-title season', '查看 2020 七冠赛季')} <ArrowRight size={15} aria-hidden="true" /></Link>
+      <div className="ballon-foot">
+        <Link className="ballon-cta" href="/seasons/2020">{t('Explore 2020 seventh-title season', '查看 2020 七冠赛季')} <ArrowRight size={15} aria-hidden="true" /></Link>
         <SourceNote ids={['f1Driver', 'wikiAchieve']} asOf={snapshot.date} />
       </div>
     </div>
-    <div className="crown-visual-desktop">
+    <div className="ballon-visual-desktop">
       <CrownEmblem />
     </div>
   </article>;
@@ -410,10 +409,10 @@ export function Legacy({ mode, id }) {
     const teamChoices = ['mclaren', 'mercedes', 'ferrari'].map(k => [k, teams[k].name]);
 
     return <>
-      <PageHeader eyebrow={t('Legacy · Trophy cabinet', '成就 · 荣誉陈列柜')} title={t('Honours & Awards', '荣誉与奖项')}
-        description={t('Seven Formula One World Championships, top-three championship finishes, Laureus, BBC SPOTY, FIA annual trophies, junior single-seater titles and British Royal Honours.', '完整收录 7 座 F1 世界冠军、年度积分榜前三、劳伦斯奖、BBC 年度体育人物、DHL 最快圈速奖、FIA 杆位奖、青年时期冠军及英国王室授勋。')}
-        number={<>{num(filteredHonours.length)} <small>{t('honours recorded', '项已收录荣誉')}</small></>}
-        action={<NextLink href="/records">{t('Records & achievements', '纪录与成就墙')}</NextLink>} />
+      <PageHeader title={t('Honours & Awards', '荣誉')}
+        description={t('Seven Formula One World Championships, top-three championship finishes, Laureus, BBC SPOTY, FIA annual trophies, junior single-seater titles and British Royal Honours.', '7 座 F1 世界冠军、年度前三、个人大奖、青年赛冠军与英国王室勋章。')}
+        number={<>{num(filteredHonours.length)} <small>{t('honours recorded', '项荣誉')}</small></>}
+        action={<div className="tools"><PosterButton spec={{ kind: 'honours' }} label={t('Honours poster', '生成海报')} /><NextLink href="/records">{t('Records & achievements', '查看纪录')}</NextLink></div>} />
       {(!teamFilter || teamFilter === 'mercedes' || teamFilter === 'mclaren') && <Section label={t('Pinnacle honours', '巅峰加冕')}>
         <SevenTitlesShowcase wdcHonours={wdcAll} />
       </Section>}
@@ -488,7 +487,7 @@ export function Legacy({ mode, id }) {
 
   const achievements = [
     { id: 'all-time-wins', icon: Trophy, value: wins.length, unit: t('wins', '胜'), title: t('All-time Grand Prix wins', 'F1 历史胜场第一'), note: t(`Surpassed Michael Schumacher’s 91 · McL 21 · MER 84 · FER ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}`, `超越舒马赫 91 胜纪录（McLaren 21 · Mercedes 84 · Ferrari ${wins.filter(w => byRace[w.race]?.team === 'ferrari').length}）`), href: '/wins', era: 'mercedes' },
-    { id: 'all-time-poles', icon: Target, value: totalPoles, unit: t('poles', '杆'), title: t('All-time pole positions', 'F1 历史杆位之王'), note: t('Surpassed Schumacher’s 68 · 104th pole in Hungary 2023', '打破舒马赫 68 杆纪录 · 2023 匈牙利站夺第 104 杆'), href: '/races?pole=1', era: 'ferrari' },
+    { id: 'all-time-poles', icon: Target, value: totalPoles, unit: t('poles', '杆'), title: t('All-time pole positions', 'F1 历史杆位之王'), note: t('Surpassed Michael Schumacher’s 68 · 105th pole in 2026 Mexico City', '打破 Michael Schumacher 68 杆纪录 · 2026 墨西哥城夺第 105 杆'), href: '/races?pole=1', era: 'ferrari' },
     { id: 'all-time-podiums', icon: Medal, value: totalPodiums, unit: t('podiums', '次登台'), title: t('All-time podium finishes', 'F1 历史领奖台之王'), note: t('First driver to reach 200 Grand Prix podiums. The China 2025 Sprint win is recorded separately.', '首位达到 200 次正赛领奖台的车手。2025 中国站冲刺赛首胜单独统计。'), href: '/races?tier=podium', era: 'mercedes' },
     { id: 'grand-chelems', icon: Crown, value: grandChelems.length, unit: t('slams', '次大满贯'), title: t('Grand Chelems (Career slams)', '大满贯统治力'), note: t(`Pole + Win + FL + Led every lap · +${hatTricks.length} F1 hat-tricks`, `单场包揽杆位、夺冠、最快圈与全程领跑 · 另有 ${hatTricks.length} 次帽子戏法`), href: '#classic-drives', era: 'mercedes' },
     { id: 'circuits-won', icon: Flame, value: winningCircuits, unit: `/ ${Object.keys(circuits).length}`, title: t('Circuits conquered', '征服全球赛道'), note: t(`Won at ${winningCircuits} distinct Grands Prix circuits (all-time record)`, `在 ${winningCircuits} 条不同赛道斩获冠军（F1 历史第一）`), href: '/circuits?scope=won', era: 'mclaren' },
@@ -509,10 +508,10 @@ export function Legacy({ mode, id }) {
   }).filter(Boolean);
 
   return <>
-    <PageHeader eyebrow={t('Legacy · Hall of records', '成就 · 纪录与成就墙')} title={t('Records & Achievements', '纪录与生涯成就')}
-      number={<>{records.length} <small>{t('official marks', '项官方纪录与里程碑')}</small></>}
-      description={t('All-time Formula One records with historical benchmarks alongside live achievements, win milestone ladder and Grand Chelems.', '对照迈克尔·舒马赫等前纪录保持者的 F1 官方历史纪录册，以及由全量逐场数据实时生成的成就徽章、胜场里程碑阶梯与大满贯档案。')}
-      action={<NextLink href="/honours">{t('Honours cabinet', '荣誉陈列柜')}</NextLink>} />
+    <PageHeader title={t('Records & Achievements', '纪录')}
+      number={<>{records.length} <small>{t('official marks', '项纪录与里程碑')}</small></>}
+      description={t('All-time Formula One records with historical benchmarks alongside live achievements, win milestone ladder and Grand Chelems.', 'F1 历史纪录与原保持者对比，以及胜场阶梯与大满贯档案。')}
+      action={<div className="tools"><PosterButton spec={{ kind: 'records' }} label={t('Records poster', '生成海报')} /><NextLink href="/honours">{t('Honours cabinet', '查看荣誉')}</NextLink></div>} />
     <nav className="section-tabs" aria-label={t('Achievements sections', '成就分区')}>
       <a href="#achievements-wall">{t('Achievements', '成就徽章')}</a>
       <a href="#win-ladder">{t('Win milestone ladder', '胜场里程碑阶梯')}</a>
@@ -588,11 +587,7 @@ export function Legacy({ mode, id }) {
           </Link>
         </li>)}
       </ul>
-      {combinedClassic.length > 8 && <div className="chelem-more">
-        <button type="button" className="button ghost" onClick={() => setShowAllDrives(v => !v)}>
-          {showAllDrives ? t('Show recent 8', '收起至最近 8 场') : t(`Show all ${combinedClassic.length} drives`, `展开全部 ${combinedClassic.length} 场统治级胜场`)}
-        </button>
-      </div>}
+      {combinedClassic.length > 8 && <MoreButton open={showAllDrives} total={combinedClassic.length} noun={t('drives', '场')} onClick={() => setShowAllDrives(v => !v)} />}
     </Section>
   </>;
 }
@@ -601,11 +596,11 @@ function Methodology() {
   const { t } = useLocale();
   return <div className="prose">
     {[
-      [t('Grands Prix vs starts vs classifications', '参赛、正赛发车与 FIA 完赛分类口径'), t('Only Championship Formula One World Championship Grands Prix entered from Australia 2007 onward are counted. Starting on the grid (395 starts in 395 entries) excludes the 2020 Sakhir Grand Prix missed due to COVID-19. Drivers who retire late may still receive an official classification. The archive preserves their numerical position and their DNF status, and records disqualifications separately.', '仅统计自 2007 年澳大利亚大奖赛起的 FIA F1 世界锦标赛正式大奖赛分站（2020 年萨基尔站因新冠缺席，故生涯 395 次报名参赛全部发车，总计 395 场）。车手在比赛末段退赛后仍可能获得分类名次。档案同时保留官方名次和退赛状态，另行统计取消成绩。')],
-      [t('Points systems across F1 eras', '跨时代积分制度演变与冲刺赛分离'), t('Formula One awarded 10–8–6–5–4–3–2–1 points from 2007 to 2009 and switched to 25–18–15–12–10–8–6–4–2–1 from 2010 onward (with double points at 2014 Abu Dhabi, half points at 2009 Malaysia and 2021 Belgium, fastest-lap bonus point in 2019–2024, and Sprint race points since 2021). Every Grand Prix record keeps GP points, Sprint points and combined points in distinct fields.', 'F1 于 2007–2009 年采用 10-8-6 前八积分制，2010 年起改为 25-18-15 前十积分制，并历经 2009 马来/2021 比利时半数积分、2014 阿布扎比双倍积分、2019–2024 最快圈速附加分，以及 2021 年起增设的冲刺赛积分。档案将正赛积分（gpPoints）、冲刺赛积分（sprintPoints）与总积分（points）分字段清晰存储。')],
-      [t('Pole positions vs grid starts', '官方杆位（Pole）与正赛发车顺位'), t('Grand Prix poles follow the official rule for each season. On 2021 Sprint weekends the Sprint and grid penalties determined Grand Prix pole. In 2022 Friday qualifying awarded pole honours while the Sprint still helped set the race grid. Separate Sprint qualifying poles are excluded from Grand Prix pole totals. The grid records where each driver actually started.', '大奖赛杆位按各赛季规则统计。2021 年，冲刺赛结果和罚退决定正赛杆位。2022 年由周五排位第一获得杆位荣誉，冲刺赛结果仍用于排列正赛发车顺位。单独举行的冲刺排位赛杆位不计入大奖赛杆位。发车顺位记录正赛实际起步位置，维修区发车以 PL 标示。')],
-      [t('2026 season cut-off', '2026 赛季统计截止场次'), t('Archive data covers the first 15 Grands Prix of the 2026 season through the Azerbaijan Grand Prix (26 September 2026). Rounds from October onward are outside this snapshot, and the 2026 standings shown are provisional.', '当前赛果快照涵盖 2026 赛季截至第 15 站阿塞拜疆大奖赛（2026-09-26，9 月底）全部已完赛分站。10 月及之后分站在快照范围之外，2026 年车手积分榜显示暂定排名。')],
-      [t('Cross-source reconciliation & missing values', '多源交叉核平与缺失值规范'), t('Race entries, margins, fastest laps, sprints and constructor standings are cross-reconciled between F1DB v2026.21.0, English Wikipedia GP/career tables and OpenF1 (2023–2026). Missing telemetry or historical fields remain null (displayed as —) rather than imputed, and confirmed zero counts display as 0.', '全部数据以 F1DB v2026.21.0、英文维基百科各赛季与成就词条、以及 OpenF1 官方计时接口（2023–2026）进行交叉核平。未经证实或官方缺省的历史字段统一保留 null（界面显示 —），已核实为零的值明确显示 0。')]
+      [t('Grands Prix vs starts vs classifications', '参赛、正赛发车与完赛分类'), t('Only Championship Formula One World Championship Grands Prix entered from Australia 2007 onward are counted. Starting on the grid (403 starts in 403 entries) excludes the 2020 Sakhir Grand Prix missed due to COVID-19. Drivers who retire late may still receive an official classification. The archive preserves their numerical position and their DNF status, and records disqualifications separately.', '仅统计自 2007 年澳大利亚站起的 FIA F1 世界锦标赛正式大奖赛（2020 年萨基尔站因新冠缺席，故生涯 403 次报名参赛全部发车，共 403 场）。比赛末段退赛仍可能获得分类名次；档案同时保留官方名次与退赛状态，另行统计取消成绩。')],
+      [t('Points systems across F1 eras', '跨时代积分制度演变与冲刺赛分离'), t('Formula One awarded 10–8–6–5–4–3–2–1 points from 2007 to 2009 and switched to 25–18–15–12–10–8–6–4–2–1 from 2010 onward (with double points at 2014 Abu Dhabi, half points at 2009 Malaysia and 2021 Belgium, fastest-lap bonus point in 2019–2024, and Sprint race points since 2021). Every Grand Prix record keeps GP points, Sprint points and combined points in distinct fields.', 'F1 于 2007–2009 年采用 10-8-6 前八积分制，2010 年起改为 25-18-15 前十积分制，并历经 2009 马来/2021 比利时半数积分、2014 阿布扎比双倍积分、2019–2024 最快圈速附加分，以及 2021 年起增设的冲刺赛积分。档案将正赛积分（gpPoints）、冲刺赛积分（sprintPoints）与总积分（points）分字段存储。')],
+      [t('Pole positions vs grid starts', '官方杆位与正赛发车顺位'), t('Grand Prix poles follow the official rule for each season. On 2021 Sprint weekends the Sprint and grid penalties determined Grand Prix pole. In 2022 Friday qualifying awarded pole honours while the Sprint still helped set the race grid. Separate Sprint qualifying poles are excluded from Grand Prix pole totals. The grid records where each driver actually started.', '大奖赛杆位按各赛季规则统计。2021 年由冲刺赛结果和罚退决定正赛杆位；2022 年由周五排位第一获得杆位荣誉，发车顺位仍由冲刺赛和罚退决定。冲刺排位赛杆位不计入大奖赛杆位。')],
+      [t('2026 complete season', '2026 完整赛季收官'), t('Archive data covers all 23 completed Grands Prix of the 2026 season through the Abu Dhabi Grand Prix (6 December 2026), including the cancelled Saudi Arabian round and Malaysia (Sepang) substituting for Bahrain on 4 October 2026. Final standings: Hamilton P5 (283 points), Ferrari P2 (545 points).', '已完整收录 2026 赛季截至第 23 站阿布扎比收官战（2026-12-06）全部 23 场正式比赛（含沙特站取消及 10 月 4 日马来西亚雪邦替代巴林站的变更）。最终成绩：Hamilton 第 5 名（283 分），法拉利车队第 2 名（545 分）。')],
+      [t('Cross-source reconciliation & missing values', '多源核对与暂缺字段'), t('Race entries, margins, fastest laps, sprints and constructor standings are cross-reconciled between F1DB v2026.23.0, English Wikipedia GP/career tables and OpenF1 (2023–2026). Missing telemetry or historical fields remain null (displayed as —) rather than imputed, and confirmed zero counts display as 0.', '全部数据以 F1DB v2026.23.0、英文维基百科与 OpenF1 官方接口（2023–2026）交叉核对。暂无记录的字段保留 null（显示 —），已核实为零的值显示 0。')]
     ].map(([title, copy]) => <section key={title}><h3>{title}</h3><p>{copy}</p></section>)}
   </div>;
 }
@@ -634,7 +629,7 @@ export function DataPage({ id = 'overview', about = false }) {
     <nav className="section-tabs" aria-label={t('Data sections', '数据分区')}>
       {Object.entries(tabs).map(([value, name]) => <Link key={value} href={value === 'overview' ? '/data' : '/data/' + value} aria-current={!about && value === id ? 'page' : undefined}>{t(name)}</Link>)}
     </nav>
-    {about && <Section label={t('About', '关于')}><p className="ownership-note">{t('Lewis Hamilton Career Archive is an independent, non-commercial historical ledger of Sir Lewis Hamilton’s Formula One World Championship career from Australia 2007 through Azerbaijan 2026 (30 September cut-off).', 'Lewis Hamilton Career Archive 是面向车迷与数据研究者的独立、非商业 F1 生涯数据档案，严谨记录汉密尔顿自 2007 澳大利亚首秀至 2026 年 9 月底阿塞拜疆站的全部赛事历程。')}</p></Section>}
+    {about && <Section label={t('About', '关于')}><p className="ownership-note">{t('Lewis Hamilton Career Archive is an independent, non-commercial historical ledger of Sir Lewis Hamilton’s Formula One World Championship career from Australia 2007 through the 2026 Abu Dhabi finale.', '本站为车迷制作的非商业网站，记录 Lewis Hamilton 自 2007 年澳大利亚站至 2026 年阿布扎比收官战的全部 F1 正式赛事。')}</p></Section>}
     {!about && id === 'overview' && <>
       <Section label={t('Status ledger', '档案状态')}>
         <Stats items={[
@@ -650,7 +645,7 @@ export function DataPage({ id = 'overview', about = false }) {
       </Section>
       <Section label={t('What is covered', '覆盖范围')}><SelectedNote />
         <div className="prose">
-          <p>{t(`The archive indexes all ${races.length} Championship Formula One Grands Prix and all ${wins.length} victories across 20 seasons (2007–2026 Rd 15), reconciled against F1DB v2026.21.0, English Wikipedia and OpenF1.`, `本档案完整收录 2007 至 2026 赛季第 15 站全部 ${races.length} 场 F1 世界锦标赛正赛与 ${wins.length} 场分站冠军，并与 F1DB v2026.21.0、Wikipedia 赛季与成就词条及 OpenF1 官方接口逐一核平。`)}</p>
+          <p>{t(`The archive indexes all ${races.length} Championship Formula One Grands Prix and all ${wins.length} victories across 20 complete seasons (2007–2026), reconciled against F1DB v2026.23.0, English Wikipedia and OpenF1.`, `已完整收录 2007 至 2026 年共 20 个完整赛季的全部 ${races.length} 场 F1 正赛与 ${wins.length} 场分站冠军，并与 F1DB v2026.23.0、英文维基百科及 OpenF1 核对。`)}</p>
           <NextLink href="/data/coverage">{t('Coverage matrix', '查看逐赛季覆盖表')}</NextLink>
         </div>
       </Section>
@@ -680,8 +675,8 @@ export function DataPage({ id = 'overview', about = false }) {
         <h3>{t(row.title)}</h3><p>{t(row.text)}</p><SourceNote ids={row.sources} />
       </article>)}
       <article className="record-item">
-        <h3>{t('2026 cut-off & telemetry limits', '2026 截至范围与字段说明')}</h3>
-        <p>{t('The archive’s 2026 results run through the Azerbaijan Grand Prix (26 September 2026). Rounds from October onward are outside this snapshot. Junior single-seater categories (Formula Renault UK, F3 Euro Series, GP2) appear in Narrative / Honours context rather than the 395-race F1 statistical ledger.', '2026 年赛果收录至 9 月 26 日阿塞拜疆大奖赛（第 15 站），10 月及之后分站暂未入账。卡丁车、英国雷诺方程式、F3 欧锦赛与 GP2 夺冠战绩收录于《来时路》与《荣誉陈列柜》，不混入 395 场 F1 统计主表。')}</p>
+        <h3>{t('Season completeness & junior categories', '赛季完整性与青年赛说明')}</h3>
+        <p>{t('All 23 Grands Prix of the 2026 World Championship are complete through Abu Dhabi (6 December 2026). Junior single-seater categories (Formula Renault UK, F3 Euro Series, GP2) appear in Journey / Honours context rather than the 403-race F1 statistical ledger.', '2026 赛季全部 23 站已完整收录至阿布扎比收官战（2026-12-06）。卡丁车、英国雷诺方程式、F3 欧锦赛与 GP2 夺冠战绩收录于《来时路》与《荣誉》，不混入 403 场 F1 统计主表。')}</p>
         <NextLink href="/data/coverage">{t('Open coverage matrix', '查看覆盖表')}</NextLink>
       </article>
     </Section>}

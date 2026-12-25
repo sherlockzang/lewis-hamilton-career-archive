@@ -5,9 +5,10 @@ const rule = (selector, entries) => `${selector} {\n${Object.entries(entries).ma
 const css = [
   rule(':root', { ...await load('foundation'), ...await load('brand.hamilton'), ...await load('semantic.light') }),
   rule('[data-theme="dark"]', await load('semantic.dark')),
+  rule(':root[lang="zh-TW"]', await load('locale.zh-TW')),
   '@media (min-width: 480px) { :root { --grid-gutter: var(--space-4); --page-margin: var(--space-5); } }',
-  '@media (min-width: 768px) { :root { --grid-gutter: var(--space-5); --page-margin: var(--space-8); --header-height: var(--tablet-header); --section-gap: var(--space-12); --ledger-columns: 3; } }',
-  '@media (min-width: 1024px) { :root { --grid-gutter: var(--space-6); --header-height: var(--desktop-header); --section-gap: var(--space-16); --ledger-columns: 6; } }',
+  '@media (min-width: 768px) { :root { --grid-gutter: var(--space-5); --page-margin: var(--space-8); --header-height: var(--tablet-header); --section-gap: var(--space-10); --ledger-columns: 3; } }',
+  '@media (min-width: 1024px) { :root { --grid-gutter: var(--space-6); --header-height: var(--desktop-header); --section-gap: var(--space-12); --ledger-columns: 6; } }',
   '@media (min-width: 1280px) { :root { --page-margin: var(--space-10); } }',
   '@media (min-width: 1440px) { :root { --page-margin: var(--space-12); } }',
   '@media (prefers-reduced-motion: reduce) { :root { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; --duration-chart: 0ms; } }'

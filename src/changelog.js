@@ -1,5 +1,20 @@
 export const releases = [
   {
+    version: '0.2.0',
+    date: '2026-12-25',
+    summary: ['Full 2026 season completion (23 rounds through Abu Dhabi) and full Kane-aligned redesign: Liquid Glass navigation, shareable data posters, 3-mode career output charts and plain-Chinese UI copy.',
+      '补全 2026 赛季全部 23 站收官数据（含卡塔尔与阿布扎比），并同步全新导航架构、液态玻璃动效、数据分享海报、三模式生涯产出图与直白中文文案。'],
+    changes: [
+      ['Completed the 2026 World Championship using F1DB v2026.23.0: 403 starts, 106 wins, 105 poles (No. 105 in Mexico City), 209 podiums, 70 fastest laps, 35 DNFs and 5,301.5 points across 356 scoring weekends (350 GP + 6 Sprint-only). Hamilton finishes 2026 P5 with 283 points; Ferrari finishes P2 in the Constructors’ Championship with 545 points.',
+        '基于 F1DB v2026.23.0 补全 2026 赛季至阿布扎比收官战全部 23 站：生涯总计 403 场正赛、106 胜、105 杆（墨西哥城第 105 杆）、209 次领奖台、70 次最快圈速、35 次退赛与 5,301.5 积分（356 个得分周末，含 350 个正赛得分与 6 个仅冲刺赛得分）。Hamilton 2026 年度第 5（283 分），法拉利车队第 2（545 分）。'],
+      ['Removed the provisional 2026 P3 WDC honour entry after the final standings placed Hamilton P5.',
+        '2026 赛季正式收官后移除了原暂定年度前三荣誉条目（最终成绩第 5 名）。'],
+      ['Redesigned shell, navigation (6 top-level pillars with Liquid Glass sliding lens and mobile bottom dock), cool slate surface tokens, collapsible source notes, two-column detail pages, switchable 3-mode career output chart (Seasons / Cumulative / Heatmap) and shareable data posters across Career, Race, Win, Season, Honours and Records.',
+        '重构全站视觉与交互：六栏顶层导航与液态玻璃滑块、移动端可折叠底栏、冷色浅底与深蓝英雄卡、折叠式数据来源、双栏详情页、三模式生涯产出图（赛季柱图 / 累计曲线 / 热力矩阵），以及生涯/比赛/胜场/赛季/荣誉/纪录 6 类高清数据分享海报。']
+    ],
+    sources: ['f1db', 'openf1', 'f1CareerRecords2026']
+  },
+  {
     version: '0.1.1',
     date: '2026-11-29',
     summary: ['Historical data corrections through the 2026 Azerbaijan Grand Prix (September cut-off)', '历史数据校正，覆盖截至 2026 年 9 月阿塞拜疆大奖赛'],

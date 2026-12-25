@@ -5,22 +5,30 @@
   display: flex;
   gap: var(--space-6);
   overflow-x: auto;
+  scrollbar-width: none;
   white-space: nowrap;
   position: sticky;
   top: var(--header-height);
+  margin-bottom: var(--space-6);
   background: var(--surface-page);
   z-index: var(--z-sticky);
   border-bottom: var(--hairline);
 }
+.period-tabs::-webkit-scrollbar {
+  display: none;
+}
 .period-tabs a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--section-tabs-height);
+  min-height: var(--touch-height);
+  color: var(--color-text-secondary);
   text-decoration: none;
   border-bottom: var(--space-0-5) solid transparent;
 }
 .period-tabs a[aria-current] {
-  border-color: var(--border-strong);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  border-color: var(--ui-accent);
 }
 .period-tools {
   display: flex;
@@ -36,6 +44,25 @@
 .period-tools .select-label select {
   max-width: 100%;
 }
+.compare-na {
+  display: inline-block;
+  width: 1.125rem;
+  text-align: center;
+  color: var(--color-text-tertiary, var(--color-text-secondary));
+  opacity: 0.45;
+  cursor: help;
+  user-select: none;
+}
+.period-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block: var(--space-2) var(--space-3);
+}
+.period-status-bar p {
+  margin: 0;
+}
 .season-strip {
   position: relative;
   display: flex;
@@ -50,7 +77,7 @@
   box-shadow: var(--shadow-card);
 }
 .season-strip li {
-  flex: 1 0 min(4.2rem, 18%);
+  flex: 1 0 min(5rem, 20%);
   min-width: 0;
 }
 .season-strip a {
@@ -60,7 +87,16 @@
   gap: var(--space-1);
   text-decoration: none;
   padding: var(--space-2) var(--space-1);
-  border-inline-start: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+.season-strip-year {
+  font-size: var(--caption);
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+.season-strip-bar, .season-strip-stack {
+  border-radius: var(--space-1) var(--space-1) 0 0;
+  overflow: hidden;
 }
 .season-strip a:is(:hover,:focus-visible) {
   background: var(--surface-sunken);
@@ -94,7 +130,7 @@
   display: inline-block;
   width: var(--space-2);
   height: var(--space-2);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-xs, 2px);
   background: var(--period-color, var(--chart-cat-1));
 }
 .season-strip a[aria-current="true"] {
@@ -102,7 +138,7 @@
   border-radius: var(--radius-sm);
 }
 .season-strip-graph {
-  min-height: var(--space-16);
+  height: var(--space-24);
   display: flex;
   width: 100%;
   align-items: end;
@@ -111,42 +147,82 @@
 }
 .season-strip-bar {
   display: block;
-  width: 50%;
-  height: calc(var(--space-16) * var(--period-ratio));
+  width: 48%;
+  height: calc(var(--space-24) * var(--period-ratio));
   background: var(--period-color, var(--chart-cat-1));
 }
-.season-strip-wdc-dot {
-  display: inline-block;
-  color: var(--color-text-brass);
-  font-size: var(--caption);
-  line-height: 1;
+.season-strip-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 48%;
+  height: calc(var(--space-24) * var(--period-ratio));
+}
+.season-strip-bar-club {
+  display: block;
+  width: 100%;
+  flex: var(--club-share, 1) 0 0;
+  background: var(--period-color, var(--chart-cat-1));
+}
+.season-strip-bar-eng {
+  display: block;
+  width: 100%;
+  flex: var(--eng-share, 0) 0 0;
+  background: var(--era-mercedes);
+  border-bottom: 1px solid var(--surface-raised);
 }
 .season-strip strong {
   font: 500 var(--data-m) / 1 var(--font-condensed);
 }
+.periods .ferrari { --period-color: var(--era-ferrari); }
 .periods .mclaren { --period-color: var(--era-mclaren); }
 .periods .mercedes { --period-color: var(--era-mercedes); }
-.periods .ferrari { --period-color: var(--era-ferrari); }
+.periods .mclaren { --period-color: var(--era-mclaren); }
+:is(.season-strip, .season-strip-legend) .mercedes { --period-color: var(--era-mercedes); }
 .periods .table-wrap .source-note {
   margin: 0;
   max-width: 34ch;
   white-space: normal;
 }
 .period-mobile-row {
-  display: flex;
-  align-items: start;
-  gap: var(--space-2);
-  padding-block: var(--space-3);
-  justify-content: space-between;
-}
-.period-mobile-row > div {
-  min-width: 0;
-}
-.period-mobile-values {
-  flex-shrink: 0;
   display: grid;
-  text-align: right;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: var(--hairline);
 }
+.period-mobile-row.has-pick {
+  grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
+}
+.period-mobile-row > input {
+  grid-column: 1;
+  grid-row: 1;
+}
+.period-mobile-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+}
+.has-pick > .period-mobile-name { grid-column: 2; }
+.has-pick > .period-mobile-values { grid-column: 3; }
+.period-mobile-values {
+  text-align: right;
+  white-space: nowrap;
+}
+.period-mobile-meta,
+.period-mobile-more {
+  grid-column: 1 / -1;
+}
+.has-pick > :is(.period-mobile-meta, .period-mobile-more) { grid-column: 2 / -1; }
+.period-mobile-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+}
+.period-mobile-more > .source-note { margin: 0; }
+.period-mobile-more > details[open] { flex-basis: 100%; }
 .period-entries {
   margin: 0;
   padding: 0;
@@ -158,6 +234,14 @@
 .period-fact {
   padding-block: var(--space-4);
 }
+.period-honours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--space-6);
+}
+.seasons-hint { margin: 0; }
+.seasons-tools { align-items: end; }
+.seasons-tools > .meta { min-height: var(--control-height); display: inline-flex; align-items: center; margin-inline-start: auto; }
 .period-fact h3 {
   margin-block: var(--space-2);
 }
@@ -170,7 +254,6 @@
   border: var(--hairline);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
-  max-height: 70vh;
 }
 .period-compare {
   width: 100%;
@@ -191,18 +274,12 @@
   color: var(--color-text-secondary);
 }
 .period-compare th:first-child {
-  width: 26%;
+  width: 7.5rem;
   position: sticky;
   left: 0;
 }
 .period-compare thead th {
   border-bottom-color: var(--border-strong);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-.period-compare thead th:first-child {
-  z-index: 2;
 }
 .period-compare :is(th, td) small,
 .period-best .label {
@@ -213,15 +290,16 @@
 }
 .period-compare-heading {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
 }
 .period-compare-heading .icon-button {
   margin-inline-start: auto;
-}
-.period-compare-three {
-  min-width: 20rem;
+  flex-shrink: 0;
+  width: 2rem;
+  min-height: 2rem;
 }
 .period-small-multiples {
   display: grid;
@@ -237,7 +315,6 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-3);
-  border-left: var(--space-1) solid var(--period-color, var(--border-strong));
   background: transparent;
   text-decoration: none;
 }
@@ -248,10 +325,52 @@
   text-decoration: underline;
 }
 .period-chapter-row strong {
-  font: 600 var(--headline-s) / 1.2 var(--font-display);
+  font: 600 var(--title-l) / 1.3 var(--font-display);
+}
+.period-ladder {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1);
+  list-style: none;
+  margin: var(--space-1) 0;
+  padding: 0;
+}
+.period-stage {
+  margin: var(--space-5) 0 var(--space-2);
+}
+.period-ladder li {
+  white-space: nowrap;
+  border-top: var(--space-2) solid var(--border-subtle);
+  font-size: var(--label-s);
+  padding-block: var(--space-1);
+  color: var(--color-text-secondary);
+}
+.period-ladder li[data-reached] {
+  border-top-color: var(--color-text-primary);
+}
+.period-ladder li[aria-current] {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.period-match-tags {
+  list-style: none;
+  margin-top: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.period-match-tags a {
+  display: block;
+  background: var(--surface-sunken);
+  padding: var(--space-2);
+}
+.period-loan {
+  scroll-margin-top: var(--section-tabs-height);
+  margin-bottom: var(--space-8);
 }
 .period-mobile-facts {
-  margin-top: var(--space-2);
+  font-size: var(--caption);
+  color: var(--color-text-secondary);
 }
 .period-mobile-facts dl {
   margin: 0;
@@ -268,8 +387,24 @@
   margin: 0;
 }
 .period-mobile-facts summary {
-  min-height: var(--control-height);
-  padding-block: var(--space-2);
+  min-height: var(--space-6);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.period-compare-wrap {
+  max-height: 70vh;
+}
+.period-compare-three {
+  min-width: 32rem;
+}
+.period-compare thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.period-compare thead th:first-child {
+  z-index: 2;
 }
 .periods .notice > p:first-child {
   margin-block: 0;
@@ -277,6 +412,7 @@
 .periods .notice .source-note {
   margin-block-end: 0;
 }
+
 .period-compare thead .meta a {
   display: inline-flex;
   align-items: center;
@@ -286,5 +422,8 @@
   .season-strip { gap: var(--space-1); overflow-x: visible; }
   .season-strip li { flex: 1 1 0; min-width: 0; }
   .season-strip a { padding: var(--space-2) var(--space-0-5); }
-  .season-strip .catalogue { font-size: var(--label-s); }
+  .season-strip-year { font-size: var(--label-s); }
+}
+@media (max-width: 767px) {
+  .period-tabs { top: 0; }
 }

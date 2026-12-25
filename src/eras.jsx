@@ -116,9 +116,11 @@ export function Era({ id }) {
     ['era-honours', t('Honours', '荣誉')]
   ];
   return <div className="periods">
-    <PageHeader eyebrow={label + ' · ' + chapter.date} title={label} detail era={id}
-      description={t(chapter.intro)} meta={t('Official era summary as of', '车队时期统计截至') + ' ' + date(stats.asOf || reviewed)} />
-    <ArchivePhoto id={id} />
+    <div className="era-top">
+      <PageHeader eyebrow={label + ' · ' + chapter.date} title={label} detail era={id}
+        description={t(chapter.intro)} meta={t('Official era summary as of', '车队时期统计截至') + ' ' + date(stats.asOf || reviewed)} />
+      <ArchivePhoto id={id} />
+    </div>
     <PeriodTabs items={tabs} />
     <Section label={t('Era ledger', '车队总账')} id="era-overview">
       <Stats items={[

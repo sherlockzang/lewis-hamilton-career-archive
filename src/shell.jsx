@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, ChartColumn, ChevronDown, ClipboardList, Compass, Flag, House, Menu, Search, Settings, SunMoon, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, ClipboardList, Compass, House, Menu, Moon, Search, Settings, Sun, SunMoon, Trophy, X } from 'lucide-react';
 import { byRace, circuits, honours, races, records, reviewed, seasonStats, teams, wins } from './archive.js';
 import { currentRelease } from './changelog.js';
 import { hasSeenGuide, markGuideSeen, SiteGuide } from './guide.jsx';
+import { useCollapsibleDock, useLiquidDroplet } from './liquidGlass.js';
 import { gpLabel, seasonLabel, useLocale, winLabel } from './locale.jsx';
-import { circuitPath, racePath, raceText, scoped, searchTerm, seasonPath, winPath } from './model.js';
+import { circuitPath, racePath, raceText, searchTerm, seasonPath, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { Dialog, Segment } from './ui.jsx';
 
@@ -20,43 +21,61 @@ const pages = {
   '/timeline': ['Timeline', '时间线'],
   '/races': ['Races', '比赛'],
   '/wins': ['Wins', '胜场'],
-  '/career': ['Constructors', '车队生涯'],
-  '/career/mclaren': ['McLaren', 'McLaren'],
-  '/career/mercedes': ['Mercedes', 'Mercedes'],
-  '/career/ferrari': ['Ferrari', 'Ferrari'],
+  '/career': ['Constructors', '车队'],
+  '/career/mclaren': ['McLaren', '迈凯伦'],
+  '/career/mercedes': ['Mercedes', '梅赛德斯'],
+  '/career/ferrari': ['Ferrari', '法拉利'],
   '/seasons': ['Seasons', '赛季'],
   '/seasons/compare': ['Season comparison', '赛季比较'],
   '/circuits': ['Circuits', '赛道'],
-  '/lab': ['Analytics Lab', '分析平台'],
-  '/records': ['Records & milestones', '纪录与成就墙'],
+  '/lab': ['Analytics Lab', '数据分析'],
+  '/records': ['Records & milestones', '纪录'],
   '/honours': ['Honours', '荣誉'],
-  '/data': ['Data', '数据'],
-  '/data/coverage': ['Coverage', '覆盖范围'],
-  '/data/sources': ['Sources', '来源'],
-  '/data/issues': ['Conflicts & gaps', '差异与缺漏'],
+  '/data': ['Data', '数据说明'],
+  '/data/coverage': ['Coverage', '收录情况'],
+  '/data/sources': ['Sources', '数据来源'],
+  '/data/issues': ['Conflicts & gaps', '数据差异'],
   '/data/changelog': ['Changelog', '更新记录'],
-  '/data/methodology': ['Methodology', '统计口径'],
-  '/about': ['About', '关于']
+  '/data/methodology': ['Methodology', '统计说明'],
+  '/about': ['About', '关于本站']
 };
 
-const navigation = [
-  [['Archive', '档案'], ['/', '/journey', '/timeline', '/races', '/wins']],
-  [['Constructors', '车队时期'], ['/career', '/career/mclaren', '/career/mercedes', '/career/ferrari']],
-  [['Analysis', '分析'], ['/seasons', '/seasons/compare', '/circuits', '/lab']],
-  [['Legacy', '成就'], ['/records', '/honours']],
-  [['Data', '数据'], ['/data', '/data/coverage', '/data/sources', '/data/issues', '/data/changelog', '/data/methodology', '/about']]
+// Six top-level sections matching the refined Kane archive architecture.
+const sections = [
+  { href: '/journey', label: ['Career', '生涯'], pages: ['/journey', '/career', '/timeline'], more: ['/career/mclaren', '/career/mercedes', '/career/ferrari'] },
+  { href: '/races', label: ['Races', '比赛'], pages: ['/races', '/circuits'] },
+  { href: '/wins', label: ['Wins', '胜场'], pages: ['/wins'] },
+  { href: '/seasons', label: ['Seasons', '赛季'], pages: ['/seasons', '/seasons/compare'] },
+  { href: '/honours', label: ['Honours', '荣誉'], pages: ['/honours', '/records'] },
+  { href: '/lab', label: ['Analytics', '数据分析'], pages: ['/lab'] }
 ];
-
-const shortcuts = { o: '/', j: '/journey', t: '/timeline', m: '/races', w: '/wins', s: '/seasons', c: '/circuits', l: '/lab', r: '/records', h: '/honours', d: '/data' };
+const about = { href: '/data', label: ['About the data', '关于数据'], pages: ['/data', '/data/coverage', '/data/sources', '/data/issues', '/data/changelog', '/data/methodology', '/about'] };
 const isActive = (path, href) => path === href || (href !== '/' && path.startsWith(href + '/'));
-const primaryPages = ['/journey', '/honours', '/races', '/wins', '/seasons', '/lab'];
-const secondaryPages = ['/records', '/timeline', '/career', '/circuits', '/data'];
+const sectionOf = path => sections.find(section => section.pages.some(href => isActive(path, href)) || section.more?.some(href => isActive(path, href)));
+
+const siteMap = [
+  { label: ['Career', '生涯'], pages: ['/journey', '/career/mclaren', '/career/mercedes', '/career/ferrari', '/timeline'] },
+  { label: ['Races and wins', '比赛与胜场'], pages: ['/races', '/circuits', '/wins'] },
+  { label: ['Seasons and analysis', '赛季与分析'], pages: ['/seasons', '/seasons/compare', '/lab'] },
+  { label: ['Honours', '荣誉'], pages: ['/honours', '/records'] }
+];
+const shortcuts = { o: '/', j: '/journey', t: '/timeline', m: '/races', w: '/wins', s: '/seasons', c: '/circuits', l: '/lab', r: '/records', h: '/honours', d: '/data' };
 const parentPages = ['/races', '/wins', '/seasons', '/circuits', '/career', '/records', '/data'];
 const descriptions = {
-  '/seasons': ['Season standings, points and teammate comparison', '赛季积分榜、统计与队友对比'],
-  '/seasons/compare': ['Compare up to three seasons side by side', '并排比较最多三个赛季'],
-  '/circuits': ['Circuit-by-circuit record across the F1 calendar', '查阅每条 F1 赛道的出战与胜率记录'],
-  '/lab': ['Build custom F1 telemetry queries, charts and exports', '自定义查询、绘图与导出']
+  '/journey': ['From Stevenage karting to 7 titles & Ferrari', '从卡丁车起点到七冠与法拉利'],
+  '/career': ['McLaren, Mercedes and Ferrari eras', '效力过的三支车队'],
+  '/career/mclaren': ['2007–2012, maiden title in Brazil', '2007–2012，21 胜与首个冠军'],
+  '/career/mercedes': ['2013–2024, six titles & 84 wins', '2013–2024，六冠与 84 胜'],
+  '/career/ferrari': ['2025–2026 in scarlet red', '2025–2026，巴塞罗那首胜与 105 杆'],
+  '/timeline': ['Key moments and races by date', '按日期排列的大事与比赛'],
+  '/races': ['Every Grand Prix start, with filters', '全部正赛，支持筛选'],
+  '/circuits': ['Record at every circuit raced', '每条赛道的出战与胜场'],
+  '/wins': ['All 106 Grand Prix victories', '全部 106 场分站冠军'],
+  '/seasons': ['Standings and totals per season', '各赛季积分榜与数据'],
+  '/seasons/compare': ['Put up to three seasons side by side', '最多并列比较三个赛季'],
+  '/lab': ['Choose metrics, draw a chart, export', '自选数据，生成图表'],
+  '/honours': ['World titles, awards and royal honours', '世界冠军、个人奖项与王室勋章'],
+  '/records': ['All-time marks and classic wins', '历史纪录、里程碑与大满贯']
 };
 const brand = 'Lewis Hamilton Career Archive';
 export { brand, pages };
@@ -64,8 +83,8 @@ export { brand, pages };
 function searchIndex(t, date, zh, hant) {
   const result = [];
   const put = (group, href, label, terms = '', detail) => result.push({ href, label, group: t(group), detail, terms: searchTerm(label + ' ' + terms) });
-  Object.entries(pages).forEach(([href, name]) => put(['Pages', '页面'], href, t(name), name.join(' ') + ' ' + (descriptions[href] || []).join(' ')));
-  Object.values(circuits).forEach(c => put(['Circuits', '赛道'], circuitPath(c.id), c.name, `${c.shortName || ''} ${c.zhName || ''} ${c.country || ''}`, c.locality));
+  Object.entries(pages).forEach(([href, name]) => put(['Pages', '页面'], href, t(name), name.join(' ') + ' ' + (descriptions[href] || []).join(' '), descriptions[href] && t(descriptions[href])));
+  Object.values(circuits).forEach(c => put(['Circuits', '赛道'], circuitPath(c.id), zh ? (c.zhName || c.shortName || c.name) : (c.shortName || c.name), `${c.name} ${c.shortName || ''} ${c.zhName || ''} ${c.country || ''}`, c.locality));
   races.forEach(row => put(['Races', '比赛'], racePath(row), `${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row), `${date(row.date, true)} · ${teams[row.team]?.name}`));
   wins.forEach(win => {
     const row = byRace[win.race];
@@ -98,14 +117,13 @@ function searchHits(index, query, t) {
   if (winNum && Number(winNum[1] || winNum[2]) > 0) {
     const number = Number(winNum[1] || winNum[2]);
     const row = index.find(item => item.href === '/wins/' + number);
-    if (row) return [row];
-    return [{ href: '/wins/' + number, label: winLabel(number), detail: t('Check the victory catalogue', '查询分站胜场编号'), group }];
+    return [row || { href: '/wins/' + number, label: winLabel(number), detail: t('Check the victory list', '按胜场编号查看'), group }];
   }
   const matches = index.filter(row => row.terms.includes(term));
   if (season) {
     const sRow = index.find(item => item.href === seasonPath(season[1]));
     if (sRow) matches.unshift(sRow);
-    matches.unshift({ href: '/lab?season=' + season[1], label: t('In Analytics Lab', '在分析平台查看') + ' · ' + season[1], group });
+    matches.unshift({ href: '/lab?season=' + season[1], label: t('In Analytics Lab', '在数据分析里查看') + ' · ' + season[1], group });
   }
   return (matches.length ? matches : index.filter(row => term.split(' ').every(word => row.terms.includes(word) || similar(row.terms, word)))).slice(0, 12);
 }
@@ -118,6 +136,8 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
   const [help, setHelp] = useState(false);
+  const [themeSpin, setThemeSpin] = useState(false);
+  const [isMinimized, setIsMinimized] = useCollapsibleDock(path);
   const [query, setQuery] = useState(path === '/' ? params.get('q') || '' : '');
   const searchInput = useRef(null);
   const linkList = useRef(null);
@@ -174,7 +194,7 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
       if (event.key === '/') { event.preventDefault(); openSearch(); }
       else if (event.key === '?') { event.preventDefault(); setHelp(true); }
       else if (event.key === 'T' && event.shiftKey) cycleTheme();
-      else if (Date.now() - prefix.current < 1000 && shortcuts[event.key]) { prefix.current = 0; navigate(shortcuts[event.key], { restore: true }); }
+      else if (Date.now() - prefix.current < 1000 && shortcuts[event.key]) { prefix.current = 0; navigate(shortcuts[event.key], { restore: true, nav: true }); }
       else if (event.key === 'g') prefix.current = Date.now();
     };
     const outside = event => {
@@ -188,15 +208,23 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
     if (!showGuide && path === '/' && params.has('q')) { setQuery(params.get('q')); setSearch(true); }
   }, [showGuide, path, params.get('q')]);
 
-  const links = (href, close) => <Link lang={href.startsWith('/career/') ? 'en' : undefined}
-    href={href} restore aria-current={path === href ? 'page' : undefined} onClick={close}>{t(pages[href])}</Link>;
-  const parent = parentPages.find(section => path.startsWith(section + '/'));
-  const showReturn = parent && !path.startsWith('/data/');
-  const backName = pages[origin?.path || parent];
+  const links = (href, close) => <Link href={href} restore nav aria-current={path === href ? 'page' : undefined} onClick={close}>{t(pages[href])}</Link>;
+  const mapLinks = close => <div className="site-map">{siteMap.map(group => <section key={group.label[0]}>
+    <h3>{t(group.label)}</h3>
+    <ul>{group.pages.map(href => <li key={href}><Link href={href} restore nav aria-current={path === href ? 'page' : undefined} onClick={close}>
+      <strong>{t(pages[href])}</strong><small>{t(descriptions[href])}</small></Link></li>)}</ul>
+  </section>)}
+    <section className="site-map-data"><h3>{t(about.label)}</h3><ul>{about.pages.map(href => <li key={href}>{links(href, close)}</li>)}</ul></section>
+  </div>;
+  const parent = parentPages.find(sec => path.startsWith(sec + '/'));
+  const hasOrigin = Boolean(origin && origin.path !== path && origin.path !== '/');
+  const section = sectionOf(path);
+  const showTabs = section?.pages.length > 1 && (section.pages.includes(path) || section.more?.includes(path));
+  const showReturn = !showTabs && ((parent && !path.startsWith('/data/')) || (hasOrigin && path !== '/'));
+  const backTargetPath = origin?.path || parent;
+  const backName = pages[backTargetPath] || (backTargetPath && pages['/' + backTargetPath.split('/')[1]]);
   const backText = backName
-    ? (zh
-        ? (/^[A-Za-z]/.test(t(backName)) ? t('Back to ', '返回 ') + t(backName) : t('Back to ', '返回') + t(backName))
-        : 'Back to ' + t(backName))
+    ? (zh ? (/^[A-Za-z]/.test(t(backName)) ? t('Back to ', '返回 ') + t(backName) : t('Back to ', '返回') + t(backName)) : 'Back to ' + t(backName))
     : t('Back to previous page', '返回上一页');
   const currentLocale = localeOptions.find(([code]) => code === lang) || localeOptions[0];
   const goBack = event => {
@@ -204,20 +232,77 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
     event.preventDefault();
     history.go(-origin.steps);
   };
-  const navItems = [['/', House, t('Home', '首页')], ['/journey', Compass, t('Journey', '来时路')], ['/honours', Trophy, t('Honours', '荣誉')], ['/races', ClipboardList, t('Races', '比赛')]];
+  const navItems = [['/', House, t('Home', '首页')], ['/journey', Compass, t('Career', '生涯')], ['/honours', Trophy, t('Honours', '荣誉')], ['/races', ClipboardList, t('Races', '比赛')]];
+  const desktopKeys = [...sections.map(item => item.href), 'more'];
+  const inAbout = about.pages.some(href => isActive(path, href));
+  const desktopActiveKey = section?.href || (inAbout ? 'more' : null);
+  const desktopNav = useLiquidDroplet({
+    keys: desktopKeys,
+    activeKey: desktopActiveKey,
+    onSelect: key => {
+      if (key === 'more') {
+        window.requestAnimationFrame(() => {
+          const moreEl = header.current?.querySelector('.primary-nav > details.menu');
+          if (moreEl) moreEl.open = !moreEl.open;
+        });
+      } else {
+        navigate(key, { restore: true, nav: true });
+      }
+    },
+    deps: [lang, path]
+  });
+
+  const mobileKeys = [...navItems.map(([href]) => href), 'menu'];
+  const mobileActiveKey = path === '/' ? '/' : navItems.find(([href]) => section?.href === href)?.[0] || 'menu';
+  const mobileDock = useLiquidDroplet({
+    keys: mobileKeys,
+    activeKey: mobileActiveKey,
+    disabled: isMinimized,
+    onSelect: key => {
+      if (key === 'menu') setMenu(true);
+      else navigate(key, { restore: true, nav: true });
+    },
+    deps: [lang, path, isMinimized]
+  });
+
+  useEffect(() => {
+    if (!isMinimized) {
+      const raf = window.requestAnimationFrame(() => mobileDock.measure());
+      const timer = window.setTimeout(() => mobileDock.measure(), 380);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
+      };
+    }
+  }, [isMinimized, mobileDock.measure]);
+
+  const handleQuickTheme = () => {
+    setThemeSpin(true);
+    window.setTimeout(() => setThemeSpin(false), 360);
+    cycleTheme();
+  };
+  const isDarkActive = theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+
   return <>
     <a href="#content" className="skip button primary">{t('Skip to content', '跳至正文')}</a>
-    <header className="header" ref={header}><div className={'header-inner container' + (path === '/lab' ? ' full' : '')}>
-      <Link className="wordmark" href="/"><strong lang="en">Lewis Hamilton</strong>{' '}<span className="desktop-wordmark" lang="en">CAREER ARCHIVE</span><span className="mobile-wordmark" lang="en">ARCHIVE</span></Link>
-      <nav className="primary-nav" aria-label={t('Primary navigation', '主导航')}>
-        {primaryPages.map(href => <Link key={href} href={href} restore aria-current={isActive(path, href) ? 'page' : undefined}>{t(pages[href])}</Link>)}
-        <details className={'menu' + (secondaryPages.some(href => isActive(path, href)) ? ' current' : '')}>
-          <summary>{t('More', '更多')}<ChevronDown size={14} aria-hidden="true" /></summary>
-          <div className="popup nav-popup">{secondaryPages.map(href => <div key={href}>{links(href, event => event.currentTarget.closest('details').removeAttribute('open'))}</div>)}</div>
+    <header className="header" ref={header}><div className="header-inner container">
+      <Link className="wordmark" href="/" nav><strong lang="en">Lewis Hamilton</strong>{' '}<span className="desktop-wordmark" lang="en">F1 ARCHIVE</span><span className="mobile-wordmark" lang="en">ARCHIVE</span></Link>
+      <nav ref={desktopNav.containerRef} className={'primary-nav' + (desktopNav.isScrubbing ? ' is-scrubbing' : '')}
+        aria-label={t('Primary navigation', '主导航')} {...desktopNav.handlers}>
+        <div className={desktopNav.dropletClassName} style={desktopNav.dropletStyle} aria-hidden="true"><span className="lg-droplet-glint" /></div>
+        {sections.map(({ href, label }) => <Link key={href} ref={desktopNav.setItemRef(href)} href={href} restore nav
+          aria-current={desktopActiveKey === href ? 'page' : undefined}
+          className={desktopNav.highlightedKey === href ? 'is-highlighted' : undefined}
+          onClick={event => { if (desktopNav.suppressNextClickRef.current) event.preventDefault(); }}>
+          {t(label)}
+        </Link>)}
+        <details ref={desktopNav.setItemRef('more')} className={'menu' + (inAbout ? ' current' : '') + (desktopNav.highlightedKey === 'more' ? ' is-highlighted' : '')}>
+          <summary onClick={event => { if (desktopNav.suppressNextClickRef.current) event.preventDefault(); }}>{t('More', '更多')}<ChevronDown size={14} aria-hidden="true" /></summary>
+          <div className="popup nav-popup">{mapLinks(event => event.currentTarget.closest('details').removeAttribute('open'))}</div>
         </details>
       </nav>
       <div className="header-tools">
-        <button className="icon-button search-trigger" onClick={openSearch} aria-label={t('Search archive ⌘K', '搜索档案 ⌘K')} aria-keyshortcuts="Control+K Meta+K" title="⌘K / Ctrl+K"><Search size={18} aria-hidden="true" /><span className="search-copy">{t('Search archive', '搜索档案')}</span>{' '}<kbd aria-hidden="true">⌘K</kbd></button>
+        <button className="icon-button search-trigger" onClick={openSearch} aria-label={t('Search archive ⌘K', '搜索 ⌘K')} aria-keyshortcuts="Control+K Meta+K" title="⌘K / Ctrl+K"><Search size={18} aria-hidden="true" /><span className="search-copy">{t('Search archive', '搜索')}</span>{' '}<kbd aria-hidden="true">⌘K</kbd></button>
         <details className="menu lang-menu">
           <summary aria-label={currentLocale[2] + ' · ' + t('Language', '语言') + ' · ' + currentLocale[1]} title={t('Switch language', '切换语言')}>
             <span>{currentLocale[2]}</span><ChevronDown size={13} aria-hidden="true" />
@@ -230,6 +315,10 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
             </button>)}
           </div>
         </details>
+        <button type="button" className={'icon-button theme-toggle-btn' + (themeSpin ? ' is-spinning' : '')} onClick={handleQuickTheme}
+          aria-label={themeLabel} title={themeLabel}>
+          {isDarkActive ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+        </button>
         <button className="icon-button settings-trigger" onClick={openSettings} aria-label={t('Settings', '设置')} title={t('Settings', '设置')} aria-haspopup="dialog"><Settings size={19} aria-hidden="true" /></button>
         <button className="icon-button compact-menu" onClick={() => setMenu(true)} aria-label={t('Open navigation', '打开导航')}><Menu size={20} aria-hidden="true" /></button>
       </div>
@@ -240,16 +329,51 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
           <ArrowLeft size={16} aria-hidden="true" />{backText}
         </Link>
       </nav>}
+      {showTabs && <nav className="page-tabs" aria-label={t(section.label)}>
+        {section.pages.map(href => <Link key={href} href={href} restore nav aria-current={path === href ? 'page' : isActive(path, href) && href !== '/seasons' ? 'true' : undefined}>{t(pages[href])}</Link>)}
+      </nav>}
       {children}
     </main>
-    <footer className="footer container"><nav className="footer-essentials" aria-label={t('Archive information', '档案信息')}>{['/data/coverage', '/data/sources', '/data/methodology', '/about'].map(href => <span key={href}>{links(href)}</span>)}</nav><div className="legal">
-      <p className="catalogue">{t('Records checked', '档案核对于')} {date(reviewed)} · <Link href={'/data/changelog#v' + currentRelease.version}>v{currentRelease.version}</Link></p>
-      <p>{t('Independent, non-commercial archive. Not affiliated with Sir Lewis Hamilton, McLaren Racing, Mercedes-AMG Petronas F1 Team, Scuderia Ferrari, the FIA or Formula One Management.', '本站为独立、非商业档案，与 Sir Lewis Hamilton、McLaren、Mercedes-AMG Petronas、Scuderia Ferrari、FIA 及 F1 官方组织无任何隶属关系。')}</p>
+    <footer className="footer container"><nav className="footer-essentials" aria-label={t('Archive information', '关于数据')}>{['/data/coverage', '/data/sources', '/data/methodology', '/about'].map(href => <span key={href}>{links(href)}</span>)}</nav><div className="legal">
+      <p className="catalogue">{t('Records checked', '数据核对于')} {date(reviewed)} · v{currentRelease.version}</p>
+      <p>{t('Independent, non-commercial archive. Not affiliated with Lewis Hamilton, Scuderia Ferrari, Mercedes-AMG Petronas, McLaren Racing or the FIA.', '本站为车迷制作的非商业网站，与 Lewis Hamilton、Scuderia Ferrari、Mercedes-AMG Petronas、McLaren Racing 及 FIA 无隶属关系。')}</p>
     </div></footer>
-    <nav className="mobile-tabs" aria-label={t('Mobile navigation', '移动端导航')}>{navItems.map(([href, Icon, label]) => <Link key={href} href={href} restore aria-current={isActive(path, href) ? 'page' : undefined}><span className="tab-icon"><Icon size={20} aria-hidden="true" /></span>{label}</Link>)}<button onClick={() => setMenu(true)}><span className="tab-icon"><Menu size={20} aria-hidden="true" /></span>{t('Menu', '菜单')}</button></nav>
-    <Dialog open={menu} close={() => setMenu(false)} title={t('Archive navigation', '档案导航')} className="mobile-menu">
-      <button className="button secondary" onClick={openSearch}><Search size={16} />{t('Search archive', '搜索档案')}</button>
-      <div className="menu-links">{navigation.map(([label, group]) => <div key={label[0]}><h3 className="label">{t(label)}</h3><ul>{group.map(href => <li key={href}>{links(href, () => setMenu(false))}</li>)}</ul></div>)}</div>
+    <nav ref={mobileDock.containerRef}
+      className={'mobile-tabs' + (isMinimized ? ' is-minimized' : '') + (mobileDock.isScrubbing ? ' is-scrubbing' : '')}
+      aria-label={t('Mobile navigation', '移动端导航')}
+      onClick={() => { if (isMinimized) setIsMinimized(false); }}
+      onTransitionEnd={event => { if (event.target === mobileDock.containerRef.current && !isMinimized) mobileDock.measure(); }}
+      {...mobileDock.handlers}>
+      <div className={mobileDock.dropletClassName} style={mobileDock.dropletStyle} aria-hidden="true"><span className="lg-droplet-glint" /></div>
+      {navItems.map(([href, Icon, label]) => <Link key={href} ref={mobileDock.setItemRef(href)} href={href} restore nav
+        aria-label={isMinimized && mobileActiveKey === href ? t('Expand navigation dock', '展开底部导航栏') : label}
+        title={label}
+        aria-current={mobileActiveKey === href ? 'page' : undefined}
+        className={mobileDock.highlightedKey === href ? 'is-highlighted' : undefined}
+        onClick={event => {
+          if (isMinimized) { event.preventDefault(); event.stopPropagation(); setIsMinimized(false); return; }
+          if (mobileDock.suppressNextClickRef.current) event.preventDefault();
+        }}>
+        <span className="tab-icon"><Icon size={20} aria-hidden="true" /></span>
+        <span className="tab-label">{label}</span>
+      </Link>)}
+      <button type="button" ref={mobileDock.setItemRef('menu')}
+        aria-label={isMinimized && mobileActiveKey === 'menu' ? t('Expand navigation dock', '展开底部导航栏') : t('Menu', '菜单')}
+        title={t('Menu', '菜单')}
+        aria-current={mobileActiveKey === 'menu' ? 'page' : undefined}
+        className={mobileDock.highlightedKey === 'menu' ? 'is-highlighted' : undefined}
+        onClick={event => {
+          if (isMinimized) { event.stopPropagation(); setIsMinimized(false); return; }
+          if (mobileDock.suppressNextClickRef.current) return;
+          setMenu(true);
+        }}>
+        <span className="tab-icon"><Menu size={20} aria-hidden="true" /></span>
+        <span className="tab-label">{t('Menu', '菜单')}</span>
+      </button>
+    </nav>
+    <Dialog open={menu} close={() => setMenu(false)} title={t('All pages', '全部页面')} className="mobile-menu">
+      <button className="button secondary" onClick={openSearch}><Search size={16} />{t('Search archive', '搜索')}</button>
+      {mapLinks(() => setMenu(false))}
       <button className="button secondary" onClick={openSettings}><Settings size={16} aria-hidden="true" />{t('Settings', '设置')}</button>
     </Dialog>
     <Dialog open={settings} close={() => setSettings(false)} title={t('Settings', '设置')}>
@@ -266,14 +390,13 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
       </div>
     </Dialog>
     <SiteGuide open={showGuide} close={closeGuide} setLocale={setLocale} />
-    <Dialog open={search} close={() => setSearch(false)} title={t('Search the archive', '搜索档案')} className="search-dialog" initialFocus="input"
-      onCancel={event => { if (!query) return false; event.preventDefault(); setQuery(''); searchInput.current?.focus(); return true; }}>
-      <div onKeyDown={go}><label className="search-field"><Search size={18} /><span className="sr-only">{t('Search by win number, circuit, constructor or season', '按胜场编号、赛道、车队或赛季搜索')}</span><input ref={searchInput} value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Silverstone, Ferrari, 2008, or #104', '银石、法拉利、2008 或 #104')} /></label>
+    <Dialog open={search} close={() => setSearch(false)} title={t('Search the archive', '搜索')} className="search-dialog" initialFocus="input">
+      <div onKeyDown={go}><div className="search-field"><Search size={18} aria-hidden="true" /><input ref={searchInput} aria-label={t('Search by win number, circuit or season', '按胜场编号、赛道或赛季搜索')} value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Circuit, season, or #106', '赛道、赛季或胜场 #106')} />{query && <button type="button" className="icon-button search-clear" aria-label={t('Clear search', '清除搜索')} onClick={() => { setQuery(''); searchInput.current?.focus(); }}><X size={15} aria-hidden="true" /></button>}</div>
       <ul ref={linkList} className="search-results">{hits.map((row, i) => <li key={row.href + i}><Link href={row.href} onClick={() => setSearch(false)}><span><strong>{row.label}</strong><br /><small className="meta">{row.group}{row.detail && ' · ' + row.detail}</small></span><ArrowRight size={16} aria-hidden="true" /></Link></li>)}</ul>
-      {hits.length === 0 && <p className="meta" role="status">{t('No results for ', '没有找到 ')}“{query}” · {t('Try a season like 2020, a circuit like Silverstone, or #104.', '可尝试 2020、银石或 #104。')}</p>}</div>
+      {hits.length === 0 && <p className="meta" role="status">{t('No results for ', '没有找到 ')}“{query}” · {t('Try a season like 2020 or a win like #106.', '可尝试 2020 或 #106。')}</p>}</div>
     </Dialog>
     <Dialog open={help} close={() => setHelp(false)} title={t('Keyboard shortcuts', '键盘快捷键')}>
-      <ul className="ruled-list"><li><kbd>⌘K / Ctrl+K /</kbd> {t('Search', '搜索')}</li><li><kbd>j / k</kbd> {t('Next / previous table row', '表格下一行 / 上一行')}</li><li><kbd>← / →</kbd> {t('Adjacent archive entry', '相邻档案')}</li>
+      <ul className="ruled-list"><li><kbd>⌘K / Ctrl+K /</kbd> {t('Search', '搜索')}</li><li><kbd>j / k</kbd> {t('Next / previous table row', '表格下一行 / 上一行')}</li><li><kbd>← / →</kbd> {t('Adjacent archive entry', '上一条 / 下一条')}</li>
       {Object.entries(shortcuts).map(([key, href]) => <li key={href}><kbd>g {key}</kbd> {t(pages[href])}</li>)}</ul>
     </Dialog>
   </>;

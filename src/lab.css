@@ -7,10 +7,10 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  background: var(--surface-raised);
+  background: transparent;
   border-bottom: var(--hairline);
   gap: var(--space-3);
-  padding: var(--space-4) var(--page-margin);
+  padding: var(--space-6) 0 var(--space-4);
 }
 .lab-toolbar .lab-heading {
   display: flex;
@@ -19,7 +19,7 @@
   gap: var(--space-2) var(--space-3);
 }
 .lab-heading h1 { margin: 0; font: 600 var(--headline-m)/1.15 var(--font-sans); letter-spacing: -.035em; }
-.lab-heading p { margin: 0; }
+.lab-heading p { margin: 0; flex-basis: 100%; max-width: 60ch; }
 .lab-heading .meta { overflow-wrap: anywhere; }
 .lab-workbench {
   min-width: 0;
@@ -27,8 +27,8 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .lab-query, .lab-inspector, .lab-canvas, .lab-data { min-width: 0; }
-.lab-query { padding: var(--space-3) var(--page-margin) 0; }
-.lab-canvas { padding: var(--space-4) var(--page-margin) var(--space-12); }
+.lab-query { padding: var(--space-3) 0 0; }
+.lab-canvas { padding: var(--space-4) 0 var(--space-12); }
 .lab-inspector { display: none; }
 .lab-tools .lab-toggle-query { display: none; }
 .lab-controls {
@@ -83,9 +83,9 @@
 }
 .lab-chart-heading { justify-content: space-between; }
 .lab-chart-heading h2 { margin: 0; font-size: var(--headline-s); }
-.lab-heatmap table { width: 100%; }
-.lab-heatmap td, .lab-heatmap th { text-align: center; }
-.lab-heatmap td { padding: var(--space-1); }
+.lab-heatmap .table-wrap { max-width: 100%; overflow-x: auto; }
+.lab-heatmap table { width: max(100%, 30rem); }
+.lab-heatmap th, .lab-heatmap td { padding: var(--space-1) var(--space-2); font-size: var(--caption); text-align: center; }
 .lab-heatmap td button {
   width: 100%;
   min-height: var(--space-6);
@@ -120,7 +120,7 @@
   background: var(--border-default);
   border-block-end: var(--hairline);
 }
-.lab-brush-track .brush-include { height: 100%; background: var(--surface-inverse); }
+.lab-brush-track .brush-include { height: 100%; background: var(--chart-cat-1); }
 .lab-brush-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -169,7 +169,14 @@
   padding: var(--space-2);
   margin: var(--space-2) 0;
 }
-.lab-picker .popup { z-index: var(--z-dropdown); }
+.lab-picker .popup {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  z-index: var(--z-dropdown);
+  width: min(21rem, calc(100vw - 2rem));
+  max-height: 60dvh;
+  overflow: auto;
+}
 .lab-picker .popup label { display: flex; align-items: center; gap: var(--space-2); }
 .lab-picker .popup .select-label { display: grid; }
 .lab-picker .popup input[type="search"] { width: 100%; min-width: 0; }
@@ -181,11 +188,6 @@
 }
 .lab-inspector .lab-pinned .match-row { align-items: start; }
 @media (max-width: 479px) {
-  .lab-picker .popup {
-    left: unset;
-    right: 0;
-    width: min(75vw, var(--lab-query));
-  }
   .lab-brush-fields input[type="range"] { min-height: var(--touch-height); }
 }
 @media (min-width: 768px) {
@@ -195,14 +197,15 @@
   .lab-workbench { grid-template-columns: var(--filter-rail-width) minmax(0, 1fr); }
   .lab-query {
     border-inline-end: var(--hairline);
-    padding: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
   }
+  .lab-workbench:not(.query-collapsed) .lab-canvas { padding-inline-start: var(--space-5); }
   .lab-query .lab-rail { display: block; width: 100%; }
   .lab-query .filter-compact { display: none; }
   .lab-tools .lab-toggle-query { display: inline-flex; }
   .lab-workbench.query-collapsed { grid-template-columns: minmax(0, 1fr); }
   .lab-workbench.query-collapsed .lab-query { display: none; }
-  .lab-resize { display: flex; }
+  .lab-resize { display: flex; border: 0; }
 }
 @media (min-width: 1280px) {
   .lab-workbench { grid-template-columns: var(--lab-query) minmax(0, 1fr) var(--lab-inspector); }
@@ -216,7 +219,7 @@
     background: var(--surface-sunken);
   }
   .lab-workbench.inspector-collapsed .lab-inspector { display: none; }
-  .lab-canvas { padding-inline: var(--space-5); }
+  .lab-workbench:not(.inspector-collapsed) .lab-canvas { padding-inline-end: var(--space-5); }
 }
 .lab-comparands {
   display: flex;
@@ -233,10 +236,11 @@
   min-height: var(--space-6);
   font-size: var(--body-s);
 }
+
 .lab-selection-note { margin-block-end: var(--space-2); }
-.lab-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-3); }
-.lab-controls > .select-label select { width: 100%; }
-.lab-chart-options { grid-column: 1 / -1; }
+.lab-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-4); }
+.lab-controls > .select-label select { width: auto; min-width: 7.5rem; }
+.lab-chart-options { flex-basis: 100%; }
 .lab-chart-options > summary {
   display: inline-flex; gap: var(--space-1); align-items: center; width: fit-content;
   min-height: var(--control-height); color: var(--color-text-secondary); font-size: var(--body-s); font-weight: 500;
@@ -249,13 +253,15 @@
     display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-5);
   }
   .lab-controls > .select-label select { width: auto; min-width: 9rem; }
-  .lab-chart-options { grid-column: auto; margin-inline-start: auto; }
+  .lab-chart-options { flex-basis: auto; margin-inline-start: auto; }
   .lab-chart-options[open] { flex-basis: 100%; margin-inline-start: 0; }
 }
 @media (max-width: 47.99rem) {
   .lab-toolbar { padding: var(--space-2) 0; gap: var(--space-2); background: transparent; }
+  .lab-presets .popup { inset-inline-start: 0; inset-inline-end: auto; max-width: min(18rem, calc(100vw - 2rem)); }
+  .lab-tools .export .popup { inset-inline-start: 0; inset-inline-end: auto; max-width: min(16rem, calc(100vw - 2rem)); }
   .lab-query { padding: var(--space-2) 0 0; }
-  .lab-canvas { padding: var(--space-2) 0 var(--space-8); }
+  .lab-canvas { padding: var(--space-2) 0 calc(var(--tab-height) + var(--space-12)); }
   .lab-tools .icon-button:disabled { display: none; }
   .lab-controls { padding: var(--space-2) 0; gap: var(--space-2) var(--space-3); }
   .lab-metrics > .label { margin-bottom: var(--space-1); }

@@ -1,0 +1,6 @@
+{
+  "font-serif": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans TC\", \"Noto Sans SC\", \"Microsoft JhengHei\", \"Microsoft YaHei\", system-ui, sans-serif",
+  "font-display": "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans TC\", \"Noto Sans SC\", \"Microsoft JhengHei\", \"Microsoft YaHei\", system-ui, sans-serif",
+  "font-sans": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"IBM Plex Sans\", \"Noto Sans TC\", \"Noto Sans SC\", \"Microsoft JhengHei\", \"Microsoft YaHei\", system-ui, sans-serif",
+  "font-condensed": "\"IBM Plex Sans Condensed\", \"SF Pro Display\", \"PingFang TC\", \"PingFang SC\", \"Hiragino Sans GB\", \"Noto Sans TC\", \"Noto Sans SC\", sans-serif"
+}

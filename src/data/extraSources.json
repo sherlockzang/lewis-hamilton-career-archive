@@ -2,13 +2,13 @@
   "f1db": {
     "id": "f1db",
     "publisher": "F1DB",
-    "title": "F1DB Formula One Database Release v2026.21.0",
-    "url": "https://github.com/f1db/f1db/releases/tag/v2026.21.0",
+    "title": "F1DB Formula One Database Release v2026.23.0",
+    "url": "https://github.com/f1db/f1db/releases/tag/v2026.23.0",
     "scope": [
       "2007–2026 F1 race results, qualifying, grids, sprints, fastest laps & standings",
       "2007–2026 全量 F1 正赛、排位、发车、冲刺赛、最快圈速与积分榜主库"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "openf1": {
     "id": "openf1",
@@ -19,7 +19,7 @@
       "2023–2026 official session results and sprint/starting-grid telemetry",
       "2023–2026 现代赛季官方分站赛果与冲刺赛/发车顺位交叉核验"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wikiHamilton": {
     "id": "wikiHamilton",
@@ -30,7 +30,7 @@
       "2007–2026 F1 career summary & biographical timeline",
       "2007–2026 生涯总表与官方生平经历"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wikiAchieve": {
     "id": "wikiAchieve",
@@ -38,10 +38,10 @@
     "title": "List of career achievements by Lewis Hamilton",
     "url": "https://en.wikipedia.org/wiki/List_of_career_achievements_by_Lewis_Hamilton",
     "scope": [
-      "106 Grand Prix wins, 207 podiums, 104 poles and major awards",
-      "106 场分站胜场、207 次领奖台、104 杆位与重大奖项汇编"
+      "106 Grand Prix wins, 209 podiums, 105 poles and major awards",
+      "106 场分站胜场、209 次领奖台、105 杆位与重大奖项汇编"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wikiWinners": {
     "id": "wikiWinners",
@@ -52,7 +52,7 @@
       "All-time Grand Prix win totals cross-check",
       "F1 历史分站胜场榜单交叉核验"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wikiPoles": {
     "id": "wikiPoles",
@@ -63,7 +63,7 @@
       "All-time Formula One pole position cross-check",
       "F1 历史杆位榜单交叉核验"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wikiRecords": {
     "id": "wikiRecords",
@@ -74,7 +74,7 @@
       "All-time Formula One driver records and prior benchmarks",
       "F1 历史车手纪录与前纪录保持者对照"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2007": {
     "id": "wiki2007",
@@ -85,7 +85,7 @@
       "2007 Grand Prix calendar, qualifying, sprints and standings",
       "2007 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2008": {
     "id": "wiki2008",
@@ -96,7 +96,7 @@
       "2008 Grand Prix calendar, qualifying, sprints and standings",
       "2008 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2009": {
     "id": "wiki2009",
@@ -107,7 +107,7 @@
       "2009 Grand Prix calendar, qualifying, sprints and standings",
       "2009 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2010": {
     "id": "wiki2010",
@@ -118,7 +118,7 @@
       "2010 Grand Prix calendar, qualifying, sprints and standings",
       "2010 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2011": {
     "id": "wiki2011",
@@ -129,7 +129,7 @@
       "2011 Grand Prix calendar, qualifying, sprints and standings",
       "2011 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2012": {
     "id": "wiki2012",
@@ -140,7 +140,7 @@
       "2012 Grand Prix calendar, qualifying, sprints and standings",
       "2012 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2013": {
     "id": "wiki2013",
@@ -151,7 +151,7 @@
       "2013 Grand Prix calendar, qualifying, sprints and standings",
       "2013 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2014": {
     "id": "wiki2014",
@@ -162,7 +162,7 @@
       "2014 Grand Prix calendar, qualifying, sprints and standings",
       "2014 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2015": {
     "id": "wiki2015",
@@ -173,7 +173,7 @@
       "2015 Grand Prix calendar, qualifying, sprints and standings",
       "2015 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2016": {
     "id": "wiki2016",
@@ -184,7 +184,7 @@
       "2016 Grand Prix calendar, qualifying, sprints and standings",
       "2016 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2017": {
     "id": "wiki2017",
@@ -195,7 +195,7 @@
       "2017 Grand Prix calendar, qualifying, sprints and standings",
       "2017 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2018": {
     "id": "wiki2018",
@@ -206,7 +206,7 @@
       "2018 Grand Prix calendar, qualifying, sprints and standings",
       "2018 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2019": {
     "id": "wiki2019",
@@ -217,7 +217,7 @@
       "2019 Grand Prix calendar, qualifying, sprints and standings",
       "2019 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2020": {
     "id": "wiki2020",
@@ -228,7 +228,7 @@
       "2020 Grand Prix calendar, qualifying, sprints and standings",
       "2020 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2021": {
     "id": "wiki2021",
@@ -239,7 +239,7 @@
       "2021 Grand Prix calendar, qualifying, sprints and standings",
       "2021 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2022": {
     "id": "wiki2022",
@@ -250,7 +250,7 @@
       "2022 Grand Prix calendar, qualifying, sprints and standings",
       "2022 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2023": {
     "id": "wiki2023",
@@ -261,7 +261,7 @@
       "2023 Grand Prix calendar, qualifying, sprints and standings",
       "2023 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2024": {
     "id": "wiki2024",
@@ -272,7 +272,7 @@
       "2024 Grand Prix calendar, qualifying, sprints and standings",
       "2024 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2025": {
     "id": "wiki2025",
@@ -283,7 +283,7 @@
       "2025 Grand Prix calendar, qualifying, sprints and standings",
       "2025 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   },
   "wiki2026": {
     "id": "wiki2026",
@@ -294,6 +294,6 @@
       "2026 Grand Prix calendar, qualifying, sprints and standings",
       "2026 赛季大奖赛赛程、排位、冲刺赛与年度积分榜"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-25"
   }
 }

@@ -199,10 +199,10 @@ async function journeyAndLegacy() {
   }));
   await check('Honours 7x showcase filter and Records achievements wall', () => withPage(desktop, async page => {
     await open(page, '/honours');
-    await expect(page.locator('.crown-showcase')).toBeVisible();
+    await expect(page.locator('.seven-crowns-showcase')).toBeVisible();
     await page.locator('main').getByLabel('Constructor').selectOption('ferrari');
     await expect(page).toHaveURL(/team=ferrari/);
-    await expect(page.locator('.crown-showcase')).toBeHidden();
+    await expect(page.locator('.seven-crowns-showcase')).toBeHidden();
     await open(page, '/records');
     await expect(page.locator('#achievements-wall .achievement-card')).toHaveCount(6);
     await expect(page.locator('#win-ladder li')).toHaveCount(6);
@@ -224,6 +224,7 @@ async function keyboardAndLab() {
     await page.keyboard.press('g');
     await page.keyboard.press('m');
     await expect(page).toHaveURL(/\/races/);
+    await assertTitle(page, 'Race centre');
     await page.keyboard.press('f');
     await expect(page.locator('.entry-filters .filter-rail summary').first()).toBeFocused();
     await page.getByRole('link', { name: 'Open in Lab' }).focus();
@@ -259,8 +260,8 @@ async function archiveNavigation() {
     await open(page, '/');
     await expect(page.locator('main .archive-photo img')).toBeVisible();
     const menu = page.getByRole('navigation', { name: 'Explore the archive' });
-    await expect(menu.getByRole('link')).toHaveCount(6);
-    await menu.getByRole('link', { name: /Race centre/ }).click();
+    await expect(menu.getByRole('link')).toHaveCount(8);
+    await menu.getByRole('link', { name: /^Races/ }).click();
     await page.getByRole('button', { name: 'Mercedes', exact: true }).click();
     await page.getByRole('searchbox', { name: 'Search races' }).fill('2024 British');
     const rowLink = page.locator('[data-row-id="' + silverstone.id + '"] .entry-date:visible');
@@ -335,9 +336,22 @@ async function vision() {
       await cdp.send('Emulation.setEmulatedVisionDeficiency', { type });
       for (const route of ['/', '/wins?view=charts', '/seasons/compare', '/circuits?view=scatter', '/lab']) {
         await open(page, route);
-        await expect(page.locator('main svg[role="img"]').first()).toBeVisible();
+        await expect(page.locator('main svg[role="group"], main svg[role="img"]').first()).toBeVisible();
       }
     }
+  }));
+  await check('Shareable poster modal renders preview and Barcode switches 3 modes', () => withPage(desktop, async page => {
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Cumulative' }).click();
+    await expect(page).toHaveURL(/chart=curve/);
+    await page.getByRole('button', { name: 'Heatmap' }).click();
+    await expect(page).toHaveURL(/chart=heatmap/);
+    await expect(page.locator('.career-hm-grid')).toBeVisible();
+    await page.getByRole('button', { name: 'Share poster' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Export Data Poster' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.poster-preview-img')).toBeVisible({ timeout: 10000 });
+    await dialog.getByRole('button', { name: 'Close' }).click();
   }));
 }
 

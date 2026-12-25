@@ -19,9 +19,9 @@ const chapters = [
     icon: Compass, label: ['Getting around', '浏览与搜索'],
     title: ['Find your way around', '先找你想看的内容'],
     tips: [
-      ['Use the homepage cards or main navigation to jump straight into The Road Here, Honours, Races, Wins, Seasons and Analytics Lab.', '首页卡片、顶部导航与手机底栏均可直达「来时路」「荣誉」「比赛」「胜场」「赛季」与「分析平台」。'],
-      ['Open Search (⌘K / Ctrl+K) and type a circuit, a season such as 2008 or 2026, or a win number like #104.', '点搜索（或按 ⌘K / Ctrl+K），输入赛道、赛季（如 2008 或 2026）或胜场编号（如 #104）即可直达。'],
-      ['Use the back link at the top of any detail page to return to your previous view with filters intact.', '打开详情页后，点页面顶部的返回链接即可回到原来的浏览位置。']
+      ['Use the homepage cards or six-pillar navigation (Career, Races, Wins, Seasons, Honours, Analytics) to jump anywhere in the archive.', '全站分为生涯、比赛、胜场、赛季、荣誉与数据分析六个栏目。电脑端用顶部导航，手机端用可折叠底栏。'],
+      ['Open Search (⌘K / Ctrl+K) and type a circuit, a season such as 2008 or 2026, or a win number like #106.', '点搜索（或按 ⌘K / Ctrl+K），输入赛道、赛季（如 2008 或 2026）或胜场编号（如 #106）即可直达。'],
+      ['Click “Share poster” on the homepage, Honours, Records, any Race, Win or Season to export high-res shareable posters.', '首页、荣誉、纪录及每场分站/胜场/赛季页均支持一键生成高清数据分享海报。']
     ]
   },
   {
@@ -45,8 +45,8 @@ const chapters = [
     icon: ClipboardList, label: ['Races', '比赛中心'],
     title: ['Explore every Grand Prix start', '查阅每一场 F1 大奖赛'],
     tips: [
-      ['Filter every Formula One race entry from Melbourne 2007 through 2026 by constructor (McLaren, Mercedes, Ferrari), season, circuit, pole, fastest lap or result.', '可按车队（McLaren、Mercedes、Ferrari）、赛季、赛道、杆位、最快圈与完赛层级筛选 2007–2026 年全部 F1 正赛记录。'],
-      ['Open any race to inspect Qualifying, Starting Grid, Race Finish, Sprint results, teammate comparison and primary sources.', '点开任意分站可查看排位赛、发车位、正赛名次、冲刺赛成绩、队友同场对比及资料来源。']
+      ['Filter all 403 Formula One race entries from Melbourne 2007 through the 2026 Abu Dhabi finale by constructor, season, circuit, pole, fastest lap or result.', '可按车队、赛季、赛道、杆位、最快圈与完赛层级筛选 2007–2026 全部 403 场 F1 正赛记录。'],
+      ['Open any race to inspect Qualifying, Starting Grid, Race Finish, Sprint results, weekend position trajectory and primary sources.', '点开任意分站可查看排位、发车、完赛、冲刺赛成绩、周末名次走势及资料来源。']
     ]
   },
   {

@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Download, ExternalLink, SlidersHorizontal, X } from 'lucide-react';
 import { byRace, circuits, races, records, reviewed, sources, teams, wins } from './archive.js';
+import { useLiquidDroplet } from './liquidGlass.js';
 import { circuitLabel, circuitZhNames, finishTiers, gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
 import { csv, gridBand, paginate, raceFilters, racePath, circuitPath, seasonPath, selected, sortRows, winFilters, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
@@ -22,10 +23,10 @@ export function SourceNote({ ids = [], asOf = reviewed, selectedScope = false })
   const { t, date } = useLocale();
   const group = [...new Set(ids)].filter(id => sources[id]);
   const duplicates = new Set(group.map(id => sources[id].publisher).filter((name, i, names) => names.indexOf(name) !== i));
-  return <p className="source-note">{group.length > 0 && <><span>{t('Sources', '来源')}</span>{' '}
-    {group.length > 3 ? <Link href={'/data/sources?ids=' + group.join(',')}>{t('View source register', '查看所用来源')}</Link> : group.map((id, i) => <span key={id}>{i > 0 && ' · '}<a href={sources[id].url} title={sources[id].title} target="_blank" rel="noreferrer">{duplicates.has(sources[id].publisher) ? sources[id].title : sources[id].publisher}<ExternalLink aria-hidden="true" size={11} /></a></span>)}{' · '}</>}
-    {selectedScope ? t('Selected records · checked', '精选记录 · 核对于') : t('Data as of', '数据截至')} {date(asOf)}{' · '}<Link href="/data/methodology">{t('Methodology', '统计口径')}</Link>
-  </p>;
+  return <details className="source-note"><summary>{t('Sources', '数据来源')}</summary><p>{group.length > 0 && <>
+    {group.length > 3 ? <Link href={'/data/sources?ids=' + group.join(',')}>{t(`${group.length} sources`, `共 ${group.length} 个来源`)}</Link> : group.map((id, i) => <span key={id}>{i > 0 && ' · '}<a href={sources[id].url} title={sources[id].title} target="_blank" rel="noreferrer">{duplicates.has(sources[id].publisher) ? sources[id].title : sources[id].publisher}<ExternalLink aria-hidden="true" size={11} /></a></span>)}{' · '}</>}
+    {selectedScope ? t('Checked', '核对于') : t('Data as of', '数据截至')} {date(asOf)}{' · '}<Link href="/data/methodology">{t('How we count', '统计说明')}</Link>
+  </p></details>;
 }
 
 export function Stats({ items, ids, asOf, selectedScope, className = '', hideMissing = false }) {
@@ -35,37 +36,37 @@ export function Stats({ items, ids, asOf, selectedScope, className = '', hideMis
   const shown = visible.length ? visible : items;
   return <div className={className}><dl className={'stats-strip' + (hideMissing ? ' stats-compact' : '')} style={hideMissing ? { '--stat-cols': Math.min(shown.length, 6) } : undefined}>{shown.map(([label, value, caption], i) => <div key={i} className="stat">
     <dt className="label">{label}</dt><dd className="stat-value">{value ?? '—'}</dd>{caption && <dd className="meta">{caption}</dd>}
-  </div>)}</dl>{omitted.length > 0 && <p className="meta stat-omitted">{t('Not recorded: ', '暂未收录：')}{omitted.join(' · ')}</p>}{ids && <SourceNote ids={ids} asOf={asOf} selectedScope={selectedScope} />}</div>;
+  </div>)}</dl>{omitted.length > 0 && <p className="meta stat-omitted">{t('Not recorded: ', '暂无记录：')}{omitted.join(' · ')}</p>}{ids && <SourceNote ids={ids} asOf={asOf} selectedScope={selectedScope} />}</div>;
 }
 
 export function NextLink({ href, children }) {
   return <Link href={href} className="next-link">{children}<ArrowRight aria-hidden="true" size={16} /></Link>;
 }
 
-export function Team({ id }) {
-  const item = teams[id];
-  if (!item) return id;
-  return <Link href={item.route} className={'team ' + item.era} lang="en">{item.name}</Link>;
+export function TeamMark({ id }) {
+  return <ConstructorBadge id={id} />;
 }
 
-export const countryCodes = {
-  australia: 'au', malaysia: 'my', bahrain: 'bh', spain: 'es', monaco: 'mc',
-  canada: 'ca', 'united-states': 'us', 'united-states-of-america': 'us', france: 'fr', 'united-kingdom': 'gb',
-  germany: 'de', hungary: 'hu', turkey: 'tr', italy: 'it', belgium: 'be',
-  singapore: 'sg', japan: 'jp', brazil: 'br', 'united-arab-emirates': 'ae',
-  'south-korea': 'kr', india: 'in', austria: 'at', russia: 'ru', mexico: 'mx',
-  azerbaijan: 'az', netherlands: 'nl', portugal: 'pt', qatar: 'qa', 'saudi-arabia': 'sa',
-  china: 'cn'
-};
+export function Team({ id, plain = false, mark = true }) {
+  const { teamName } = useLocale();
+  const item = teams[id];
+  if (!item) return id;
+  const content = <>{mark && <ConstructorBadge id={id} />}<span>{teamName(id)}</span></>;
+  if (plain) return <span className={'team ' + item.era}>{content}</span>;
+  return <Link href={item.route} className={'team ' + item.era}>{content}</Link>;
+}
+
+import { countryCodes } from './flags.js';
+export { countryCodes };
 
 export function TeamFlag({ id }) {
   const code = countryCodes[id];
-  return code && <img className="team-flag" src={import.meta.env.BASE_URL + 'flags/' + code + '.svg'} alt="" width="28" height="21" />;
+  return code && <img className="team-flag" src={import.meta.env.BASE_URL + 'flags/' + code + '.svg'} alt="" width="28" height="21" loading="lazy" decoding="async" />;
 }
 
 const constructorThemes = {
-  mclaren: { bg: '#262930', sec: '#FF8000', accent: '#E5E7EB', border: '#9CA3AF', code: 'MCL' },
-  mercedes: { bg: '#0F172A', sec: '#00D2BE', accent: '#E2E8F0', border: '#00A19B', code: 'MER' },
+  mclaren: { bg: '#262930', sec: '#FF8000', accent: '#FFFFFF', border: '#6B7280', code: 'MCL' },
+  mercedes: { bg: '#0F172A', sec: '#00D2BE', accent: '#F1F5F9', border: '#00A19B', code: 'MER' },
   ferrari: { bg: '#DC0000', sec: '#FFF200', accent: '#FFFFFF', border: '#990000', code: 'FER' }
 };
 
@@ -75,18 +76,19 @@ export function ConstructorBadge({ id, large = false }) {
   return <svg className={'club-badge' + (large ? ' club-badge-lg' : '')} viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
     <path d="M16 2 L27.5 5.6 V15.6 C27.5 23.2 22.6 28 16 30.6 C9.4 28 4.5 23.2 4.5 15.6 V5.6 Z" fill={theme.bg} stroke={theme.border} strokeWidth="1.2" strokeLinejoin="round" />
     <rect x="6" y="6.5" width="20" height="3.2" fill={theme.sec} />
-    <text x="16" y="20.2" textAnchor="middle" fill={theme.accent} fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Sans Condensed, sans-serif" letterSpacing="0.2">{theme.code}</text>
+    <text x="16" y="20.4" textAnchor="middle" fill={theme.accent} fontSize="7.6" fontWeight="700" fontFamily="IBM Plex Sans Condensed, sans-serif" letterSpacing="0.2">{theme.code}</text>
   </svg>;
 }
 
 export function CircuitLink({ id, mark = false, bilingual = false }) {
-  const { t, zh, lang } = useLocale();
+  const { t, zh, hant } = useLocale();
   const c = circuits[id];
   if (!c) return id;
+  const label = zh ? (circuitLabel(c.name, true, hant) || c.zhName || c.shortName || c.name) : (c.shortName || c.name);
   const zhName = circuitZhNames[c.name] || c.zhName;
-  return <Link href={circuitPath(id)} className="opponent" lang="en">
+  return <Link href={circuitPath(id)} className="opponent">
     {mark && <TeamFlag id={c.country} />}
-    <span>{c.shortName || c.name}{bilingual && zh && zhName && <span className="opp-zh" lang={lang}> {t(zhName, zhName)}</span>}</span>
+    <span>{bilingual && !zh ? c.shortName || c.name : label}{bilingual && zh && zhName && label !== zhName && <span className="opp-zh"> {t(zhName, zhName)}</span>}</span>
   </Link>;
 }
 
@@ -110,16 +112,36 @@ export function FinishBadge({ row, link = true }) {
   return link ? <Link href={racePath(row)} className="score">{body}</Link> : body;
 }
 
+export function MoreButton({ open, total, noun, onClick, className = '' }) {
+  const { t } = useLocale();
+  return <button type="button" className={'button secondary show-more ' + className} aria-expanded={open} onClick={onClick}>
+    {open ? t('Show fewer', '收起') : t(`Show all ${total}`, `展开全部 ${total} ${noun ?? '条'}`)}<ChevronDown size={14} aria-hidden="true" />
+  </button>;
+}
+
+export function ShowMore({ items, first = 5, className = 'period-entries', noun, children }) {
+  const [open, setOpen] = useState(false);
+  const shown = open ? items : items.slice(0, first);
+  return <>
+    <ul className={className}>{shown.map(children)}</ul>
+    {items.length > first && <MoreButton open={open} total={items.length} noun={noun} onClick={() => setOpen(value => !value)} />}
+  </>;
+}
+
+export function Explain({ title, children }) {
+  return <details className="explain"><summary>{title}<ChevronDown size={14} aria-hidden="true" /></summary><div>{children}</div></details>;
+}
+
 export function Notice({ children, className = '' }) {
-  return <p className={'notice ' + className}>{children}</p>;
+  return <div className={'notice ' + className}>{children}</div>;
 }
 
 export function SelectedNote({ kind = 'races' }) {
   const { t } = useLocale();
   return <p className="meta scope-note">
     {kind === 'wins'
-      ? t(`All ${wins.length} Formula One Grand Prix victories indexed`, `全量收录 F1 生涯全部 ${wins.length} 场分站冠军`)
-      : t(`Full Formula One Grand Prix ledger · ${races.length} race entries (2007–2026)`, `F1 成年职业生涯全量档案 · ${races.length} 场大奖赛（2007–2026）`)} · <Link href="/data/coverage">{t('Coverage', '覆盖范围')}</Link>
+      ? t(`Full victory archive · ${wins.length} Grand Prix wins`, `已收录全部 ${wins.length} 场 F1 分站冠军`)
+      : t(`Full Formula One archive · ${races.length} starts (2007–2026)`, `已收录 2007–2026 年全部 ${races.length} 场 F1 大奖赛`)} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link>
   </p>;
 }
 
@@ -129,9 +151,25 @@ export function Empty({ title, children, action }) {
 }
 
 export function Segment({ label, items, value, onChange }) {
-  return <div className="segment" role="group" aria-label={label}>{items.map(([key, name]) =>
-    <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)}>{name}</button>
-  )}</div>;
+  const keys = items.map(([key]) => key);
+  const droplet = useLiquidDroplet({
+    keys,
+    activeKey: value,
+    onSelect: onChange,
+    deps: [items.length, label]
+  });
+  return <div ref={droplet.containerRef} className={'segment has-droplet' + (droplet.isScrubbing ? ' is-scrubbing' : '')}
+    role="group" aria-label={label} {...droplet.handlers}>
+    <div className={droplet.dropletClassName} style={droplet.dropletStyle} aria-hidden="true"><span className="lg-droplet-glint" /></div>
+    {items.map(([key, name]) =>
+      <button key={key} ref={droplet.setItemRef(key)} type="button"
+        className={droplet.highlightedKey === key ? 'is-highlighted' : undefined}
+        aria-pressed={value === key}
+        onClick={() => { if (droplet.suppressNextClickRef.current) return; onChange(key); }}>
+        {name}
+      </button>
+    )}
+  </div>;
 }
 
 export function Select({ label, name, value, onChange, choices, all }) {
@@ -163,8 +201,9 @@ export function Dialog({ open, close, title, children, className = '', initialFo
   </dialog>;
 }
 
-export function Rows({ rows, columns, sort, onSort, id = 'ledger', caption, compact, rowClass, mobile, onSelect, onHover, selectedId }) {
+export function Rows({ rows, columns, sort, onSort, id = 'ledger', caption, compact, rowClass, mobile, mobileFirst = Infinity, onSelect, onHover, selectedId }) {
   const { t } = useLocale();
+  const [allMobile, setAllMobile] = useState(false);
   const order = (sort || '').split(',');
   const sortValue = (key, event) => {
     const current = order.find(item => item.replace(/^-/, '') === key);
@@ -193,7 +232,8 @@ export function Rows({ rows, columns, sort, onSort, id = 'ledger', caption, comp
         {columns.map(col => <td key={col.key} className={col.numeric ? 'num-col' : ''}>{col.render ? col.render(row) : col.value(row) ?? '—'}</td>)}
       </tr>)}</tbody></table>
     </div>
-    {mobile && <ul className="compact-list">{rows.map(row => <li key={row.id} data-row-id={row.id} className={(rowClass?.(row) ?? '') + (selectedId === row.id ? ' selected-row' : '')}>{mobile(row)}</li>)}</ul>}
+    {mobile && <ul className="compact-list">{(allMobile ? rows : rows.slice(0, mobileFirst)).map(row => <li key={row.id} data-row-id={row.id} className={(rowClass?.(row) ?? '') + (selectedId === row.id ? ' selected-row' : '')}>{mobile(row)}</li>)}</ul>}
+    {mobile && rows.length > mobileFirst && <MoreButton className="mobile-only" open={allMobile} total={rows.length} onClick={() => setAllMobile(value => !value)} />}
   </div>;
 }
 
@@ -240,30 +280,78 @@ export const gridBandChoices = t => [
   ['back', t('P11+ / Pit lane', '第 11 位及以后 / 维修区')]
 ];
 
+function computeRaceFacetCounts(data, params, groups, winsMode, predicate) {
+  const counts = {};
+  let shared = null;
+  for (const key of groups) {
+    let subset;
+    if (params.has(key)) {
+      const variant = new URLSearchParams(params);
+      variant.delete(key);
+      subset = data.filter(row => predicate(row, variant));
+    } else {
+      if (!shared) shared = data.filter(row => predicate(row, params));
+      subset = shared;
+    }
+    const map = new Map();
+    for (const row of subset) {
+      const race = winsMode ? byRace[row.race] : row;
+      if (!race) continue;
+      let vals = [];
+      switch (key) {
+        case 'team': vals = [race.team]; break;
+        case 'season': vals = [race.season]; break;
+        case 'circuit': vals = [race.circuit]; break;
+        case 'tier':
+          vals = [race.finishType];
+          if (race.win) vals.push('win', 'podium', 'points');
+          else if (race.podium) vals.push('podium', 'points');
+          else if (race.points > 0) vals.push('points');
+          break;
+        case 'pole': vals = [race.pole ? '1' : '0']; break;
+        case 'fl': vals = [race.fastestLap ? '1' : '0']; break;
+        case 'sprint':
+          if (race.sprintPosition != null || race.sprintPositionText != null) vals.push('1');
+          if (race.sprintPosition === 1) vals.push('win');
+          if (race.sprintPoints > 0) vals.push('points');
+          break;
+        case 'milestone': vals = [(race.milestone || row.milestone) ? '1' : '0']; break;
+        case 'gridBand': vals = [gridBand(race.grid)]; break;
+        case 'chelem': vals = [(race.grandChelem || row.grandChelem) ? '1' : '0']; break;
+        default: vals = [race[key]];
+      }
+      for (const v of new Set(vals.filter(Boolean))) {
+        map.set(String(v), (map.get(String(v)) || 0) + 1);
+      }
+    }
+    counts[key] = map;
+  }
+  return counts;
+}
+
 export function FilterRail({ values, setValues, data, predicate, winsMode = false, lab = false, title, specialised = [], hide = [] }) {
-  const { t } = useLocale();
+  const { t, zh, hant, teamName } = useLocale();
   const keys = winsMode ? winFilters : raceFilters;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(new URLSearchParams());
   const id = useId();
   const raceRows = winsMode ? data.map(row => byRace[row.race]).filter(Boolean) : data;
   const options = {
-    team: Object.entries(teams).map(([key, team]) => [key, team.name]),
+    team: Object.keys(teams).map(key => [key, teamName(key)]),
     season: [...new Set(raceRows.map(row => row.season))].sort().reverse().map(value => [value, value]),
-    circuit: Object.values(circuits).map(c => [c.id, c.shortName || c.name]).sort((a, b) => a[1].localeCompare(b[1])),
-    country: [...new Set(raceRows.map(r => r.country))].sort().map(c => [c, c.replaceAll('-', ' ').replace(/\b\w/g, x => x.toUpperCase())]),
+    circuit: Object.values(circuits).map(c => [c.id, zh ? (circuitLabel(c.name, true, hant) || c.shortName || c.name) : (c.shortName || c.name)]).sort((a, b) => a[1].localeCompare(b[1])),
     tier: Object.entries(finishTiers).map(([k, v]) => [k, t(v)]),
     pole: [['1', t('Pole position', '杆位')], ['0', t('Non-pole', '非杆位')]],
     fl: [['1', t('Fastest lap', '最快圈速')], ['0', t('No fastest lap', '无最快圈速')]],
     sprint: [['1', t('Sprint weekend', '冲刺赛周末')], ['win', t('Sprint win', '冲刺赛冠军')], ['points', t('Sprint points', '冲刺赛得分')]],
     milestone: [['1', t('Milestone race / win', '里程碑节点')]],
     gridBand: gridBandChoices(t),
-    chelem: [['1', t('Grand Chelem', '大满贯 (Grand Chelem)')]]
+    chelem: [['1', t('Grand Chelem', '大满贯')]]
   };
   const labels = {
     team: t('Constructor', '车队'), season: t('Season', '赛季'), circuit: t('Circuit', '赛道'),
-    country: t('Country', '国家/地区'), tier: t('Result', '赛果层级'), pole: t('Qualifying pole', '杆位'),
-    fl: t('Fastest lap', '最快圈速'), sprint: t('Sprint weekend', '冲刺赛'), milestone: t('Milestones', '里程碑'),
+    tier: t('Result', '赛果'), pole: t('Pole', '杆位'),
+    fl: t('Fastest lap', '最快圈速'), sprint: t('Sprint', '冲刺赛'), milestone: t('Milestones', '里程碑'),
     gridBand: t('Starting grid', '发车顺位'), chelem: t('Grand Chelem', '大满贯')
   };
   const groups = ['team', 'season', 'tier', 'circuit', 'pole', 'fl', 'sprint', 'milestone', ...(winsMode ? ['gridBand', 'chelem'] : [])].filter(key => !hide.includes(key));
@@ -273,42 +361,54 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
   const active = keys.filter(key => values.has(key)).length;
   const common = groups.filter(key => ['team', 'season', 'tier', 'circuit'].includes(key));
   const advanced = groups.filter(key => !common.includes(key));
+  const groupSig = groups.join(',');
 
-  function groupControls(items, params, change) {
-    return items.map(key => <details className="filter-group" key={key} open={key === 'team' || (lab && key === 'season') || params.has(key) ? true : undefined}>
-      <summary className="label">{labels[key]} {selected(params, key).length > 0 && <span className="num">{selected(params, key).length}</span>}<ChevronDown size={14} /></summary>
-      <div className="filter-options">{options[key].map(([value, label]) => {
-        const isChecked = selected(params, key).includes(value);
-        const variant = new URLSearchParams(params);
-        variant.set(key, value);
-        const count = data.filter(row => predicate(row, variant)).length;
-        return <label key={value} className={count === 0 && !isChecked ? 'option-zero' : undefined}>
-          <input type="checkbox" checked={isChecked} onChange={() => change({ [key]: isChecked ? selected(params, key).filter(item => item !== value) : [...selected(params, key), value] })} />
-          <span>{label}</span><small>{count}</small>
-        </label>;
-      })}</div>
-    </details>);
+  const mainCounts = useMemo(
+    () => computeRaceFacetCounts(data, values, groups, winsMode, predicate),
+    [data, values.toString(), groupSig, winsMode, predicate]
+  );
+  const draftCounts = useMemo(
+    () => open ? computeRaceFacetCounts(data, draft, groups, winsMode, predicate) : null,
+    [open, data, draft.toString(), groupSig, winsMode, predicate]
+  );
+
+  function groupControls(items, params, change, countsByGroup) {
+    return items.map(key => {
+      const counts = countsByGroup?.[key];
+      const chosenSet = new Set(selected(params, key));
+      return <details className="filter-group" key={key} open={key === 'team' || (lab && key === 'season') || params.has(key) ? true : undefined}>
+        <summary className="label">{labels[key]} {chosenSet.size > 0 && <span className="num">{chosenSet.size}</span>}<ChevronDown size={14} /></summary>
+        <div className="filter-options">{options[key].map(([value, label]) => {
+          const isChecked = chosenSet.has(value);
+          const count = counts ? (counts.get(String(value)) || 0) : 0;
+          return <label key={value} className={count === 0 && !isChecked ? 'option-zero' : undefined}>
+            <input type="checkbox" checked={isChecked} onChange={() => change({ [key]: isChecked ? [...chosenSet].filter(item => item !== value) : [...chosenSet, value] })} />
+            <span>{label}</span><small>{count}</small>
+          </label>;
+        })}</div>
+      </details>;
+    });
   }
 
-  function form(params, change) {
+  function form(params, change, countsByGroup, inSheet = false) {
     return <>
-      <div className="filter-head"><span className="label">{showTitle}</span><button className="text-button" onClick={() => change(clear)}>{t('Reset', '重置')}</button></div>
-      {specialised}
-      {groupControls(common, params, change)}
+      <div className="filter-head">{!inSheet && <span className="label">{showTitle}</span>}<button className="text-button" onClick={() => change(clear)}>{t('Reset', '重置')}</button></div>
+      {typeof specialised === 'function' ? specialised(params, change) : specialised}
+      {groupControls(common, params, change, countsByGroup)}
       <details className="filter-advanced" open={[...advanced, 'from', 'to'].some(key => params.has(key)) ? true : undefined}>
         <summary>{t('More filters', '更多筛选')}<ChevronDown size={14} aria-hidden="true" /></summary>
-        {groupControls(advanced, params, change)}
+        {groupControls(advanced, params, change, countsByGroup)}
         <div className="date-filters">
           <Field label={t('From', '起始日期')} type="date" value={params.get('from') || ''} onChange={e => change({ from: e.target.value })} />
           <Field label={t('To', '结束日期')} type="date" value={params.get('to') || ''} onChange={e => change({ to: e.target.value })} />
         </div>
-        <p className="meta">{t('Options within a group are combined with OR.', '同组任选其一，不同组取交集。')}</p>
+        <p className="meta">{t('Options within a group are combined with OR.', '同组可多选，满足任一条件即显示。')}</p>
       </details>
     </>;
   }
 
   return <>
-    <aside id={id} className={'filter-rail ' + (lab ? 'lab-rail' : '')} aria-label={showTitle}>{form(values, apply)}</aside>
+    <aside id={id} className={'filter-rail ' + (lab ? 'lab-rail' : '')} aria-label={showTitle}>{form(values, apply, mainCounts)}</aside>
     <div className="filter-compact"><button className="button secondary" onClick={() => { setDraft(new URLSearchParams(values)); setOpen(true); }}><SlidersHorizontal size={16} /> {showTitle}{active > 0 && ` · ${active}`}</button></div>
     <Dialog open={open} close={() => setOpen(false)} title={showTitle} className="sheet">
       {form(draft, changes => setDraft(previous => {
@@ -318,7 +418,7 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
           else next.set(key, String(value));
         });
         return next;
-      }))}
+      }), draftCounts, true)}
       <div className="sheet-end"><button className="button primary" onClick={() => { apply(Object.fromEntries(keys.map(key => [key, draft.get(key)]))); setOpen(false); }}>
         {t('Show', '显示')} {data.filter(row => predicate(row, draft)).length} {t('results', '条结果')}</button></div>
     </Dialog>
@@ -326,14 +426,14 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
 }
 
 export function ActiveFilters({ values, setValues, count, noun, keys = raceFilters }) {
-  const { t, date } = useLocale();
+  const { t, zh, hant, date, teamName } = useLocale();
   const { restored } = useRoute();
   const formats = {
-    team: key => teams[key]?.name || key,
-    circuit: key => circuits[key]?.shortName || circuits[key]?.name || key,
+    team: key => teamName(key),
+    circuit: key => zh ? (circuitLabel(circuits[key]?.name, true, hant) || circuits[key]?.shortName || key) : (circuits[key]?.shortName || circuits[key]?.name || key),
     season: seasonLabel,
     tier: key => finishTiers[key] ? t(finishTiers[key]) : key,
-    pole: key => key === '1' ? t('Pole position', '杆位') : t('Non-pole', '非杆位'),
+    pole: key => key === '1' ? t('Pole', '杆位') : t('Non-pole', '非杆位'),
     fl: key => key === '1' ? t('Fastest lap', '最快圈速') : t('No fastest lap', '无最快圈速'),
     sprint: key => key === 'win' ? t('Sprint win', '冲刺赛冠军') : key === 'points' ? t('Sprint points', '冲刺赛得分') : t('Sprint weekend', '冲刺赛周末'),
     milestone: () => t('Milestone', '里程碑'),
@@ -358,19 +458,19 @@ export function raceMilestoneLabel(raceId, t) {
   const rec = recordByRace.get(raceId);
   if (rec) return t(rec.title);
   const w = milestoneWinByRace.get(raceId);
-  if (w) return t(`Career win No. ${w.number}`, `生涯第 ${w.number} 胜里程碑`);
+  if (w) return t(`Career win No. ${w.number}`, `生涯第 ${w.number} 胜`);
   return null;
 }
 
 export function RaceRow({ row }) {
-  const { t, zh, date, hant } = useLocale();
+  const { t, zh, date, hant, teamName } = useLocale();
   const c = circuits[row.circuit];
   const milestone = raceMilestoneLabel(row.id, t);
   const posText = raceOutcome(row, t);
   const resCls = row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D';
   return <Link className="match-card" href={racePath(row)}>
     <span className="match-card-meta">
-      <span>{date(row.date, true)} <span aria-hidden="true">·</span> {t(`Rd ${row.round}`, `第 ${row.round} 站`)} <span aria-hidden="true">·</span> {teams[row.team]?.name}</span>
+      <span>{date(row.date, true)} <span aria-hidden="true">·</span> {t(`Rd ${row.round}`, `第 ${row.round} 站`)} <span aria-hidden="true">·</span> {teamName(row.team)}</span>
       <span className={'result-pill ' + resCls}>{posText}</span>
     </span>
     <span className="fixture-teams">
@@ -395,7 +495,7 @@ export function RaceRow({ row }) {
 }
 
 export function WinRow({ win }) {
-  const { t, zh, date, hant } = useLocale();
+  const { t, zh, date, hant, teamName } = useLocale();
   const row = byRace[win.race];
   if (!row) return null;
   const c = circuits[row.circuit];
@@ -411,7 +511,7 @@ export function WinRow({ win }) {
         <span className="goal-card-score num">{gridDisplay(row.grid, t)} → P1</span>
       </span>
       <small className="goal-card-meta">
-        {[date(row.date, true), t(teams[row.team].name, teamZhNames[row.team]), circuitLabel(c?.name, zh, hant), win.margin].filter(Boolean).join(' · ')}
+        {[date(row.date, true), teamName(row.team), circuitLabel(c?.name, zh, hant), win.margin].filter(Boolean).join(' · ')}
       </small>
       <small className="goal-card-ground">
         <span>{row.pole ? t('From pole', '杆位发车') : t(`From P${row.grid}`, `第 ${row.grid} 位发车`)}{row.fastestLap ? ' · ' + t('Fastest lap', '最快圈速') : ''}{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
@@ -431,16 +531,16 @@ export function PrevNext({ rows, active, path, label }) {
   const next = rows[index + 1];
   useEffect(() => {
     const keyboard = event => {
-      if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented || document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable=true]')) return;
-      if (event.key === 'ArrowLeft' && previous) navigate(path(previous));
-      if (event.key === 'ArrowRight' && next) navigate(path(next));
+      if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented || document.querySelector('dialog[open]') || event.target.closest('button, a, input, select, [data-roving]')) return;
+      const row = event.key === 'ArrowLeft' ? previous : event.key === 'ArrowRight' ? next : null;
+      if (row) navigate(path(row));
     };
-    document.addEventListener('keydown', keyboard);
-    return () => document.removeEventListener('keydown', keyboard);
-  }, [previous, next, navigate, path]);
-  return <nav className="prev-next" aria-label={t('Adjacent entries', '相邻条目')}>
-    {previous ? <Link href={path(previous)}><ArrowLeft size={16} />{label(previous)}</Link> : <span />}
-    {next && <Link href={path(next)}>{label(next)}<ArrowRight size={16} /></Link>}
+    window.addEventListener('keydown', keyboard);
+    return () => window.removeEventListener('keydown', keyboard);
+  }, [active, navigate, next, path, previous]);
+  return <nav className="prev-next" aria-label={t('Adjacent entries', '上一条和下一条')}>
+    {previous && <Link href={path(previous)}><ArrowLeft size={16} /> {label(previous)}</Link>}
+    {next && <Link className="is-next" href={path(next)}>{label(next)} <ArrowRight size={16} /></Link>}
   </nav>;
 }
 
@@ -479,10 +579,10 @@ export function ExportMenu({ rows, fullRows, name, chart, asOf, chartMeta }) {
     if (!svg) return null;
     const style = getComputedStyle(document.documentElement);
     const copy = svg.cloneNode(true);
-    const bg = style.getPropertyValue('--surface-page').trim() || '#F5F6F8';
-    const ink = style.getPropertyValue('--color-text-primary').trim() || '#11151D';
-    const sub = style.getPropertyValue('--color-text-secondary').trim() || '#475161';
-    const grid = style.getPropertyValue('--chart-grid').trim() || '#E1E5EC';
+    const bg = style.getPropertyValue('--surface-page').trim() || '#F4F6F9';
+    const ink = style.getPropertyValue('--color-text-primary').trim() || '#141A26';
+    const sub = style.getPropertyValue('--color-text-secondary').trim() || '#4A5568';
+    const grid = style.getPropertyValue('--chart-grid').trim() || '#E2E8F0';
     copy.querySelectorAll('.gridline').forEach(el => { el.setAttribute('stroke', grid); });
     copy.querySelectorAll('.baseline').forEach(el => { el.setAttribute('stroke', ink); });
     copy.querySelectorAll('.plot').forEach(el => {
