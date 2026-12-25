@@ -493,76 +493,79 @@ dialog::backdrop {
 .lang-popup { min-width: 8.5rem; }
 .lang-popup button { justify-content: space-between; border-radius: var(--radius-xs); font-size: var(--body-s); color: var(--color-text-secondary); min-height: var(--control-height); }
 .lang-popup button[aria-current="true"] { color: var(--color-text-primary); font-weight: 600; background: var(--surface-sunken); }
+/* Bottom tab bar on phones: an icon over a word in a capsule of glass (src/glass). Below is its look
+   until that glass is drawn, and where there is no WebGL2; [data-glass-ready] marks the switch. */
 .mobile-tabs {
   position: fixed;
-  right: max(1rem, calc((100vw - 19rem) / 2));
-  left: auto;
+  right: max(1rem, calc((100vw - 27rem) / 2));
   bottom: max(0.625rem, calc(var(--pad-bottom) - 0.75rem));
   z-index: var(--z-header);
-  display: flex; align-items: center; gap: 0.125rem;
-  width: 19rem; height: 3.375rem; max-width: calc(100vw - 2rem);
-  padding: 0.25rem;
-  background: var(--lg-dock-bg);
-  backdrop-filter: var(--lg-backdrop); -webkit-backdrop-filter: var(--lg-backdrop);
-  border: 1px solid var(--lg-border); border-radius: var(--radius-full);
-  box-shadow: var(--lg-rim-inset), var(--lg-dock-shadow);
-  overflow: hidden;
-  touch-action: pan-y; user-select: none;
+  width: min(27rem, calc(100vw - 2rem)); height: 3.875rem;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
   transition:
     width 0.44s cubic-bezier(0.32, 1.24, 0.44, 1),
     right 0.4s cubic-bezier(0.32, 1.24, 0.44, 1),
     bottom 0.34s ease,
-    height 0.36s ease,
-    padding 0.36s ease,
-    gap 0.32s ease,
-    box-shadow 0.3s ease;
+    height 0.36s ease;
 }
-.mobile-tabs::after, .primary-nav::after {
+.tab-bar {
+  --row-in: 0.5rem;
+  --tab-width: calc((100% - 2 * var(--row-in)) / var(--tabs));
+  position: relative; isolation: isolate;
+  display: flex; width: 100%; height: 100%; padding: 0.25rem var(--row-in);
+  color: var(--color-text-primary);
+  background: var(--lg-dock-bg);
+  backdrop-filter: var(--lg-backdrop); -webkit-backdrop-filter: var(--lg-backdrop);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--lg-border), var(--lg-dock-shadow);
+}
+/* The resting selection. Its colour is also that of the chosen tab in the lens; while it moves, the glass places it. */
+.tab-pill {
+  position: absolute; inset-block: 0.25rem;
+  inset-inline-start: calc(var(--row-in) - 0.25rem + var(--tab) * var(--tab-width));
+  width: calc(var(--tab-width) + 0.5rem);
+  border-radius: var(--radius-full); pointer-events: none;
+  color: var(--tab-accent); background: var(--tab-pill);
+}
+.tab-bar:not([data-glass-ready]) .tab-pill { transition: inset-inline-start 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.tab-bar :is(a, button) {
+  position: relative;
+  flex: 1 1 0%; min-width: 0; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.0625rem;
+  border-radius: var(--radius-full);
+  color: inherit; text-decoration: none;
+  -webkit-touch-callout: none;
+}
+.tab-bar [aria-current="page"] { color: var(--tab-accent); }
+.tab-bar[data-glass-moving] [aria-current="page"] { color: inherit; }
+.tab-bar :is(a, button):focus-visible { outline-offset: calc(-1 * var(--space-0-5)); }
+.tab-bar[data-glass-pointed] :is(a, button):focus-visible { outline: none; }
+.tab-icon { display: grid; place-items: center; height: 1.75rem; }
+.tab-label { font: 600 var(--label-s)/0.8125rem var(--font-sans); white-space: nowrap; }
+
+/* Folded while the page scrolls down: a round button with the current section's icon. */
+.mobile-tabs.is-minimized {
+  width: 3.25rem; height: 3.25rem; right: 0.875rem;
+  bottom: max(0.75rem, calc(var(--pad-bottom) - 0.625rem));
+}
+.is-minimized .tab-bar { padding: 0; }
+.is-minimized .tab-pill, .is-minimized .tab-label { display: none; }
+.is-minimized .tab-bar :is(a, button):not([aria-current="page"]) { flex: 0 0 0; opacity: 0; overflow: hidden; pointer-events: none; }
+.is-minimized .tab-bar [aria-current="page"] { color: inherit; }
+/* Short phones: a lower bar, so that the first entry of a list still stands clear of it. */
+@media (max-height: 700px) {
+  .mobile-tabs:not(.is-minimized) { height: 3.375rem; }
+  .tab-icon { height: 1.5rem; }
+  .tab-icon svg { width: 1.375rem; height: 1.375rem; }
+}
+
+.primary-nav::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
   background: var(--lg-rim-grad);
   -webkit-mask: linear-gradient(rgb(0, 0, 0) 0 0) content-box, linear-gradient(rgb(0, 0, 0) 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   pointer-events: none; z-index: 2;
 }
-.mobile-tabs a, .mobile-tabs button {
-  position: relative; z-index: 1;
-  flex: 1 1 0%; min-width: 0; height: 100%; padding: 0;
-  display: grid; place-items: center; border-radius: var(--radius-full);
-  color: var(--color-text-secondary); text-decoration: none; overflow: hidden;
-  transition:
-    flex 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease,
-    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-    color 0.16s ease;
-}
-.mobile-tabs a, .mobile-tabs button { align-content: center; gap: var(--space-0-5); }
-.mobile-tabs .tab-label { font: 500 var(--label-s)/1.1 var(--font-sans); white-space: nowrap; }
-.mobile-tabs.is-minimized .tab-label { display: none; }
-.tab-icon { display: grid; place-items: center; }
-.mobile-tabs svg { transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.mobile-tabs a:active, .mobile-tabs button:active { transform: scale(0.9); }
-.mobile-tabs [aria-current="page"], .mobile-tabs .is-highlighted { color: var(--color-text-primary); }
-.mobile-tabs [aria-current="page"] svg, .mobile-tabs .is-highlighted svg { transform: scale(1.08); }
-.mobile-tabs.is-scrubbing .is-highlighted svg { transform: scale(1.18); }
-
-/* Collapsed Bottom-Right Circular Liquid Glass Orb */
-.mobile-tabs.is-minimized {
-  width: 2.75rem; height: 2.75rem; right: 0.875rem;
-  bottom: max(0.75rem, calc(var(--pad-bottom) - 0.625rem));
-  padding: 0; gap: 0; justify-content: center; cursor: pointer;
-  box-shadow: var(--lg-rim-inset), var(--lg-dock-shadow);
-}
-.mobile-tabs.is-minimized .lg-active-droplet { opacity: 0 !important; }
-.mobile-tabs.is-minimized a:not([aria-current="page"]),
-.mobile-tabs.is-minimized button:not([aria-current="page"]) {
-  flex: 0 0 0px; max-width: 0; opacity: 0; padding: 0; pointer-events: none;
-}
-.mobile-tabs.is-minimized [aria-current="page"] {
-  flex: 1 1 100%; width: 2.75rem; height: 2.75rem; padding: 0;
-  color: var(--color-text-primary);
-}
-.mobile-tabs.is-minimized [aria-current="page"] svg { transform: scale(1.14); }
 .footer { border-top: var(--ledger-rule); padding-block: var(--space-6); margin-bottom: calc(var(--tab-height) + var(--space-8) + var(--pad-bottom)); }
 .footer .legal { padding-top: var(--space-3); border-top: var(--hairline); color: var(--color-text-secondary); font-size: var(--caption); }
 .legal p { max-width: 78ch; }
@@ -809,7 +812,6 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 .footer-essentials { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-bottom: var(--space-4); font-size: var(--body-s); }
 .footer-essentials a { text-decoration: none; color: var(--color-text-secondary); }
 .footer-essentials a:hover { color: var(--color-text-primary); text-decoration: underline; }
-.mobile-tabs button:focus-visible, .mobile-tabs a:focus-visible { outline-offset: calc(-1 * var(--space-0-5)); }
 
 .home-intro {
   display: grid; align-items: stretch;
@@ -1272,12 +1274,11 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
   background: radial-gradient(ellipse 68% 115% at var(--lens-x, 50%) 0%, rgb(255 255 255 / 68%), var(--lg-droplet-scrub-tint) 65%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.mobile-tabs, .primary-nav, .segment):active .lg-active-droplet:not(.is-scrubbing) { scale: 0.94 0.9; }
+  :is(.primary-nav, .segment):active .lg-active-droplet:not(.is-scrubbing) { scale: 0.94 0.9; }
   .lg-active-droplet.is-scrubbing { scale: 1.05 1.14; }
-  .mobile-tabs.is-scrubbing .is-highlighted svg { translate: 0 -1px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lg-active-droplet, .mobile-tabs, .segment button, .primary-nav > a, .primary-nav details > summary, .button, .icon-button, .theme-toggle-btn svg {
+  .lg-active-droplet, .mobile-tabs, .tab-pill, .segment button, .primary-nav > a, .primary-nav details > summary, .button, .icon-button, .theme-toggle-btn svg {
     transition-duration: 0.01s;
     animation: none;
   }

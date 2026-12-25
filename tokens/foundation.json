@@ -47,7 +47,7 @@
   "page-margin": "16px",
   "desktop-header": "64px",
   "tablet-header": "56px",
-  "tab-height": "56px",
+  "tab-height": "62px",
   "section-gap": "var(--space-10)",
   "ledger-columns": "2",
   "control-height": "2.5rem",

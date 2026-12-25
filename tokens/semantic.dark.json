@@ -63,6 +63,8 @@
   "heatmap-empty": "#171716",
   "heatmap-zero": "#21211F",
   "lg-bar-bg": "rgba(14,16,22,0.72)",
+  "tab-accent": "var(--ui-accent)",
+  "tab-pill": "rgba(0,0,0,0.34)",
   "lg-dock-bg": "rgba(18,20,26,0.52)",
   "lg-pill-bg": "rgba(255,255,255,0.06)",
   "lg-backdrop": "blur(16px) saturate(175%) brightness(0.88)",

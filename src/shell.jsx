@@ -7,6 +7,7 @@ import { useCollapsibleDock, useLiquidDroplet } from './liquidGlass.js';
 import { gpLabel, seasonLabel, useLocale, winLabel } from './locale.jsx';
 import { circuitPath, racePath, raceText, searchTerm, seasonPath, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
+import { TabBar } from './tabBar.jsx';
 import { Dialog, Segment } from './ui.jsx';
 
 const localeOptions = [
@@ -252,29 +253,11 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
     deps: [lang, path]
   });
 
-  const mobileKeys = [...navItems.map(([href]) => href), 'menu'];
-  const mobileActiveKey = path === '/' ? '/' : navItems.find(([href]) => section?.href === href)?.[0] || 'menu';
-  const mobileDock = useLiquidDroplet({
-    keys: mobileKeys,
-    activeKey: mobileActiveKey,
-    disabled: isMinimized,
-    onSelect: key => {
-      if (key === 'menu') setMenu(true);
-      else navigate(key, { restore: true, nav: true });
-    },
-    deps: [lang, path, isMinimized]
-  });
-
-  useEffect(() => {
-    if (!isMinimized) {
-      const raf = window.requestAnimationFrame(() => mobileDock.measure());
-      const timer = window.setTimeout(() => mobileDock.measure(), 380);
-      return () => {
-        window.cancelAnimationFrame(raf);
-        window.clearTimeout(timer);
-      };
-    }
-  }, [isMinimized, mobileDock.measure]);
+  const tabItems = [
+    ...navItems.map(([href, Icon, label]) => ({ key: href, href, Icon, label })),
+    { key: 'menu', Icon: Menu, label: t('Menu', '菜单'), onPress: () => setMenu(true) }
+  ];
+  const activeTab = path === '/' ? '/' : navItems.find(([href]) => section?.href === href)?.[0] || 'menu';
 
   const handleQuickTheme = () => {
     setThemeSpin(true);
@@ -338,39 +321,8 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
       <p className="catalogue">{t('Records checked', '数据核对于')} {date(reviewed)} · v{currentRelease.version}</p>
       <p>{t('Independent, non-commercial archive. Not affiliated with Lewis Hamilton, Scuderia Ferrari, Mercedes-AMG Petronas, McLaren Racing or the FIA.', '本站为车迷制作的非商业网站，与 Lewis Hamilton、Scuderia Ferrari、Mercedes-AMG Petronas、McLaren Racing 及 FIA 无隶属关系。')}</p>
     </div></footer>
-    <nav ref={mobileDock.containerRef}
-      className={'mobile-tabs' + (isMinimized ? ' is-minimized' : '') + (mobileDock.isScrubbing ? ' is-scrubbing' : '')}
-      aria-label={t('Mobile navigation', '移动端导航')}
-      onClick={() => { if (isMinimized) setIsMinimized(false); }}
-      onTransitionEnd={event => { if (event.target === mobileDock.containerRef.current && !isMinimized) mobileDock.measure(); }}
-      {...mobileDock.handlers}>
-      <div className={mobileDock.dropletClassName} style={mobileDock.dropletStyle} aria-hidden="true"><span className="lg-droplet-glint" /></div>
-      {navItems.map(([href, Icon, label]) => <Link key={href} ref={mobileDock.setItemRef(href)} href={href} restore nav
-        aria-label={isMinimized && mobileActiveKey === href ? t('Expand navigation dock', '展开底部导航栏') : label}
-        title={label}
-        aria-current={mobileActiveKey === href ? 'page' : undefined}
-        className={mobileDock.highlightedKey === href ? 'is-highlighted' : undefined}
-        onClick={event => {
-          if (isMinimized) { event.preventDefault(); event.stopPropagation(); setIsMinimized(false); return; }
-          if (mobileDock.suppressNextClickRef.current) event.preventDefault();
-        }}>
-        <span className="tab-icon"><Icon size={20} aria-hidden="true" /></span>
-        <span className="tab-label">{label}</span>
-      </Link>)}
-      <button type="button" ref={mobileDock.setItemRef('menu')}
-        aria-label={isMinimized && mobileActiveKey === 'menu' ? t('Expand navigation dock', '展开底部导航栏') : t('Menu', '菜单')}
-        title={t('Menu', '菜单')}
-        aria-current={mobileActiveKey === 'menu' ? 'page' : undefined}
-        className={mobileDock.highlightedKey === 'menu' ? 'is-highlighted' : undefined}
-        onClick={event => {
-          if (isMinimized) { event.stopPropagation(); setIsMinimized(false); return; }
-          if (mobileDock.suppressNextClickRef.current) return;
-          setMenu(true);
-        }}>
-        <span className="tab-icon"><Menu size={20} aria-hidden="true" /></span>
-        <span className="tab-label">{t('Menu', '菜单')}</span>
-      </button>
-    </nav>
+    <TabBar label={t('Mobile navigation', '移动端导航')} items={tabItems} activeKey={activeTab}
+      minimized={isMinimized} onExpand={() => setIsMinimized(false)} expandLabel={t('Expand navigation dock', '展开底部导航栏')} />
     <Dialog open={menu} close={() => setMenu(false)} title={t('All pages', '全部页面')} className="mobile-menu">
       <button className="button secondary" onClick={openSearch}><Search size={16} />{t('Search archive', '搜索')}</button>
       {mapLinks(() => setMenu(false))}

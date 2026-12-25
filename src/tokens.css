@@ -48,7 +48,7 @@
   --page-margin: 16px;
   --desktop-header: 64px;
   --tablet-header: 56px;
-  --tab-height: 56px;
+  --tab-height: 62px;
   --section-gap: var(--space-10);
   --ledger-columns: 2;
   --control-height: 2.5rem;
@@ -177,6 +177,8 @@
   --heatmap-empty: #EFEFEB;
   --heatmap-zero: #E1E1DC;
   --lg-bar-bg: rgba(255,255,255,0.78);
+  --tab-accent: var(--ui-accent);
+  --tab-pill: rgba(255,214,10,0.46);
   --lg-dock-bg: rgba(255,255,255,0.60);
   --lg-pill-bg: rgba(17,18,22,0.055);
   --lg-backdrop: blur(16px) saturate(185%) brightness(1.02);
@@ -260,6 +262,8 @@
   --heatmap-empty: #171716;
   --heatmap-zero: #21211F;
   --lg-bar-bg: rgba(14,16,22,0.72);
+  --tab-accent: var(--ui-accent);
+  --tab-pill: rgba(0,0,0,0.34);
   --lg-dock-bg: rgba(18,20,26,0.52);
   --lg-pill-bg: rgba(255,255,255,0.06);
   --lg-backdrop: blur(16px) saturate(175%) brightness(0.88);

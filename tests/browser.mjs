@@ -167,6 +167,38 @@ async function raceFlow() {
     await page.getByRole('button', { name: 'Clear all filters' }).click();
     await expect(table).toBeVisible();
   }));
+  await check('bottom tab bar: tap, drag, menu and folding', () => withPage(mobile, async page => {
+    await open(page, '/');
+    const bar = page.locator('.tab-bar');
+    const current = bar.locator('[aria-current="page"]');
+    await expect(bar).toHaveAttribute('data-glass-ready', '');
+    const box = await bar.boundingBox();
+    const y = box.y + box.height / 2;
+    const x = tab => box.x + box.width * (tab + 0.5) / 5;
+    await page.touchscreen.tap(x(1), y);
+    await expect(page).toHaveURL(/\/journey/);
+    await expect(current).toHaveAttribute('data-tab', '/journey');
+    // The browser's click after a tap must not land on a link of the menu that has just opened under the finger.
+    await page.touchscreen.tap(x(4), y);
+    await expect(page.locator('.mobile-menu')).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(page).toHaveURL(/\/journey/);
+    await page.locator('.mobile-menu .dialog-heading button').click();
+    await expect(page.locator('.mobile-menu')).toBeHidden();
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x: at, y }] });
+    await touch('touchStart', x(1));
+    for (let step = 1; step <= 8; step++) await touch('touchMove', x(1 + step / 8));
+    await touch('touchEnd');
+    await expect(page).toHaveURL(/\/honours/);
+    await page.mouse.wheel(0, 400);
+    await expect(page.locator('.mobile-tabs')).toHaveClass(/is-minimized/);
+    await page.waitForTimeout(700);
+    const button = await page.locator('.mobile-tabs').boundingBox();
+    await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+    await expect(page.locator('.mobile-tabs')).not.toHaveClass(/is-minimized/);
+    await expect(page).toHaveURL(/\/honours/);
+  }, { hasTouch: true, isMobile: true, reducedMotion: 'no-preference' }));
   await check('mobile race card and delayed filter application', () => withPage(mobile, async page => {
     await open(page, '/races');
     await expect(page.locator('.entry-results .compact-list')).toBeVisible();
