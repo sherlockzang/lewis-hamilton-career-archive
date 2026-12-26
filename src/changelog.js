@@ -1,5 +1,15 @@
 export const releases = [
   {
+    version: '0.2.5',
+    date: '2026-12-26',
+    summary: ['A globe icon for the language menu. No career data changed.', '语言菜单改用地球图标，生涯数据没有改动。'],
+    changes: [
+      ['The tools at the top right are now all icons, evenly spaced. Tap the globe to choose a language; the current one is ticked.',
+        '右上角的工具统一为图标，间距一致；点地球选择语言，当前语言带勾。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.2.4',
     date: '2026-12-26',
     summary: ['A liquid glass tab bar on phones. No career data changed.', '手机底部标签栏换成液态玻璃效果，生涯数据没有改动。'],
