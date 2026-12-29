@@ -97,7 +97,7 @@
   white-space: nowrap;
   color: var(--color-text-secondary);
 }
-.season-strip-bar, .season-strip-stack {
+.season-strip-bar {
   border-radius: var(--space-1) var(--space-1) 0 0;
   overflow: hidden;
 }
@@ -154,25 +154,6 @@
   max-width: var(--space-12);
   height: calc(var(--space-24) * var(--period-ratio));
   background: var(--period-color, var(--chart-cat-1));
-}
-.season-strip-stack {
-  display: flex;
-  flex-direction: column-reverse;
-  width: 48%;
-  height: calc(var(--space-24) * var(--period-ratio));
-}
-.season-strip-bar-club {
-  display: block;
-  width: 100%;
-  flex: var(--club-share, 1) 0 0;
-  background: var(--period-color, var(--chart-cat-1));
-}
-.season-strip-bar-eng {
-  display: block;
-  width: 100%;
-  flex: var(--eng-share, 0) 0 0;
-  background: var(--era-mercedes);
-  border-bottom: 1px solid var(--surface-raised);
 }
 .season-strip-wdc-dot { color: var(--color-text-brass); }
 .season-strip strong {
@@ -371,47 +352,6 @@
 .period-chapter-row strong {
   font: 600 var(--title-l) / 1.3 var(--font-display);
 }
-.period-ladder {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-1);
-  list-style: none;
-  margin: var(--space-1) 0;
-  padding: 0;
-}
-.period-stage {
-  margin: var(--space-5) 0 var(--space-2);
-}
-.period-ladder li {
-  white-space: nowrap;
-  border-top: var(--space-2) solid var(--border-subtle);
-  font-size: var(--label-s);
-  padding-block: var(--space-1);
-  color: var(--color-text-secondary);
-}
-.period-ladder li[data-reached] {
-  border-top-color: var(--color-text-primary);
-}
-.period-ladder li[aria-current] {
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-.period-match-tags {
-  list-style: none;
-  margin-top: var(--space-4);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.period-match-tags a {
-  display: block;
-  background: var(--surface-sunken);
-  padding: var(--space-2);
-}
-.period-loan {
-  scroll-margin-top: var(--section-tabs-height);
-  margin-bottom: var(--space-8);
-}
 .period-mobile-facts {
   font-size: var(--caption);
   color: var(--color-text-secondary);
@@ -500,9 +440,156 @@
   .period-compare-heading { gap: 0; }
   .period-compare-heading .icon-button { min-height: var(--control-height); width: 1.75rem; }
   .period-compare thead .team { max-width: 100%; }
-  .period-compare-three thead .club-badge { display: none; }
+  .period-compare-three thead .constructor-stripe { display: none; }
   .period-compare-three :is(th, td) { font-family: var(--font-condensed); }
   .period-compare-three .period-teammates td { font-size: var(--body-s); }
   .period-teammates small { font-size: var(--caption); color: var(--color-text-secondary); }
   .period-compare-three thead .meta { font-size: var(--caption); }
+}
+
+.wdc-season .page-head { padding-bottom: var(--space-3); }
+.wdc-season .heading-row, .wdc-actions { align-items: center; gap: var(--space-2); }
+.wdc-actions { display: flex; font-size: var(--body-s); }
+.wdc-actions a { display: inline-flex; align-items: center; min-height: var(--touch-height); }
+.wdc-season .period-tabs { gap: clamp(.75rem, 4vw, 2rem); }
+.wdc-season .period-tabs a { font-size: var(--data-table); }
+.wdc-season > .source-note { margin: var(--space-2) 0 var(--space-3); }
+.wdc-summary {
+  display: grid;
+  gap: var(--space-5);
+  font-variant-numeric: tabular-nums;
+}
+.wdc-summary h2 { font-size: var(--title-l); }
+.wdc-result, .wdc-driver-names, .wdc-pair-total, .gp-week-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wdc-result { padding-block: var(--space-2) var(--space-3); }
+.wdc-result > strong { font: 600 var(--data-xl) / 1 var(--font-condensed); }
+.wdc-result > div { text-align: end; }
+.wdc-result > div strong { font: 600 var(--data-m) / 1.2 var(--font-condensed); }
+.wdc-result small { display: block; font-size: var(--body-s); color: var(--color-text-secondary); }
+.wdc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-1);
+  padding-block: var(--space-3);
+  border-block: var(--hairline);
+}
+.wdc-stats dt { color: var(--color-text-secondary); font-size: var(--caption); }
+.wdc-stats dd { font: 600 var(--title-l) / 1.3 var(--font-condensed); }
+.wdc-driver-names { margin-block: var(--space-3) var(--space-2); }
+.wdc-duel {
+  display: grid;
+  grid-template-columns: 2ch 1fr 6rem 1fr 2ch;
+  gap: var(--space-2);
+  align-items: center;
+  padding-block: var(--space-1);
+}
+.wdc-duel > :last-child { text-align: end; }
+.wdc-duel > :nth-child(3), .wdc-pair-total span {
+  font-size: var(--body-s);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+.wdc-duel-bar { display: flex; height: var(--space-1); background: var(--border-subtle); }
+.wdc-duel-bar:first-of-type { justify-content: flex-end; }
+.wdc-duel-bar i { background: var(--color-text-secondary); }
+.wdc-duel-bar:first-of-type i { background: var(--ui-accent); }
+.wdc-pair-total {
+  padding-block: var(--space-2);
+  margin-top: var(--space-1);
+  border-top: var(--hairline);
+}
+.wdc-teammates p, .wdc-pair-total small { font-size: var(--caption); }
+.wdc-pair-total small { font-weight: 400; color: var(--color-text-secondary); }
+@media (max-width: 23rem) {
+  .wdc-pair-total small { display: none; }
+}
+.gp-calendar { border-top: var(--ledger-rule); }
+.gp-calendar ol { list-style: none; }
+.gp-week {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) 3.5em 3.5em 4em 3.5em 1em;
+  gap: 0 var(--space-1);
+  align-items: center;
+  min-height: var(--touch-height);
+  padding-block: var(--space-2);
+  border-bottom: var(--hairline);
+  font-size: var(--data-table);
+  text-align: end;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.gp-week > :nth-child(-n + 3) { text-align: start; }
+.gp-week-head, .gp-week > :first-child, .gp-week-date, .gp-week > svg, .gp-week-sprint {
+  color: var(--color-text-secondary);
+  font-size: var(--caption);
+}
+.gp-week-head {
+  position: sticky;
+  top: calc(var(--header-height) + var(--touch-height));
+  z-index: 1;
+  min-height: 0;
+  background: var(--surface-page);
+}
+.gp-week abbr { text-decoration: none; }
+.gp-week { scroll-margin-top: var(--space-10); }
+@media (max-width: 767px) {
+  .gp-week-head { top: var(--touch-height); }
+}
+.gp-week-date { display: none; }
+.gp-week > strong { grid-column: -4; }
+.gp-week-name { display: flex; align-items: center; gap: var(--space-2); }
+.gp-week-name small {
+  display: inline-block;
+  font-size: var(--label-m);
+  font-weight: 600;
+  line-height: 1.5;
+  margin-inline-start: var(--space-1);
+  color: var(--color-text-brass);
+}
+.gp-week-win > strong { color: var(--color-text-brass); }
+.gp-week-win { background: var(--highlight-brass); }
+.gp-week-sprint {
+  grid-column: 2 / -2;
+  text-align: start;
+}
+.gp-week-status { font-size: var(--caption); }
+.gp-week-absent > :last-child { grid-column: 2 / -1; color: var(--color-text-secondary); }
+.gp-week-caption { margin-top: var(--space-2); font-size: var(--body-s); color: var(--color-text-secondary); }
+.gp-week-caption a { margin-inline-start: auto; }
+a.gp-week:is(:hover, :focus-visible) { background: var(--row-hover); }
+@media (min-width: 768px) {
+  .wdc-summary {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+  }
+  .wdc-teammates { border-left: var(--hairline); padding-inline-start: var(--space-6); }
+  .wdc-stats { gap: var(--space-4); }
+  .wdc-stats dd { font-size: var(--data-m); }
+  .gp-week {
+    grid-template-columns: 3ch 8rem minmax(0, 1fr) repeat(4, minmax(4rem, 9%)) 1.25rem;
+    padding-inline: var(--space-2);
+    gap: 0 var(--space-3);
+  }
+  .gp-week-date { display: inline; }
+  .gp-week-sprint { grid-column: 3 / -2; }
+}
+@media (max-width: 30rem) {
+  .gp-week { grid-template-columns: 2ch minmax(0, 1fr) 2.5rem 2.5rem 3rem 2rem 1em; font-size: var(--body-s); }
+  .gp-week-head { font-size: var(--caption); }
+  .gp-week-name .team-flag { width: var(--space-5); }
+  .gp-week-sprint { padding-top: var(--space-1); }
+}
+@media (max-width: 23rem) {
+  .gp-week { grid-template-columns: 2ch minmax(0, 1fr) 2rem 2rem 3rem 1.75rem .75rem; }
+  .gp-week-name { gap: var(--space-1); }
+  .gp-week-name .team-flag { display: none; }
+  .wdc-season .period-tabs a { font-size: var(--body-s); }
+  .wdc-season .period-tabs { gap: var(--space-3); }
+  .wdc-stats:lang(en) dt { font-size: var(--label-s); }
 }

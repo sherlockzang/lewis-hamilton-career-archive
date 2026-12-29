@@ -100,7 +100,7 @@ export function Router({ children }) {
   return <RouteContext.Provider value={{ ...route, params, navigate, setParams, restored, hrefFor }}>{children}</RouteContext.Provider>;
 }
 
-export function Link({ href, restore = false, onClick, ...props }) {
+export function Link({ href, restore = false, nav, onClick, ...props }) {
   const { navigate, hrefFor } = useRoute();
   const actual = hrefFor(href);
   return <a href={actual} {...props} onClick={event => {

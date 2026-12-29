@@ -1,4 +1,4 @@
-import { byRace, circuits, competitions, races, teams, wins } from './archive.js';
+import { byRace, circuits, competitions, races, seasonStats, teams, wins } from './archive.js';
 import { toHans } from './hant.js';
 import { circuitZhNames, gpZhNames, teamZhNames } from './names.js';
 
@@ -40,6 +40,27 @@ export function circuitText(c) {
 }
 
 const indexedRaces = new WeakMap();
+const carsBySeason = new Map(seasonStats.map(stat => [stat.season, stat]));
+export const raceCar = row => carsBySeason.get(row.season);
+
+// Round numbers come from the calendar, not the index in a driver's list of starts.
+export const roundCode = row => 'R' + String(row.round).padStart(2, '0');
+export function findRound(query) {
+  const match = normalise(query).match(/^(\d{4})\s*(?:年|赛季)?\s*(?:r|rd\.?|round|第)\s*0?(\d{1,2})\s*(?:站|轮)?$/);
+  if (match) return races.find(row => row.season === match[1] && +row.round === +match[2]) ?? null;
+  return undefined;
+}
+
+export function weekendContext(row) {
+  const starts = byDate.filter(r => r.season === row.season && r.round <= row.round);
+  const atTrack = byDate.filter(r => r.circuit === row.circuit);
+  return {
+    car: raceCar(row), points: sum(starts, 'points'), startNo: starts.length,
+    wins: starts.filter(r => r.win).length, podiums: starts.filter(r => r.podium).length,
+    previous: atTrack[atTrack.findIndex(r => r.id === row.id) - 1]
+  };
+}
+
 export const raceText = row => {
   if (indexedRaces.has(row)) return indexedRaces.get(row);
   const c = circuits[row.circuit];
@@ -47,14 +68,17 @@ export const raceText = row => {
     row.gp, gpZhNames[row.gp],
     circuitText(c), row.country, row.teammate,
     teams[row.team]?.name, teamZhNames[row.team],
-    row.chassis, row.date, row.season, row.code,
+    row.chassis, row.date, row.season, row.code, roundCode(row), '第' + row.round + '站',
+    row.grid === 0 ? 'pit lane 维修区发车' : '',
+    row.finishType === 'dsq' ? 'dsq disqualified 取消成绩' : '',
+    row.position != null ? 'p' + row.position : '',
     row.pole ? 'pole' : '',
     row.win ? 'win' : '',
     row.podium ? 'podium' : '',
     row.fastestLap ? 'fastest lap' : '',
     row.grandChelem ? 'grand chelem grand slam' : '',
     row.dnf ? 'dnf retired ' + (row.dnfReason || '') : '',
-    row.sprintPosition != null ? 'sprint' : ''
+    hasSprint(row) ? 'sprint 冲刺赛' : ''
   ].join(' '));
   indexedRaces.set(row, text);
   return text;
@@ -69,7 +93,7 @@ export function finishTier(row) {
   if (row.dnf) return 'dnf';
   if (row.win) return 'win';
   if (row.podium) return 'podium';
-  if (row.gpPoints > 0 || (row.sprintPoints == null && row.points > 0)) return 'points';
+  if (row.gpPoints > 0) return 'points';
   return 'outside';
 }
 
@@ -105,19 +129,23 @@ export function resultTiers(row) {
 
 export function racePredicate(row, params) {
   const query = normalise(params.get('q'));
+  const round = query ? findRound(query) : undefined;
+  if (round !== undefined && round?.id !== row.id) return false;
+  const roundOnly = query.match(/^(?:r|rd\.?|round|第)\s*0?(\d{1,2})\s*(?:站|轮)?$/);
+  if (roundOnly && Number(roundOnly[1]) !== row.round) return false;
   const choices = key => selected(params, key);
   const includes = (key, value) => !choices(key).length || choices(key).includes(String(value));
   const tierChoices = choices('tier');
   const tierMatch = !tierChoices.length || resultTiers(row).some(tier => tierChoices.includes(tier));
   const sprintChoices = choices('sprint');
   const sprintMatch = !sprintChoices.length || sprintChoices.some(s => {
-    if (s === '1') return row.sprintPosition != null;
+    if (s === '1') return hasSprint(row);
     if (s === 'win') return row.sprintPosition === 1;
     if (s === 'points') return (row.sprintPoints ?? 0) > 0;
     return false;
   });
 
-  return matchesTokens(raceText(row), query) &&
+  return (round != null || !!roundOnly || matchesTokens(raceText(row), query)) &&
     (!choices('team').length || choices('team').includes(row.team)) &&
     ['season', 'circuit', 'country'].every(key => includes(key, row[key])) &&
     tierMatch &&
@@ -183,6 +211,14 @@ function comparePositions(rows, positions) {
 }
 
 const gridRank = position => position === 0 ? Infinity : position;
+
+// Only compare a numbered grid slot with a finish. A driver may retire yet still be classified.
+export function gridChange(row) {
+  if (!(row.grid > 0 && row.position > 0) || row.dnf || ['dns', 'dsq', 'dnf'].includes(row.finishType)) return null;
+  return row.grid - row.position;
+}
+
+export const hasSprint = row => row.sprintGrid != null || row.sprintPosition != null || !!row.sprintPositionText;
 
 export function teammateHeadToHead(rows) {
   return {

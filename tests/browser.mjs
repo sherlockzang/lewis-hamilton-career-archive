@@ -352,6 +352,43 @@ async function keyboardAndLab() {
 }
 
 async function archiveNavigation() {
+  const phone = { isMobile: true, hasTouch: true, colorScheme: 'dark' };
+  await check('championship years and the actual calendar preserve the missed Sakhir round', () => withPage(mobile, async page => {
+    await open(page, '/', 'zh-CN');
+    await expect(page.locator('.champion-years a')).toHaveCount(7);
+    await page.locator('.champion-years').getByRole('link', { name: '2020' }).click();
+    await expect(page.locator('.gp-week-absent')).toContainText('缺席');
+    await expect(page.locator('.gp-calendar a.gp-week')).toHaveCount(16);
+    await page.locator('.gp-calendar a.gp-week').last().click();
+    await expect(page.locator('.weekend-top')).toContainText('R17');
+    await expect(page.locator('.weekend-scope')).toContainText('#44');
+  }, phone));
+  await check('Sprint victory with GP disqualification and pit lane starts', () => withPage(mobile, async page => {
+    await open(page, '/races', 'zh-CN');
+    await page.getByRole('combobox', { name: '比赛赛季' }).selectOption('2025');
+    await expect(page.locator('.entry-results .match-card').first()).toContainText('R01');
+    await page.getByRole('searchbox', { name: '搜索比赛' }).fill('R02');
+    await expect(page.locator('.entry-results .match-card')).toHaveCount(1);
+    await page.locator('.entry-results .match-card').click();
+    await expect(page.locator('.session-line').first().locator('dd')).toHaveText(['P5', 'P5', '取消成绩', '0']);
+    await expect(page.locator('.sprint-line dd')).toHaveText(['P1', 'P1', '8', '8']);
+    await expect(page.locator('.garage-table')).toContainText('Charles Leclerc');
+    await open(page, '/races/2014-07-27-hungary');
+    await expect(page.locator('.session-line dd').nth(1)).toHaveText('Pit lane');
+    await expect(page.locator('.sprint-line')).toHaveCount(0);
+    await expect(page.locator('.session-notes')).not.toContainText('Gained');
+  }, phone));
+  await check('global search resolves rounds and keeps qualification separate from pole', () => withPage(desktop, async page => {
+    await open(page, '/');
+    await page.keyboard.press('Control+k');
+    const search = page.locator('.search-dialog input');
+    await search.fill('2021 R10');
+    await search.press('Enter');
+    await expect(page).toHaveURL(/2021-07-18-great-britain/);
+    await expect(page.locator('.session-line').first().locator('dd')).toHaveText(['P1', 'P2', 'P1', '25']);
+    await expect(page.locator('.sprint-line dd')).toHaveText(['P1', 'P2', '2', '27']);
+    await expect(page.locator('.session-notes')).not.toContainText('Official pole');
+  }));
   const silverstone = byRace['2024-07-07-great-britain'];
   await check('visible return restores filtered list after opening a race', () => withPage(desktop, async page => {
     await open(page, '/');
@@ -366,7 +403,7 @@ async function archiveNavigation() {
     const origin = page.url();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(racePath(silverstone)));
-    const flag = page.locator('.gp-hero .team-flag');
+    const flag = page.locator('.weekend-head .team-flag');
     await expect(flag).toHaveCount(1);
     await expect.poll(() => flag.evaluateAll(imgs => imgs.every(i => i.complete && i.naturalWidth > 0))).toBe(true);
     await page.getByRole('link', { name: 'Back to Races' }).click();
@@ -391,7 +428,7 @@ async function guideFlow() {
       'Explore every Grand Prix start',
       'Look up an individual Grand Prix victory',
       'Compare seasons and circuits side by side',
-      'Build and export custom F1 telemetry charts',
+      'Compare qualifying, grid and race results',
       'Explore constructor eras and verify sources'
     ]) {
       await guide.getByRole('button', { name: 'Next' }).click();
@@ -411,13 +448,13 @@ async function guideFlow() {
 async function traditionalChineseFlow() {
   await check('Traditional Chinese (zh-TW) switcher, bilingual F1 labels, search and WCAG', () => withPage(desktop, async page => {
     await open(page, '/wins', 'zh-CN');
-    await assertTitle(page, '胜场');
+    await assertTitle(page, '分站冠军');
     const langMenu = page.locator('.lang-menu');
     await langMenu.locator('summary').click();
     await langMenu.getByRole('button', { name: '繁體中文' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
     await expect(page).toHaveURL(/lang=zh-TW/);
-    await assertTitle(page, '勝場');
+    await assertTitle(page, '分站冠軍');
     await expect(page.locator('.opp-zh').first()).toBeVisible();
     await axe(page);
     const searchInput = page.locator('.entry-search input');

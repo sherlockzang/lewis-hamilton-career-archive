@@ -20,7 +20,7 @@ const chapters = [
     title: ['Find your way around', '先找你想看的内容'],
     tips: [
       ['Use the homepage cards or six-pillar navigation (Career, Races, Wins, Seasons, Honours, Analytics) to jump anywhere in the archive.', '全站分为生涯、比赛、胜场、赛季、荣誉与数据分析六个栏目。电脑端使用顶部导航，手机端使用底栏；同一栏目内的页面，可通过标题上方的标签切换。'],
-      ['Open Search (⌘K / Ctrl+K) and type a circuit, a season such as 2008 or 2026, or a win number like #106.', '点搜索（或按 ⌘K / Ctrl+K），输入赛道、赛季（如 2008 或 2026）或胜场编号（如 #106）即可直达。'],
+      ['Search for a circuit, season and round (2025 R02), or win number (#100). Tap a championship year on the home page to open the season.', '搜索赛道、赛季与分站（如 2025 第2站）或胜场编号（如 #100）即可直达。首页的七个夺冠年份都可以点开。'],
       ['Click “Share poster” on the homepage, Honours, Records, any Race, Win or Season to export high-res shareable posters.', '首页、荣誉、纪录以及每场比赛、胜场与赛季页，都可以生成分享海报。']
     ]
   },
@@ -46,7 +46,7 @@ const chapters = [
     title: ['Explore every Grand Prix start', '查比赛、看名次'],
     tips: [
       ['Filter all 403 Formula One race entries from Melbourne 2007 through the 2026 Abu Dhabi finale by constructor, season, circuit, pole, fastest lap or result.', '可按车队、赛季、赛道与赛果筛选全部 403 场比赛。'],
-      ['Open any race to inspect Qualifying, Starting Grid, Race Finish, Sprint results, weekend position trajectory and primary sources.', '点开任意比赛，可查看排位、发车、完赛、冲刺赛成绩与资料来源。']
+      ['Open a round to compare qualifying, grid and race results with his teammate. Sprint points are listed separately.', '点开分站即可对比两位队友的排位、发车和正赛成绩。冲刺赛积分单独列出。']
     ]
   },
   {
@@ -54,7 +54,7 @@ const chapters = [
     title: ['Look up an individual Grand Prix victory', '找到某一场胜利'],
     tips: [
       ['Search for a win number and press Enter, jump via milestone buttons (#1, #50, #92, #100, Silverstone #9, first Ferrari win), or filter by starting grid band.', '在搜索框输入胜场编号（如 #100）后按回车，或点里程碑编号直达。也可以按车队和发车顺位筛选。'],
-      ['Switch between Ledger, Grid and Charts to inspect all career wins coloured by constructor, circuit or starting grid.', '可切换列表、网格与图表三种视图。']
+      ['Switch between Ledger, Grid and Charts to inspect all career wins coloured by constructor, starting grid or pole and Grand Chelem status.', '可切换列表、网格与图表三种视图。']
     ]
   },
   {
@@ -62,12 +62,12 @@ const chapters = [
     title: ['Compare seasons and circuits side by side', '把几个赛季放在一起比较'],
     tips: [
       ['The interactive 2007–2026 Season Strip adapts across Points, Wins, Poles and Podiums, and links directly to Season Detail and 3-season comparison.', '「赛季」页顶部展示各赛季战绩，点选即可打开对应赛季；勾选两至三个赛季可并列比较。'],
-      ['Visit Circuits to rank every F1 track Hamilton has raced on by wins, poles, podiums and average finish.', '「赛道」页列出参加过比赛的每条赛道，可按胜场、杆位等排序。']
+      ['Visit Circuits to rank every F1 track Hamilton has raced on by wins, poles, podiums and starts.', '「赛道」页列出参加过比赛的每条赛道，可按胜场、杆位等排序。']
     ]
   },
   {
     icon: ChartColumn, label: ['Analytics Lab', '数据分析'],
-    title: ['Build and export custom F1 telemetry charts', '按自己的问题绘图'],
+    title: ['Compare qualifying, grid and race results', '对比排位、发车与正赛成绩'],
     tips: [
       ['Pick metrics (Points, Wins, Podiums, Poles, Grid, Finish, Positions Gained, Win %) and chart types (Bars, Line, Cumulative, Scatter, Heatmap, Table).', '先用「筛选」确定比赛范围，再选择数据项与图表类型；也可从「常用图表」开始。'],
       ['Compare constructors (McLaren vs Mercedes vs Ferrari), toggle rolling race windows, inspect individual Grands Prix or export PNG/SVG/CSV.', '可比较车队时期，也可查看近期平均；「导出」可保存图片与数据。']

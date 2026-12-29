@@ -1,9 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, ChevronRight, Download, ExternalLink, Search, SlidersHorizontal, X } from 'lucide-react';
-import { byRace, circuits, races, records, reviewed, sources, teams, wins } from './archive.js';
+import { byRace, circuits, races, records, reviewed, seasonStats, sources, teams, wins } from './archive.js';
 import { useLiquidDroplet } from './liquidGlass.js';
 import { circuitLabel, circuitZhNames, finishTiers, gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
-import { circuitText, matchesTokens, milestoneRaces, normalise, resultTiers, csv, gridBand, paginate, raceFilters, racePath, circuitPath, seasonPath, selected, sortRows, winFilters, winPath } from './model.js';
+import { finishTier, gridChange, hasSprint, roundCode, circuitText, matchesTokens, milestoneRaces, normalise, resultTiers, csv, gridBand, paginate, raceFilters, racePath, circuitPath, seasonPath, selected, sortRows, winFilters, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 
 export function Section({ label, action, id, children, className = '' }) {
@@ -19,11 +19,19 @@ export function PageHeader({ eyebrow, title, description, meta, era, number, act
   </div>;
 }
 
-export function ArchiveHeader({ title, through, label, placeholder, winNumber }) {
+export function ArchiveHeader({ title, through, label, placeholder, winNumber, seasonPicker = false }) {
   const { t, date } = useLocale();
   const { params, setParams, navigate } = useRoute();
   const input = useRef(null);
   const query = params.get('q') || '';
+  const season = params.get('season');
+  const multiple = season?.includes(',');
+  function selectYear(value) {
+    const constructor = seasonStats.find(item => item.season === value)?.team;
+    const choices = selected(params, 'team');
+    const conflict = constructor && choices.length && !choices.includes(constructor);
+    setParams({ season: value || null, ...(conflict ? { team: null } : {}), page: null });
+  }
   const search = q => setParams({ q, page: null }, { replace: true });
   const submit = event => {
     event.preventDefault();
@@ -37,6 +45,14 @@ export function ArchiveHeader({ title, through, label, placeholder, winNumber })
       <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link>
     </div>
     <form className="entry-search" role="search" aria-label={label} onSubmit={submit}>
+      {seasonPicker && <label className="quick-year">
+        <span>{multiple ? t('Multiple', '多赛季') : season || t('All years', '全部赛季')}</span><ChevronDown size={14} aria-hidden="true" />
+        <select aria-label={t('Race season', '比赛赛季')} value={season || ''} onChange={event => selectYear(event.target.value)}>
+          <option value="">{t('All seasons', '全部赛季')}</option>
+          {multiple && <option value={season}>{season}</option>}
+          {seasonStats.toReversed().map(stat => <option key={stat.season} value={stat.season}>{stat.season} · {t(teams[stat.team].name)}</option>)}
+        </select>
+      </label>}
       <Search size={17} aria-hidden="true" />
       <input ref={input} type="search" aria-label={label} placeholder={placeholder} value={query}
         enterKeyHint={winNumber ? 'go' : 'search'} onChange={event => search(event.target.value)} />
@@ -94,20 +110,9 @@ export function TeamFlag({ id }) {
   return code && <img className="team-flag" src={import.meta.env.BASE_URL + 'flags/' + code + '.svg'} alt="" width="28" height="21" loading="lazy" decoding="async" />;
 }
 
-const constructorThemes = {
-  mclaren: { bg: '#262930', sec: '#FF8000', accent: '#FFFFFF', border: '#6B7280', code: 'MCL' },
-  mercedes: { bg: '#0F172A', sec: '#00D2BE', accent: '#F1F5F9', border: '#00A19B', code: 'MER' },
-  ferrari: { bg: '#DC0000', sec: '#FFF200', accent: '#FFFFFF', border: '#990000', code: 'FER' }
-};
-
 export function ConstructorBadge({ id, large = false }) {
-  const theme = constructorThemes[id] || constructorThemes.mercedes;
-  const size = large ? 48 : 24;
-  return <svg className={'club-badge' + (large ? ' club-badge-lg' : '')} viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-    <path d="M16 2 L27.5 5.6 V15.6 C27.5 23.2 22.6 28 16 30.6 C9.4 28 4.5 23.2 4.5 15.6 V5.6 Z" fill={theme.bg} stroke={theme.border} strokeWidth="1.2" strokeLinejoin="round" />
-    <rect x="6" y="6.5" width="20" height="3.2" fill={theme.sec} />
-    <text x="16" y="20.4" textAnchor="middle" fill={theme.accent} fontSize="7.6" fontWeight="700" fontFamily="IBM Plex Sans Condensed, sans-serif" letterSpacing="0.2">{theme.code}</text>
-  </svg>;
+  if (!teams[id]) return null;
+  return <span className={'constructor-stripe ' + id + (large ? ' large' : '')} aria-hidden="true" />;
 }
 
 export function CircuitLink({ id, mark = false, bilingual = false }) {
@@ -137,7 +142,7 @@ export function WinNo({ win }) {
 export function FinishBadge({ row, link = true }) {
   const { t } = useLocale();
   const text = raceOutcome(row, t);
-  const cls = row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D';
+  const cls = 'finish-' + finishTier(row);
   const body = <span className={'result-pill ' + cls}>{text}</span>;
   return link ? <Link href={racePath(row)} className="score">{body}</Link> : body;
 }
@@ -374,7 +379,7 @@ function computeRaceFacetCounts(data, params, groups, winsMode, predicate) {
         case 'pole': vals = [race.pole ? '1' : '0']; break;
         case 'fl': vals = [race.fastestLap ? '1' : '0']; break;
         case 'sprint':
-          if (race.sprintPosition != null) vals.push('1');
+          if (hasSprint(race)) vals.push('1');
           if (race.sprintPosition === 1) vals.push('win');
           if (race.sprintPoints > 0) vals.push('points');
           break;
@@ -420,7 +425,7 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
     season: [...new Set(raceRows.map(row => row.season))].sort().reverse().map(value => [String(value), String(value)]),
     circuit: Object.values(circuits).map(c => [c.id, zh ? (circuitLabel(c.name, true, hant) || c.shortName || c.name) : (c.shortName || c.name)]).sort((a, b) => a[1].localeCompare(b[1])),
     tier: Object.entries(finishTiers).map(([k, v]) => [k, t(v)]),
-    pole: [['1', t('Pole position', '杆位')], ['0', t('Non-pole', '非杆位')]],
+    pole: [['1', t('Official pole', '官方杆位')], ['0', t('Non-pole', '非杆位')]],
     fl: [['1', t('Fastest lap', '最快圈速')], ['0', t('No fastest lap', '无最快圈速')]],
     sprint: [['1', t('Sprint weekend', '冲刺赛周末')], ['win', t('Sprint win', '冲刺赛冠军')], ['points', t('Sprint points', '冲刺赛得分')]],
     milestone: [['1', t('Milestone race / win', '里程碑节点')]],
@@ -429,7 +434,7 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
   };
   const labels = {
     team: t('Constructor', '车队'), season: t('Season', '赛季'), circuit: t('Circuit', '赛道'),
-    tier: t('Result', '赛果'), pole: t('Pole', '杆位'),
+    tier: t('Grand Prix result', '正赛结果'), pole: t('Pole', '杆位'),
     fl: t('Fastest lap', '最快圈速'), sprint: t('Sprint', '冲刺赛'), milestone: t('Milestones', '里程碑'),
     gridBand: t('Starting grid', '发车顺位'), chelem: t('Grand Chelem', '大满贯')
   };
@@ -438,7 +443,7 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
   const apply = changes => setValues({ ...changes, page: null });
   const showTitle = title || t('Filters', '筛选');
   const active = keys.filter(key => values.get(key) && (lab || key !== 'q') &&
-    !(quickTeam && key === 'team' && teams[values.get('team')])).length;
+    !(quickTeam && (key === 'team' && teams[values.get('team')] || key === 'season' && !values.get('season').includes(',')))).length;
   const common = groups.filter(key => ['team', 'season', 'tier', 'circuit'].includes(key));
   const advanced = groups.filter(key => !common.includes(key));
   const groupSig = groups.join(',');
@@ -530,6 +535,7 @@ export function ActiveFilters({ values, setValues, count, noun, keys = raceFilte
   };
   const active = keys.flatMap(key => {
     if (quickTeam && key === 'team' && teams[values.get(key)]) return [];
+    if (quickTeam && key === 'season' && !values.get(key)?.includes(',')) return [];
     if (key === 'q') return !inlineSearch && values.get(key) ? [[key, values.get(key)]] : [];
     return selected(values, key).map(value => [key, value]);
   });
@@ -555,13 +561,13 @@ export function raceMilestoneLabel(raceId, t) {
 
 export function RaceRow({ row }) {
   const { t, zh, date, hant, teamName } = useLocale();
-  const c = circuits[row.circuit];
+  const delta = gridChange(row);
   const milestone = raceMilestoneLabel(row.id, t);
   const posText = raceOutcome(row, t);
-  const resCls = row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D';
+  const resCls = 'finish-' + finishTier(row);
   return <Link className="match-card" href={racePath(row)}>
     <span className="match-card-meta">
-      {date(row.date, true)} · {t(`Rd ${row.round}`, `第 ${row.round} 站`)} · {teamName(row.team)}
+      <b className="round-code">{roundCode(row)}</b> {date(row.date, true)} · {teamName(row.team)} · {row.chassis}
     </span>
     <span className="fixture-teams">
       <span className="fixture-team driver-team">
@@ -569,16 +575,19 @@ export function RaceRow({ row }) {
         <span>{gpLabel(row.gp, zh, hant)}</span>
       </span>
       <span className="meta">
-        {t('Grid', '起步')} {gridDisplay(row.grid, t)} · {circuitLabel(c?.name, zh, hant)}{row.chassis ? ' · ' + row.chassis : ''}
+        {t('Qualifying', '排位')} {row.qualifying == null ? '—' : 'P' + row.qualifying} · {t('Grid', '发车')} {gridDisplay(row.grid, t)}
       </span>
     </span>
     <span className="match-card-scores">
-      <strong className={'driver-score ' + resCls}><span className="sr-only">{t('Finish', '完赛名次')} </span>{posText}</strong>
-      <small>{pointsLabel(row.points)} {t('pts', '分')}</small>
+      <strong className={'driver-score ' + resCls}>
+        {!!delta && <span className="grid-change" aria-label={t('Positions gained ', '净升位 ') + delta}>{delta > 0 ? '↑' : '↓'}{Math.abs(delta)}</span>}
+        <span className="sr-only">{t('Finish', '完赛名次')} </span>{posText}
+      </strong>
+      <small>{hasSprint(row) && t('Total ', '周末 ')}{pointsLabel(row.points)} {t('pts', '分')}</small>
     </span>
     <ChevronRight size={16} className="match-card-arrow" aria-hidden="true" />
-    {(row.pole || row.fastestLap || row.grandChelem || row.sprintPoints > 0 || milestone) && <span className="match-card-foot">
-      {row.sprintPoints > 0 && <span>{t('Incl. sprint ', '含冲刺赛 ')}{pointsLabel(row.sprintPoints)} {t('pts', '分')}</span>}
+    {(row.pole || row.fastestLap || row.grandChelem || hasSprint(row) || milestone) && <span className="match-card-foot">
+      {hasSprint(row) && <span>{t('Sprint', '冲刺赛')} P{row.sprintPosition} · {pointsLabel(row.sprintPoints)} {t('pts', '分')}</span>}
       {row.pole && <span className="comp">{t('Pole', '杆位')}</span>}
       {row.fastestLap && <span className="comp">{t('FL', '最快圈')}</span>}
       {row.grandChelem && <span className="milestone-tag"><span aria-hidden="true">◆</span> {t('Grand Chelem', '大满贯')}</span>}
@@ -604,7 +613,7 @@ export function WinRow({ win }) {
         {win.margin && <span className="goal-card-score num"><span className="sr-only">{t('Margin', '领先优势')} </span>{win.margin}</span>}
       </span>
       <small className="goal-card-meta">
-        {[date(row.date, true), teamName(row.team), circuitLabel(c?.name, zh, hant)].filter(Boolean).join(' · ')}
+        {[row.season + ' ' + roundCode(row), teamName(row.team), circuitLabel(c?.name, zh, hant)].filter(Boolean).join(' · ')}
       </small>
       <small className="goal-card-ground">
         <span>{row.pole ? t('From pole', '杆位发车') : t('Grid ', '起步 ') + gridDisplay(row.grid, t)}{row.fastestLap ? ' · ' + t('Fastest lap', '最快圈速') : ''}{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
@@ -640,9 +649,9 @@ export function PrevNext({ rows, active, path, label }) {
 export const raceExport = row => ({
   race_id: row.id, code: row.code, date: row.date, season: row.season, round: row.round,
   grand_prix: row.gp, circuit: circuits[row.circuit]?.name || row.circuit, constructor: teams[row.team]?.name || row.team,
-  chassis: row.chassis, grid: row.grid, qualifying: row.qualifying, position: row.positionText,
-  status: row.status, dnf: row.dnf, points: row.points, pole: row.pole ? 1 : 0, podium: row.podium ? 1 : 0,
-  win: row.win ? 1 : 0, fastest_lap: row.fastestLap ? 1 : 0, sprint_pos: row.sprintPosition, sprint_pts: row.sprintPoints,
+  chassis: row.chassis, grid: row.grid, qualifying: row.qualifying, position: row.positionText, positions_gained: gridChange(row),
+  status: row.status, dnf: row.dnf, gp_points: row.gpPoints, points: row.points, pole: row.pole ? 1 : 0, podium: row.podium ? 1 : 0,
+  win: row.win ? 1 : 0, fastest_lap: row.fastestLap ? 1 : 0, sprint_grid: row.sprintGrid, sprint_pos: row.sprintPosition, sprint_pts: row.sprintPoints,
   teammate: row.teammate, teammate_qualifying: row.teammateQualifying, teammate_pos: row.teammatePositionText
 });
 

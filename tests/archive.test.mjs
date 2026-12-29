@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { byCode, byRace, chapters, circuits, eraTotals, honours, issues, races, records, reviewed, seasonStats, snapshot, sources, teams, timeline, wins } from '../src/archive.js';
-import { csv, gridBand, paginate, racePredicate, raceTotals, searchTerm, sortRows, teammateHeadToHead, winPredicate } from '../src/model.js';
+import { csv, findRound, finishTier, gridBand, gridChange, hasSprint, paginate, racePredicate, raceTotals, searchTerm, sortRows, teammateHeadToHead, weekendContext, winPredicate } from '../src/model.js';
 import { toHans, toHant } from '../src/hant.js';
 import { buildPosterPayload } from '../src/poster.js';
 
@@ -174,6 +174,47 @@ test('victory numbers stay distinct from years, circuits and Grand Prix names', 
   assert.deepEqual(findRaces('摩纳哥大奖赛'), races.filter(row => row.gp === 'Monaco Grand Prix'));
   assert.deepEqual(findRaces('分站冠军'), races.filter(row => row.win));
   assert.deepEqual(findRaces('最快圈速'), races.filter(row => row.fastestLap));
+});
+
+test('official rounds, missed rounds and championship totals stay aligned', () => {
+  assert.equal(findRound('2020 R16'), null);
+  const finale = findRound('2020 第17站');
+  assert.equal(finale.id, '2020-12-13-abu-dhabi');
+  assert.equal(weekendContext(finale).startNo, 16);
+  for (const season of seasonStats) {
+    const entries = races.filter(r => r.season === season.season).sort((a, b) => a.round - b.round);
+    const final = weekendContext(entries.at(-1));
+    assert.equal(final.points, season.points);
+    assert.equal(final.startNo, season.starts);
+    assert.equal(final.wins, season.wins);
+    assert.equal(final.podiums, season.podiums);
+    assert.equal(final.car.carNumber, season.carNumber);
+  }
+  for (const race of races) {
+    assert.equal(findRound(race.season + ' R' + race.round), race);
+    assert.equal(race.gpPoints + (race.sprintPoints ?? 0), race.points);
+    assert.equal(hasSprint(race), race.sprintPoints != null);
+    if (race.dnf || race.finishType === 'dsq' || race.grid === 0) assert.equal(gridChange(race), null);
+  }
+  assert.equal(gridChange(byRace['2021-11-14-sao-paulo']), 9);
+});
+
+test('Grand Prix classifications and Sprint results remain separate on race posters', () => {
+  const china = findRound('2025 R02');
+  assert.equal(finishTier(china), 'dsq');
+  assert.equal(racePredicate(china, new URLSearchParams('tier=points')), false);
+  assert.equal(racePredicate(china, new URLSearchParams('sprint=win')), true);
+  const graphic = buildPosterPayload({ kind: 'race', raceId: china.id }, 'en-GB').graphic;
+  assert.equal(graphic.type, 'weekend');
+  assert.equal(graphic.finish, 'DSQ');
+  assert.equal(graphic.gpPoints, '0');
+  assert.equal(graphic.sprint.finish, 'P1');
+  assert.equal(graphic.points, '8');
+  const britain = byRace['2021-07-18-great-britain'];
+  assert.deepEqual([britain.qualifying, britain.grid, britain.position, britain.pole], [1, 2, 1, false]);
+  const together = races.filter(r => r.teammate === 'Valtteri Bottas');
+  assert.equal(together.length, 100);
+  assert.equal(together.reduce((n, race) => n + race.teammatePoints, 0), 1323);
 });
 
 test('CSV preserves empty cells and neutralises spreadsheet formulas', () => {

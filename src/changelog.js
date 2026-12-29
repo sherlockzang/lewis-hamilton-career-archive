@@ -1,5 +1,20 @@
 export const releases = [
   {
+    version: '0.3.0',
+    date: '2026-12-29',
+    reviewed: '2026-12-26',
+    summary: ['Explore Hamilton’s career by championship season and Grand Prix weekend.', '按车手冠军赛季和大奖赛周末浏览汉密尔顿的生涯。'],
+    changes: [
+      ['Open a championship year from the home page or search for a round such as 2025 R02.',
+        '首页可直接打开七个夺冠赛季，也能搜索「2025 第2站」这样的分站。'],
+      ['Qualifying, starting grid, race classification and Sprint results have separate fields on race pages and posters.',
+        '分站页和海报分别列出排位、发车、正赛和冲刺赛成绩，区分正赛积分与周末总积分。'],
+      ['Season calendars follow official round numbers. Teammate comparisons use shared starts. Analysis excludes pit lane starts and retirements from positions gained.',
+        '赛历保留实际分站编号，队友交锋按共同参赛场次统计。维修区发车和退赛不计入净升位。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.2.6',
     date: '2026-12-29',
     reviewed: '2026-12-26',

@@ -14,6 +14,7 @@ export default function PosterModal({ open, onClose, spec }) {
   const [customPhotoUrl, setCustomPhotoUrl] = useState('');
   const [customPhotoName, setCustomPhotoName] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
+  const [previewText, setPreviewText] = useState('');
   const [renderedBlob, setRenderedBlob] = useState(null);
   const [filename, setFilename] = useState('lewis-hamilton-poster.png');
   const [rendering, setRendering] = useState(false);
@@ -31,6 +32,8 @@ export default function PosterModal({ open, onClose, spec }) {
     if (!open) return;
     let cancelled = false;
     setRendering(true);
+    setRenderedBlob(null);
+    setCopied(false);
     setStatusMsg('');
     setStatusError(false);
 
@@ -45,12 +48,26 @@ export default function PosterModal({ open, onClose, spec }) {
         if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
         previewUrlRef.current = nextUrl;
         setPreviewUrl(nextUrl);
+        const { graphic, title, detail, hero } = payload;
+        const weekend = graphic.type === 'weekend';
+        setPreviewText([
+          title, detail, graphic.win,
+          ...(weekend ? [
+            t('Qualifying ', '排位赛 ') + graphic.qualifying,
+            t('GP grid ', '正赛发车 ') + graphic.grid,
+            t('GP result ', '正赛结果 ') + graphic.finish,
+            t('GP points ', '正赛积分 ') + graphic.gpPoints,
+            graphic.sprint && t('Sprint ', '冲刺赛 ') + graphic.sprint.finish + ' · ' + graphic.sprint.points + t(' pts', ' 分'),
+            graphic.sprint && t('Weekend points ', '周末积分 ') + graphic.points,
+            graphic.summary, graphic.awards
+          ] : [hero.value + ' ' + hero.unit]), payload.note
+        ].filter(Boolean).join(' · '));
         setRenderedBlob(blob);
         setFilename(payload.filename || 'lewis-hamilton-poster.png');
       })
       .catch(() => {
         if (!cancelled) {
-          setCopied(false);
+          setPreviewUrl('');
           setStatusMsg(t('Failed to render poster preview.', '海报生成失败，请重试。'));
           setStatusError(true);
         }
@@ -147,10 +164,10 @@ export default function PosterModal({ open, onClose, spec }) {
       <div className="poster-studio">
         <div className="poster-stage">
           {previewUrl ? (
-            <img className="poster-preview-img" src={previewUrl} alt={t('Generated Lewis Hamilton data poster preview', 'Lewis Hamilton 数据海报预览')} />
+            <img className="poster-preview-img" src={previewUrl} alt={previewText} />
           ) : (
             <div className="poster-loading">
-              {rendering ? t('Rendering high-resolution poster…', '正在生成高清数据海报…') : t('Preparing preview…', '准备预览中…')}
+              {statusError ? statusMsg : rendering ? t('Rendering high-resolution poster…', '正在生成高清数据海报…') : t('Preparing preview…', '准备预览中…')}
             </div>
           )}
         </div>

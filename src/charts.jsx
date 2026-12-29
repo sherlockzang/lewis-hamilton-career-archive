@@ -3,7 +3,7 @@ import { byRace, circuits, seasonStats, teams } from './archive.js';
 import { circuitLabel, gpLabel, pointsLabel, raceOutcome, seasonLabel, useLocale } from './locale.jsx';
 import { paginate, racePath, raceSources, seasonPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
-import { Empty, ExportMenu, Pager, Rows, Segment, SourceNote } from './ui.jsx';
+import { Empty, ExportMenu, Pager, Rows, Segment, SourceNote, raceExport } from './ui.jsx';
 
 const fmt = (value, num, formatY) => value == null ? '—' : formatY ? formatY(value) : num(value, Number.isInteger(value) ? 0 : 2);
 const isNumber = Number.isFinite;
@@ -42,7 +42,7 @@ export function ChartFrame({ id, title, subtitle, rows, series, kind = 'bars', i
   const step = allInts ? Math.max(1, Math.ceil(computedStep)) : computedStep;
   const max = Math.max(rawMin + step, Math.ceil(rawMax / step) * step);
   const min = invert ? Math.max(minValue ?? 1, Math.floor(rawMin)) : Math.floor(rawMin / step) * step;
-  const ticks = Array.from({ length: Math.min(8, Math.round((max - min) / step) + 1) }, (_, n) => +(min + n * step).toFixed(4));
+  const ticks = Array.from({ length: Math.min(8, Math.floor((max - min) / step + 1e-8) + 1) }, (_, n) => +(min + n * step).toFixed(4));
   const W = Math.max(265, measured || 720);
   const H = height || (compact ? 192 : W < 480 ? 248 : 310);
   const margin = { top: 20, right: 16, bottom: 42, left: 45 };
@@ -381,11 +381,12 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
           {vis.seasons.map(s => {
             const race = s.races.find(r => r.round === rd);
             if (!race) return <span key={s.season + '-' + rd} className="career-hm-cell tier-0" aria-hidden="true" />;
-            const cls = race.win ? 'tier-win' : race.podium ? 'tier-podium' : (race.dnf || race.finishType === 'dsq') ? 'tier-dnf' : race.points > 0 ? 'tier-pts' : 'tier-1';
-            const label = race.win ? '1' : race.position != null ? String(race.position) : race.finishType === 'dsq' ? 'Q' : 'R';
+            const cls = race.win ? 'tier-win' : race.podium ? 'tier-podium' : (race.dnf || race.finishType === 'dsq') ? 'tier-dnf' : race.gpPoints > 0 ? 'tier-pts' : 'tier-1';
+            const label = race.finishType === 'dsq' ? 'DSQ' : race.dnf ? 'DNF' : race.position ?? '—';
             const selCol = s.season === activeSeason?.season;
             return <button key={race.id} type="button"
               className={`career-hm-cell ${s.era} ${cls}${selCol ? ' is-sel-col' : ''}${highlight && highlight !== s.era ? ' is-dim' : ''}`}
+              aria-label={[race.season, 'R' + race.round, gpLabel(race.gp, zh, hant), raceOutcome(race, t)].join(' · ')}
               title={`${race.season} Rd ${race.round} ${gpLabel(race.gp, zh, hant)} · ${raceOutcome(race, t)} · ${pointsLabel(race.points)} ${t('pts', '分')}`}
               onClick={() => { setSelectedSeason(s.season); setDrillRace(race); }}>
               <span>{label}</span>
@@ -404,7 +405,7 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
   return <div id={id} className="barcode">
     <div className="barcode-actions">
       <p className="meta">{t(`${num(data.length)} starts · ${num(vis.totalWins)} wins`, `${num(data.length)} 场比赛 · ${num(vis.totalWins)} 胜`)} · {data[0]?.date.slice(0, 4) || '—'}–{asOf?.slice(0, 4) || '—'}</p>
-      <ExportMenu rows={data.map(r => ({ date: r.date, season: r.season, round: r.round, gp: r.gp, team: teams[r.team]?.name, grid: r.grid, pos: r.positionText, points: r.points }))} name={id} asOf={asOf} />
+      <ExportMenu rows={data.map(raceExport)} name={id} asOf={asOf} />
       <div className="tools">
         <Segment label={t('Chart view', '图表视图')} value={table ? '' : mode}
           items={[['seasons', t('Seasons', '赛季胜场')], ['curve', t('Cumulative', '累计曲线')], ['heatmap', t('Heatmap', '热力墙')]]}
@@ -421,7 +422,7 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
         { key: 'gp', label: t('Grand Prix', '大奖赛'), render: r => gpLabel(r.gp, zh, hant) },
         { key: 'team', label: t('Constructor', '车队'), value: r => teamName(r.team) },
         { key: 'pos', label: t('Finish', '完赛'), value: r => raceOutcome(r, t) },
-        { key: 'pts', label: t('Points', '积分'), numeric: true, value: r => pointsLabel(r.points) }
+        { key: 'pts', label: t('Weekend pts', '周末积分'), numeric: true, value: r => pointsLabel(r.points) }
       ]} />
       <Pager info={tableInfo} setParams={changes => {
         if ('page' in changes) setTablePage(changes.page || 1);
@@ -477,27 +478,11 @@ export function Barcode({ rows, highlight, id = 'career-barcode' }) {
         {mode === 'heatmap' && <div className="career-scale-pills" aria-hidden="true">
           <span>{t('Win', '胜')}</span><i className="t-win" />
           <span>{t('Podium', '领奖台')}</span><i className="t-pod" />
-          <span>{t('Pts', '得分')}</span><i className="t-pts" />
-          <span>{t('DNF/DSQ', '退赛')}</span><i className="t-dnf" />
+          <span>{t('GP pts', '正赛得分')}</span><i className="t-pts" />
+          <span>{t('DNF/DSQ', '退赛或取消成绩')}</span><i className="t-dnf" />
         </div>}
       </div>
     </>}
     <SourceNote ids={raceSources(data)} asOf={asOf} selectedScope />
   </div>;
-}
-
-export function RaceWeekendChart({ row }) {
-  const { t, zh, hant } = useLocale();
-  const rows = [
-    ...(row.qualifying != null ? [{ id: 'q', label: t('Qualifying', '排位赛'), hamilton: row.qualifying }] : []),
-    ...(row.grid != null ? [{ id: 'g', label: t('Starting Grid', '发车顺位'), hamilton: row.grid === 0 ? 20 : row.grid }] : []),
-    ...(row.sprintPosition != null ? [{ id: 'sp', label: t('Sprint', '冲刺赛'), hamilton: row.sprintPosition }] : []),
-    { id: 'f', label: t('Race Finish', '正赛完赛'), hamilton: row.position ?? null }
-  ];
-  const series = [
-    { key: 'hamilton', label: 'Lewis Hamilton', color: teams[row.team]?.era }
-  ];
-  return <ChartFrame id={'race-weekend-' + row.id} title={t('Weekend position trajectory', '名次变化')}
-    subtitle={gpLabel(row.gp, zh, hant)}
-    rows={rows} series={series} kind="line" invert minValue={1} formatY={v => 'P' + (Number.isInteger(v) ? v : v.toFixed(1))} ids={row.sources} asOf={row.date} compact />;
 }

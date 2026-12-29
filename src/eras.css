@@ -1,0 +1,70 @@
+.era-index > section:first-of-type { margin-block-end: var(--section-gap); }
+.era-summary,
+.era-pair-link {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-top: var(--hairline);
+  text-decoration: none;
+}
+.era-summary:hover,
+.era-pair-link:hover { background: var(--row-hover); }
+.era-summary-head,
+.era-pair-head,
+.era-pair-name,
+.era-pair-points,
+.era-rate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.era-summary-head > svg,
+.era-pair-head > svg {
+  margin-inline-start: auto;
+  color: var(--color-text-secondary);
+}
+.era-pair-name,
+.era-summary-head .team { font-weight: 600; }
+.era-span {
+  display: block;
+  font-size: var(--caption);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  margin-top: var(--space-0-5);
+}
+.era-summary-stats,
+.era-pair-scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.era-summary-stats strong,
+.era-pair-scores strong {
+  display: block;
+  font: 600 var(--title-l)/1.25 var(--font-condensed);
+}
+.era-pair-scores > span:nth-child(2) { text-align: center; }
+.era-pair-scores > span:last-child { text-align: end; }
+.era-pair-points { justify-content: space-between; font-size: var(--data-table); }
+.era-rate { color: var(--color-text-secondary); font-size: var(--caption); }
+.era-rate > span {
+  flex: 1;
+  height: var(--space-1);
+  background: var(--surface-sunken);
+}
+.era-rate i { display: block; height: 100%; background: var(--period-color); }
+.era-pair-key { margin-block: 0 var(--space-3); }
+.era-method { font-size: var(--body-s); color: var(--color-text-secondary); }
+.era-method summary { padding-block: var(--space-3); }
+.era-method p { max-width: 66ch; margin-block-end: var(--space-2); }
+#teammate-results .era-pair-link { padding: 0; border: 0; }
+@media (min-width: 48rem) and (max-width: 64rem) {
+  #constructor-eras :is(th, td),
+  #teammate-results :is(th, td) { padding-inline: var(--space-2); }
+  #teammate-results th { white-space: normal; }
+}
+@media (max-width: 23rem) {
+  .era-index .page-head h1 { font-size: var(--headline-s); }
+  .era-index .heading-row { gap: var(--space-1); }
+  .era-pair-scores .meta { font-size: var(--caption); }
+}

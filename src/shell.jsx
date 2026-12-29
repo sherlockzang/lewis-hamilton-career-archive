@@ -5,7 +5,7 @@ import { currentRelease } from './changelog.js';
 import { hasSeenGuide, markGuideSeen, SiteGuide } from './guide.jsx';
 import { useCollapsibleDock, useLiquidDroplet } from './liquidGlass.js';
 import { gpLabel, seasonLabel, useLocale, winLabel } from './locale.jsx';
-import { circuitPath, racePath, raceText, searchTerm, seasonPath, winNumberQuery, winPath } from './model.js';
+import { circuitPath, circuitText, findRound, racePath, raceText, roundCode, searchTerm, seasonPath, winNumberQuery, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { TabBar } from './tabBar.jsx';
 import { Dialog, Segment } from './ui.jsx';
@@ -20,8 +20,8 @@ const pages = {
   '/': ['Overview', '首页'],
   '/journey': ['The Road Here', '来时路'],
   '/timeline': ['Timeline', '时间线'],
-  '/races': ['Races', '比赛'],
-  '/wins': ['Wins', '胜场'],
+  '/races': ['Races', '大奖赛'],
+  '/wins': ['Wins', '分站冠军'],
   '/career': ['Constructors', '车队'],
   '/career/mclaren': ['McLaren', '迈凯伦'],
   '/career/mercedes': ['Mercedes', '梅赛德斯'],
@@ -41,11 +41,11 @@ const pages = {
   '/about': ['About', '关于本站']
 };
 
-// Six top-level sections matching the refined Kane archive architecture.
+// Constructor history, Grand Prix weekends and championship seasons have separate entry points.
 const sections = [
   { href: '/journey', label: ['Career', '生涯'], pages: ['/journey', '/career', '/timeline'], more: ['/career/mclaren', '/career/mercedes', '/career/ferrari'] },
-  { href: '/races', label: ['Races', '比赛'], pages: ['/races', '/circuits'] },
-  { href: '/wins', label: ['Wins', '胜场'], pages: ['/wins'] },
+  { href: '/races', label: ['Races', '大奖赛'], pages: ['/races', '/circuits'] },
+  { href: '/wins', label: ['Wins', '分站冠军'], pages: ['/wins'] },
   { href: '/seasons', label: ['Seasons', '赛季'], pages: ['/seasons', '/seasons/compare'] },
   { href: '/honours', label: ['Honours', '荣誉'], pages: ['/honours', '/records'] },
   { href: '/lab', label: ['Analytics', '数据分析'], pages: ['/lab'] }
@@ -56,7 +56,7 @@ const sectionOf = path => sections.find(section => section.pages.some(href => is
 
 const siteMap = [
   { label: ['Career', '生涯'], pages: ['/journey', '/career/mclaren', '/career/mercedes', '/career/ferrari', '/timeline'] },
-  { label: ['Races and wins', '比赛与胜场'], pages: ['/races', '/circuits', '/wins'] },
+  { label: ['Race weekends', '大奖赛周末'], pages: ['/races', '/circuits', '/wins'] },
   { label: ['Seasons and analysis', '赛季与分析'], pages: ['/seasons', '/seasons/compare', '/lab'] },
   { label: ['Honours', '荣誉'], pages: ['/honours', '/records'] }
 ];
@@ -69,10 +69,10 @@ const descriptions = {
   '/career/mercedes': ['2013–2024, six titles & 84 wins', '2013–2024，六冠与 84 胜'],
   '/career/ferrari': ['2025–2026 in scarlet red', '2025–2026，巴塞罗那首胜与 105 杆'],
   '/timeline': ['Key moments and races by date', '按日期排列的大事与比赛'],
-  '/races': ['Every Grand Prix start, with filters', '全部正赛，支持筛选'],
+  '/races': ['Qualifying, grid, race and Sprint results', '排位、发车、正赛和冲刺赛'],
   '/circuits': ['Record at every circuit raced', '每条赛道的出战与胜场'],
   '/wins': ['All 106 Grand Prix victories', '全部 106 场分站冠军'],
-  '/seasons': ['Standings and totals per season', '各赛季积分榜与数据'],
+  '/seasons': ['Championship positions and round-by-round results', '车手年度排名与逐站成绩'],
   '/seasons/compare': ['Put up to three seasons side by side', '最多并列比较三个赛季'],
   '/lab': ['Choose metrics, draw a chart, export', '自选数据，生成图表'],
   '/honours': ['World titles, awards and royal honours', '世界冠军、个人奖项与王室勋章'],
@@ -85,12 +85,12 @@ function searchIndex(t, date, zh, hant) {
   const result = [];
   const put = (group, href, label, terms = '', detail) => result.push({ href, label, group: t(group), detail, terms: searchTerm(label + ' ' + terms) });
   Object.entries(pages).forEach(([href, name]) => put(['Pages', '页面'], href, t(name), name.join(' ') + ' ' + (descriptions[href] || []).join(' '), descriptions[href] && t(descriptions[href])));
-  Object.values(circuits).forEach(c => put(['Circuits', '赛道'], circuitPath(c.id), zh ? (c.zhName || c.shortName || c.name) : (c.shortName || c.name), `${c.name} ${c.shortName || ''} ${c.zhName || ''} ${c.country || ''}`, c.locality));
-  races.forEach(row => put(['Races', '比赛'], racePath(row), `${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row), `${date(row.date, true)} · ${t(teams[row.team]?.name)}`));
+  Object.values(circuits).forEach(c => put(['Circuits', '赛道'], circuitPath(c.id), zh ? t(c.name, c.zhName || c.name) : (c.shortName || c.name), circuitText(c) + ' ' + c.country, c.locality));
+  races.forEach(row => put(['Races', '大奖赛'], racePath(row), `${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row), `${roundCode(row)} · ${date(row.date, true)} · ${t(teams[row.team]?.name)}`));
   wins.forEach(win => {
     const row = byRace[win.race];
     if (!row) return;
-    put(['Wins', '胜场'], winPath(win), `${winLabel(win.number)} · ${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row) + ' win ' + win.number, date(row.date, true));
+    put(['Wins', '分站冠军'], winPath(win), `${winLabel(win.number)} · ${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row) + ' win ' + win.number, date(row.date, true));
   });
   [...new Set([...seasonStats, ...races].map(row => row.season))].forEach(id => put(['Seasons', '赛季'], seasonPath(id), seasonLabel(id), id));
   records.forEach(row => put(['Records', '纪录'], '/records/' + row.id, t(row.title), row.title.join(' '), date(row.date, true)));
@@ -113,6 +113,8 @@ function searchHits(index, query, t) {
   const term = searchTerm(query);
   if (!term) return index.filter(row => row.group === t('Pages', '页面')).slice(0, 7);
   const number = winNumberQuery(term);
+  const round = findRound(term);
+  if (round !== undefined) return round ? index.filter(item => item.href === racePath(round)) : [];
   const season = term.match(/^(20(?:0[7-9]|1\d|2[0-6]))$/);
   const group = t('Direct jump', '直达');
   if (number) {
@@ -394,7 +396,7 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
     </Dialog>
     <SiteGuide open={showGuide} close={closeGuide} setLocale={setLocale} />
     <Dialog open={search} close={() => setSearch(false)} title={t('Search the archive', '搜索')} className="search-dialog" initialFocus="input">
-      <div onKeyDown={go}><div className="search-field"><Search size={18} aria-hidden="true" /><input ref={searchInput} aria-label={t('Search by win number, circuit or season', '按胜场编号、赛道或赛季搜索')} value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Circuit, season, or #106', '赛道、赛季或胜场 #106')} />{query && <button type="button" className="icon-button search-clear" aria-label={t('Clear search', '清除搜索')} onClick={() => { setQuery(''); searchInput.current?.focus(); }}><X size={15} aria-hidden="true" /></button>}</div>
+      <div onKeyDown={go}><div className="search-field"><Search size={18} aria-hidden="true" /><input ref={searchInput} aria-label={t('Search by win number, circuit or season', '按胜场编号、赛道或赛季搜索')} value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Circuit, 2025 R02 or #100', '赛道、2025 第2站或 #100')} />{query && <button type="button" className="icon-button search-clear" aria-label={t('Clear search', '清除搜索')} onClick={() => { setQuery(''); searchInput.current?.focus(); }}><X size={15} aria-hidden="true" /></button>}</div>
       <ul ref={linkList} className="search-results">{hits.map((row, i) => <li key={row.href + i}><Link href={row.href} onClick={() => setSearch(false)}><span><strong>{row.label}</strong><br /><small className="meta">{row.group}{row.detail && ' · ' + row.detail}</small></span><ArrowRight size={16} aria-hidden="true" /></Link></li>)}</ul>
       {hits.length === 0 && <p className="meta" role="status">{t('No results for ', '没有找到 ')}“{query}” · {t('Try a season like 2020 or a win like #106.', '可尝试 2020 或 #106。')}</p>}</div>
     </Dialog>

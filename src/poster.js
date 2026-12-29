@@ -1,4 +1,5 @@
 import { raceStatus } from './status.js';
+import { hasSprint, raceCar } from './model.js';
 import {
   byRace, circuits, eraTotals, honours, races, records, seasonStats, snapshot, teams, wins
 } from './archive.js';
@@ -14,16 +15,16 @@ export const POSTER_FORMATS = [
 
 export const POSTER_THEMES = [
   { id: 'broadsheet', label: ['Daylight', '通透战报'] },
-  { id: 'noir', label: ['Pitch Noir', '黑白胶片'] },
-  { id: 'club', label: ['Team Print', '车队专刊'] }
+  { id: 'noir', label: ['Mono', '黑白胶片'] },
+  { id: 'club', label: ['Team', '车队配色'] }
 ];
 
 export const POSTER_PHOTOS = [
-  { id: 'cover', file: 'hamilton-cover.webp', focusX: 0.7, cropY: 0.16, span: 0.6, credit: 'Lauren Hurley / No 10, OGL v3.0', label: ['Downing Street', '唐宁街 10 号'] },
-  { id: 'ferrari', file: 'hamilton-ferrari.webp', focusX: 0.5, cropY: 0.48, span: 0.78, credit: 'Jen Ross, CC BY 4.0', label: ['Ferrari SF-25', '法拉利战车'] },
-  { id: 'mercedes', file: 'hamilton-mercedes.webp', focusX: 0.5, cropY: 0.42, span: 0.78, credit: 'fuji.tim, CC BY-SA 2.0', label: ['Mercedes W13', '梅赛德斯 W13'] },
-  { id: 'mclaren', file: 'hamilton-mclaren.webp', focusX: 0.5, cropY: 0.48, span: 0.8, credit: 'Mark McArdle, CC BY-SA 2.0', label: ['McLaren 2007', '迈凯伦新秀'] },
-  { id: 'podium', file: 'hamilton-podium.webp', focusX: 0.5, cropY: 0.2, span: 0.68, credit: 'pedrik, CC BY 2.0', label: ['Podium Trophy', '高举奖杯'] }
+  { id: 'cover', scene: 'London 2025', file: 'hamilton-cover.webp', focusX: 0.7, cropY: 0.16, span: 0.6, credit: 'Lauren Hurley / No 10, OGL v3.0', label: ['Downing Street', '唐宁街 10 号'] },
+  { id: 'ferrari', scene: 'Imola 2025', file: 'hamilton-ferrari.webp', focusX: 0.5, cropY: 0.48, span: 0.78, credit: 'Jen Ross, CC BY 4.0', label: ['Ferrari SF-25', '法拉利战车'] },
+  { id: 'mercedes', scene: 'Silverstone 2022', file: 'hamilton-mercedes.webp', focusX: 0.5, cropY: 0.42, span: 0.78, credit: 'fuji.tim, CC BY-SA 2.0', label: ['Mercedes W13', '梅赛德斯 W13'] },
+  { id: 'mclaren', scene: 'Montréal 2007', file: 'hamilton-mclaren.webp', focusX: 0.5, cropY: 0.48, span: 0.8, credit: 'Mark McArdle, CC BY-SA 2.0', label: ['McLaren 2007', '迈凯伦新秀'] },
+  { id: 'podium', scene: 'Austin 2016', file: 'hamilton-podium.webp', focusX: 0.5, cropY: 0.2, span: 0.68, credit: 'pedrik, CC BY 2.0', label: ['Podium Trophy', '高举奖杯'] }
 ];
 
 const ERA_PHOTO = { mclaren: 'mclaren', mercedes: 'mercedes', ferrari: 'ferrari' };
@@ -44,7 +45,7 @@ const longDate = (date, zh) => {
 const list = (items, zh) => (zh ? items.join('、') : items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0] ?? '');
 const groupBy = (rows, key) => rows.reduce((map, row) => map.set(key(row), [...(map.get(key(row)) ?? []), row]), new Map());
 const sorted = (rows, cmp) => [...rows].sort(cmp);
-const ptsText = val => val == null ? '0' : val.toLocaleString('en-GB', { maximumFractionDigits: 1 });
+const ptsText = val => val == null ? '—' : val.toLocaleString('en-GB', { maximumFractionDigits: 1 });
 
 function winField() {
   const seasons = [...new Set(races.map(r => r.season))].sort();
@@ -60,7 +61,7 @@ function careerPoster(zh) {
   return {
     era: 'mercedes',
     photo: 'cover',
-    hero: { value: String(snapshot.wins), unit: zh ? '胜' : 'wins' },
+    hero: { value: String(snapshot.wins), unit: zh ? '场正赛胜利' : 'GP wins' },
     title: zh
       ? `Lewis Hamilton，${snapshot.starts} 场 F1 正赛 · ${snapshot.titles} 座世界冠军`
       : `Lewis Hamilton in ${snapshot.starts} Grands Prix · ${snapshot.titles} World Titles`,
@@ -72,80 +73,79 @@ function careerPoster(zh) {
   };
 }
 
-function racePoster(spec, zh) {
-  const row = byRace[spec.raceId] ?? sorted(races, (a, b) => a.date.localeCompare(b.date)).at(-1);
-  const pos = row.position != null ? `P${row.position}` : row.finishType === 'dsq' ? (zh ? '取消成绩' : 'DSQ') : (zh ? '退赛' : 'DNF');
-  const grid = row.grid === 0 ? (zh ? '维修区' : 'PL') : row.grid != null ? `P${row.grid}` : '—';
-  const badges = [
-    row.pole ? (zh ? '杆位' : 'Pole') : null,
-    row.fastestLap ? (zh ? '最快圈速' : 'Fastest Lap') : null,
-    row.grandChelem ? (zh ? '大满贯' : 'Grand Chelem') : null
+function weekendPoster(row, zh, victory = null) {
+  if (!row) throw new Error('Unknown Grand Prix');
+  const text = (en, cn) => zh ? cn : en;
+  const position = value => value == null ? '—' : value === 0 ? text('Pit lane', '维修区') : `P${value}`;
+  const finish = row.finishType === 'dsq' ? 'DSQ' : row.finishType === 'dns' ? 'DNS'
+    : row.dnf ? 'DNF' : position(row.position);
+  const result = row.dnf && row.position != null ? `${finish} · ${position(row.position)}` : finish;
+  const flagged = row.dnf || row.finishType === 'dsq' || row.finishType === 'dns';
+  const reason = flagged ? raceStatus(row.dnfReason || row.status, text) : null;
+  const classified = row.dnf && row.position != null
+    ? text(`Classified P${row.position}`, `仍获官方排名 P${row.position}`) : null;
+  const raceInfo = flagged ? [zh && (row.dnf ? '退赛' : row.finishType === 'dsq' ? '取消成绩' : '未发车'), reason, classified] : [
+    row.timeOrGap && (row.win ? text('Race time ', '用时 ') : text('Gap ', '差距 ')) + row.timeOrGap,
+    victory?.p2Driver && `P2 ${victory.p2Driver} ${victory.margin || ''}`.trim()
+  ];
+  const awards = [
+    row.pole && text('GP pole', '正赛杆位'),
+    row.fastestLap && text('Fastest lap', '最快圈'),
+    row.grandChelem && text('Grand Chelem', '大满贯')
   ].filter(Boolean);
+  const sprint = hasSprint(row);
   const gp = gpName(row.gp, zh);
-  const circ = circuitName(row.circuit, zh);
-  const mate = row.chassis ? `${teamName(row.team, zh)} ${row.chassis}` : teamName(row.team, zh);
-  const mark = records.find(r => r.race === row.id);
   const code = countryCodes[row.country];
+  const round = text(`Round ${row.round}`, `第 ${row.round} 站`);
+  const mark = records.find(r => r.race === row.id);
   return {
     era: eraOf(row.team),
     photo: ERA_PHOTO[eraOf(row.team)],
-    hero: { prefix: zh ? `第 ${row.round} 站` : `Rd ${row.round}`, value: pos, unit: zh ? `${ptsText(row.points)} 分` : `${ptsText(row.points)} pts` },
-    title: zh ? `${row.season} ${gp}，${grid} 起步，${row.position != null ? '完赛 ' : ''}${pos}` : `${row.season} ${gp}, ${grid} to ${pos}`,
-    detail: [longDate(row.date, zh), circ, mate, row.timeOrGap || raceStatus(row.dnfReason || row.status, (en, cn) => zh ? cn : en)].filter(Boolean).join(zh ? '，' : ', '),
+    hero: victory
+      ? { prefix: text('Win', '第'), value: String(victory.number), unit: text('', '胜') }
+      : { prefix: round, value: result, unit: text(`${ptsText(row.gpPoints)} GP pts`, `正赛 ${ptsText(row.gpPoints)} 分`) },
+    title: `${row.season} ${gp}`,
+    detail: [longDate(row.date, zh), circuitName(row.circuit, zh), teamName(row.team, zh), row.chassis].filter(Boolean).join(' · '),
     graphic: {
-      type: 'scoreboard',
-      sides: [
-        {
-          name: gp,
-          score: pos,
-          crest: code ? `flags/${code}.svg` : null,
-          flag: Boolean(code),
-          meta: [row.season + (zh ? ` 年第 ${row.round} 站` : ` Round ${row.round}`), circ].join(' · ')
-        },
-        {
-          name: mate,
-          score: ptsText(row.points),
-          crest: null,
-          flag: false,
-          meta: [zh ? `发车 ${grid}` : `Grid ${grid}`, ...badges].join(' · ')
-        }
-      ],
-      extra: row.win && row.winNumber ? (zh ? `生涯第 ${row.winNumber} 胜` : `Career Win #${row.winNumber}`) : ''
+      type: 'weekend',
+      flag: code ? `flags/${code}.svg` : null,
+      round,
+      carNumber: raceCar(row)?.carNumber,
+      win: row.winNumber ? text(`GP win #${row.winNumber}`, `生涯第 ${row.winNumber} 胜`) : null,
+      qualifying: position(row.qualifying),
+      grid: position(row.grid),
+      finish,
+      gpPoints: ptsText(row.gpPoints),
+      sprint: sprint ? {
+        grid: position(row.sprintGrid), finish: position(row.sprintPosition), points: ptsText(row.sprintPoints)
+      } : null,
+      points: ptsText(row.points),
+      summary: raceInfo.filter(Boolean).join('   ·   '),
+      awards: awards.join('   ·   ')
     },
-    note: mark ? (zh ? mark.title[1] : mark.title[0]) : badges.join(' · '),
-    filename: `lewis-hamilton-race-${row.id}.png`
+    note: mark ? text(mark.title[0], mark.title[1]) : '',
+    filename: victory
+      ? `lewis-hamilton-win-${String(victory.number).padStart(3, '0')}.png`
+      : `lewis-hamilton-race-${row.id}.png`
   };
+}
+
+function racePoster(spec, zh) {
+  const row = spec.raceId != null ? byRace[spec.raceId] : sorted(races, (a, b) => a.date.localeCompare(b.date)).at(-1);
+  return weekendPoster(row, zh);
 }
 
 function winPoster(spec, zh) {
-  const win = wins.find(w => w.number === spec.winNumber || w.id === spec.winId) ?? sorted(wins, (a, b) => a.number - b.number).at(-1);
-  const row = byRace[win.race];
-  const gp = gpName(row.gp, zh);
-  const grid = row.grid === 0 ? (zh ? '维修区' : 'PL') : `P${row.grid}`;
-  return {
-    era: eraOf(row.team),
-    photo: win.number === 106 ? 'ferrari' : ERA_PHOTO[eraOf(row.team)],
-    hero: { prefix: zh ? '第' : 'Win', value: String(win.number), unit: zh ? '胜' : '' },
-    title: zh
-      ? `${row.season} ${gp}，${grid} 起步夺冠${win.margin ? `（${win.margin}）` : ''}`
-      : `${row.season} ${gp}, ${grid} to P1${win.margin ? ` (${win.margin})` : ''}`,
-    detail: [longDate(row.date, zh), circuitName(row.circuit, zh), teamName(row.team, zh), win.p2Driver ? (zh ? `亚军 ${win.p2Driver}` : `P2 ${win.p2Driver}`) : ''].filter(Boolean).join(zh ? '，' : ', '),
-    graphic: { type: 'field', groups: winField(), focus: win.number },
-    note: win.grandChelem
-      ? (zh ? '大满贯胜利：杆位、全程领跑、最快圈速与冠军' : 'Grand Chelem: pole, led every lap, fastest lap and victory')
-      : (row.pole ? (zh ? '杆位发车夺冠' : 'Victory from pole position') : ''),
-    filename: `lewis-hamilton-win-${String(win.number).padStart(3, '0')}.png`
-  };
+  const victory = spec.winNumber != null || spec.winId != null
+    ? wins.find(w => w.number === Number(spec.winNumber) || w.id === spec.winId)
+    : sorted(wins, (a, b) => a.number - b.number).at(-1);
+  return weekendPoster(byRace[victory?.race], zh, victory);
 }
 
 function seasonPoster(spec, zh) {
-  const id = spec.seasonId ?? '2020';
+  const id = String(spec.seasonId ?? '2020');
   const stat = seasonStats.find(s => s.season === id);
-  const yrRaces = sorted(races.filter(r => r.season === id), (a, b) => a.date.localeCompare(b.date));
-  const groups = yrRaces.map(r => ({
-    label: String(r.round),
-    dots: Array.from({ length: Math.max(0, Math.round(r.points / 5)) }, () => ({ era: eraOf(r.team) }))
-  }));
+  if (!stat) throw new Error('Unknown season');
   const wdc = stat?.championshipPos === 1
     ? (zh ? 'F1 世界车手总冠军' : 'World Drivers’ Champion')
     : stat?.championshipPos ? (zh ? `年度积分榜第 ${stat.championshipPos}` : `P${stat.championshipPos} in WDC`) : '';
@@ -165,7 +165,10 @@ function seasonPoster(spec, zh) {
       ]
     },
     detail: wdc,
-    note: wdc,
+    note: stat.sprintStarts
+      ? zh ? `正赛 ${ptsText(stat.gpPoints)} 分 · 冲刺赛 ${ptsText(stat.sprintPoints)} 分`
+        : `${ptsText(stat.gpPoints)} GP pts · ${ptsText(stat.sprintPoints)} Sprint pts`
+      : '',
     filename: `lewis-hamilton-season-${id}.png`
   };
 }
@@ -211,7 +214,7 @@ function recordsPoster(zh) {
 }
 
 const convert = (value, key) => {
-  if (['filename', 'crest', 'era', 'type', 'kind', 'photo'].includes(key)) return value;
+  if (['filename', 'flag', 'era', 'type', 'kind', 'photo'].includes(key)) return value;
   if (typeof value === 'string') return toHant(value);
   if (Array.isArray(value)) return value.map(item => convert(item));
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, convert(item, name)]));
@@ -397,43 +400,69 @@ function drawList(pen, graphic, box, s) {
   });
 }
 
-function planScoreboard(pen, graphic, w, s, extra) {
-  const scoreSize = Math.round(140 * s);
-  const scoreFace = pen.font(scoreSize, 700, DISPLAY);
-  const digit = pen.digitHeight(scoreSize);
-  const scoreW = Math.max(...graphic.sides.map(side => pen.width(side.score, scoreFace)));
-  const indent = 92 * s;
-  const sides = graphic.sides.map(side => ({ ...side, h: Math.max(digit, 96 * s) + 38 * s + extra / 2 }));
-  const extraH = graphic.extra ? 40 * s : 0;
+function planWeekend(pen, payload, w, s, extra) {
+  const { ctx, pal } = pen;
+  const { graphic: data, zh, hant } = payload;
+  const labels = zh
+    ? ['排位赛', '正赛发车', '正赛结果', '正赛积分']
+    : ['Qualifying', 'GP grid', 'Grand Prix', 'GP points'];
+  const values = [data.qualifying, data.grid, data.finish, data.gpPoints];
+  const notes = [data.summary, data.awards, payload.note].filter(Boolean);
+  const fit = (value, size, span, weight = 600, face) => {
+    const target = size * s;
+    const width = pen.width(value, pen.font(target, weight, face));
+    return pen.font(Math.floor(target * Math.min(1, span / Math.max(1, width))), weight, face);
+  };
+  const sprintH = data.sprint ? 76 * s : 0;
+  const cellsH = 175 * s + extra;
+  const right = hant ? '週末積分' : zh ? '周末积分' : 'Weekend points';
+  const sprintLabel = hant ? '衝刺賽' : zh ? '冲刺赛' : 'Sprint';
   return {
-    h: sides[0].h + sides[1].h + extraH,
-    draw(x, y, images) {
-      const { ctx, pal } = pen;
-      sides.forEach((side, index) => {
-        if (index) pen.rule(x, y, w);
-        const mid = y + side.h / 2;
-        const crest = images[index];
-        const textX = crest ? x + indent : x;
-        if (crest) {
-          const boxW = 70 * s, boxH = 52 * s;
-          ctx.drawImage(crest, x, mid - boxH / 2, boxW, boxH);
-          ctx.strokeStyle = pal.line; ctx.lineWidth = 2; ctx.strokeRect(x + 1, mid - boxH / 2 + 1, boxW - 2, boxH - 2);
-        }
-        let size = 48;
-        while (size > 30 && pen.width(side.name, pen.font(Math.round(size * s), 600)) > w - (crest ? indent : 0) - scoreW - 30 * s) size -= 2;
-        pen.write(side.name, textX, mid - 6 * s, pen.font(Math.round(size * s), 600), pal.ink);
-        if (side.meta) pen.write(side.meta, textX, mid + 30 * s, pen.font(Math.round(24 * s), 400), pal.muted);
-        pen.write(side.score, x + w, mid + digit / 2, scoreFace, index === 0 ? pal.ink : pal.accent, 'right');
-        y += side.h;
+    h: 194 * s + cellsH + sprintH + notes.length * 43 * s,
+    draw(x, y, flag) {
+      const driver = data.carNumber != null ? 'LEWIS HAMILTON   #' + data.carNumber : 'LEWIS HAMILTON';
+      const rightTag = [data.round, data.win].filter(Boolean).join('   /   ');
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(x, y, 9 * s, 30 * s);
+      pen.write(driver, x + 22 * s, y + 26 * s, fit(driver, 29, w * 0.42), pal.ink);
+      pen.write(rightTag, x + w, y + 26 * s, fit(rightTag, 29, w * 0.53), pal.accent, 'right');
+      const indent = flag ? 88 * s : 0;
+      if (flag) ctx.drawImage(flag, x, y + 62 * s, 68 * s, 51 * s);
+      pen.write(payload.title, x + indent, y + 109 * s, fit(payload.title, 58, w - indent), pal.ink);
+      pen.write(payload.detail, x, y + 156 * s, fit(payload.detail, 28, w, 400), pal.muted);
+      y += 184 * s;
+      pen.rule(x, y, w);
+      const col = w / 4;
+      values.forEach((value, i) => {
+        const left = x + col * i + 9 * s;
+        const label = hant ? toHant(labels[i]) : labels[i];
+        pen.write(label, left, y + 46 * s, fit(label, 27, col - 18 * s, 500), pal.muted);
+        const numeric = /^[P0-9.]+$/.test(value);
+        const face = fit(value, numeric ? 110 : 61, col - 18 * s, 700, numeric ? DISPLAY : undefined);
+        pen.write(value, left, y + cellsH / 2 + 54 * s, face, i === 2 ? pal.accent : pal.ink);
       });
-      if (graphic.extra) pen.write(graphic.extra, x + w, y + 24 * s, pen.font(Math.round(26 * s), 600), pal.accent, 'right');
+      y += cellsH;
+      pen.rule(x, y, w);
+      if (data.sprint) {
+        const { grid, finish, points } = data.sprint;
+        const sprint = `${sprintLabel}   ${grid} → ${finish}   ·   ${points} ${zh ? '分' : 'pts'}`;
+        const total = `${right}   ${data.points}`;
+        pen.write(sprint, x, y + 49 * s, fit(sprint, 29, w * 0.6), pal.ink);
+        pen.write(total, x + w, y + 49 * s, fit(total, 29, w * 0.36), pal.accent, 'right');
+        y += sprintH;
+        pen.rule(x, y, w);
+      }
+      notes.forEach((note, i) => {
+        const isInfo = note === data.summary;
+        pen.write(note, x, y + (i + 1) * 43 * s, fit(note, 27, w, isInfo ? 500 : 600), isInfo ? pal.ink : pal.accent);
+      });
     }
   };
 }
 
 function planContent(pen, payload, w, s, graphicH) {
+  if (payload.graphic.type === 'weekend') return planWeekend(pen, payload, w, s, graphicH);
   const { pal } = pen;
-  const board = payload.graphic.type === 'scoreboard' ? planScoreboard(pen, payload.graphic, w, s, graphicH) : null;
   const heroSize = Math.round(186 * s);
   const heroH = payload.hero ? pen.digitHeight(heroSize) : 0;
   const titleFace = pen.font(Math.round(33 * s), 600);
@@ -445,7 +474,7 @@ function planContent(pen, payload, w, s, graphicH) {
   const note = noteText ? pen.wrap(noteText, noteFace, w, 2) : [];
   const textH = title.length * 45 * s + detail.length * 38 * s;
   const noteH = note.length ? (20 + note.length * 36) * s : 0;
-  const h = board ? board.h + 22 * s + textH + noteH : heroH + 26 * s + textH + 26 * s + graphicH + noteH;
+  const h = heroH + 26 * s + textH + 26 * s + graphicH + noteH;
   const drawText = (x, y) => {
     title.forEach((line, i) => pen.write(line, x, y + (i * 45 + 34) * s, titleFace, pal.ink));
     y += title.length * 45 * s;
@@ -454,23 +483,18 @@ function planContent(pen, payload, w, s, graphicH) {
   };
   return {
     h,
-    draw(x, y, images) {
-      if (board) {
-        board.draw(x, y, images);
-        y = drawText(x, y + board.h + 22 * s);
-      } else {
-        const baseline = y + heroH;
-        const unitFace = pen.font(Math.round(54 * s), 600);
-        let cursor = x;
-        if (payload.hero.prefix) { pen.write(payload.hero.prefix, cursor, baseline, unitFace, pal.ink); cursor += pen.width(payload.hero.prefix, unitFace) + 18 * s; }
-        const face = pen.font(heroSize, 700, DISPLAY);
-        pen.write(payload.hero.value, cursor, baseline, face, pal.ink);
-        cursor += pen.width(payload.hero.value, face) + 18 * s;
-        pen.write(payload.hero.unit, cursor, baseline, unitFace, pal.ink);
-        y = drawText(x, baseline + 26 * s) + 26 * s;
-        ({ field: drawField, tally: drawTally, list: drawList })[payload.graphic.type](pen, payload.graphic, { x, y, w, h: graphicH }, s);
-        y += graphicH;
-      }
+    draw(x, y) {
+      const baseline = y + heroH;
+      const unitFace = pen.font(Math.round(54 * s), 600);
+      let cursor = x;
+      if (payload.hero.prefix) { pen.write(payload.hero.prefix, cursor, baseline, unitFace, pal.ink); cursor += pen.width(payload.hero.prefix, unitFace) + 18 * s; }
+      const face = pen.font(heroSize, 700, DISPLAY);
+      pen.write(payload.hero.value, cursor, baseline, face, pal.ink);
+      cursor += pen.width(payload.hero.value, face) + 18 * s;
+      pen.write(payload.hero.unit, cursor, baseline, unitFace, pal.ink);
+      y = drawText(x, baseline + 26 * s) + 26 * s;
+      ({ field: drawField, tally: drawTally, list: drawList })[payload.graphic.type](pen, payload.graphic, { x, y, w, h: graphicH }, s);
+      y += graphicH;
       note.forEach((line, i) => pen.write(line, x, y + (48 + i * 36) * s, noteFace, pal.accent));
     }
   };
@@ -503,7 +527,7 @@ function drawPhoto(ctx, image, spec, box, mono) {
   ctx.drawImage(layer, box.x, box.y);
 }
 
-const DISPLAY_SAMPLE = '0123456789–/';
+const DISPLAY_SAMPLE = 'P0123456789–/';
 
 export async function renderPosterCanvas(spec, options = {}, locale = 'zh-CN') {
   const format = POSTER_FORMATS.find(item => item.id === options.format) ?? POSTER_FORMATS[0];
@@ -512,17 +536,16 @@ export async function renderPosterCanvas(spec, options = {}, locale = 'zh-CN') {
   const pal = THEMES[theme](payload.era);
   const family = textFont(payload.hant);
 
-  const board = payload.graphic.type === 'scoreboard';
+  const weekend = payload.graphic.type === 'weekend';
   const auto = payload.photo ?? ERA_PHOTO[payload.era] ?? 'cover';
   const wanted = options.photoId && options.photoId !== 'auto' ? options.photoId : auto;
   const photoSpec = options.customPhotoUrl
     ? { url: options.customPhotoUrl, focusX: 0.5, cropY: 0.25, span: 0.5 }
     : options.showPhoto === false || options.photoId === 'none' ? null : POSTER_PHOTOS.find(photo => photo.id === wanted) ?? POSTER_PHOTOS[0];
-  const crests = payload.graphic.sides?.map(side => side.crest && assetUrl(side.crest)) ?? [];
   const face = weight => document.fonts.load(`${weight} 30px "IBM Plex Sans"`, JSON.stringify(payload)).catch(() => null);
-  const [photo, ...images] = await Promise.all([
+  const [photo, flag] = await Promise.all([
     photoSpec && loadImage(photoSpec.url ?? assetUrl(`photos/${photoSpec.file}`)),
-    ...crests.map(loadImage),
+    payload.graphic.flag && loadImage(assetUrl(payload.graphic.flag)),
     document.fonts.load(`700 100px ${DISPLAY}`, DISPLAY_SAMPLE).catch(() => null), face(400), face(500), face(600)
   ]);
 
@@ -531,7 +554,7 @@ export async function renderPosterCanvas(spec, options = {}, locale = 'zh-CN') {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const pen = makePen(ctx, pal, family);
-  const s = format.id === '1:1' ? 0.84 : (format.id === '9:16' ? 1.18 : 1) * (board && !photo ? 1.12 : 1);
+  const s = format.id === '1:1' ? 0.84 : (format.id === '9:16' ? 1.18 : 1) * (weekend && !photo ? 1.12 : 1);
   const margin = Math.round(64 * (s > 1 ? 1 : s));
   const inner = W - margin * 2;
   const footH = 58 * s;
@@ -554,7 +577,8 @@ export async function renderPosterCanvas(spec, options = {}, locale = 'zh-CN') {
 
   const footer = (y, color = pal.muted) => {
     const small = pen.font(Math.round(20 * Math.min(s, 1)), 400);
-    const credit = photo && photoSpec.credit ? (payload.zh ? `${payload.hant ? '攝影' : '摄影'} ` : 'Photo ') + photoSpec.credit : '';
+    const credit = photo && photoSpec.credit
+      ? [payload.zh ? (payload.hant ? '配圖' : '配图') : 'Photo', photoSpec.scene, '·', photoSpec.credit].join(' ') : '';
     const room = inner - (credit ? pen.width(credit, small) + 28 * s : 0);
     pen.write(pen.wrap(payload.source, small, room, 1)[0], margin, y, small, color);
     if (credit) pen.write(credit, W - margin, y, small, color, 'right');
@@ -562,11 +586,11 @@ export async function renderPosterCanvas(spec, options = {}, locale = 'zh-CN') {
 
   const photoH = Math.round(H - chrome - plan.h);
   if (!photo) {
-    plan.draw(margin, 72 * s + Math.max(0, (H - chrome - plan.h - 22 * s) / 2) * (share ? 0 : 1), images);
+    plan.draw(margin, 72 * s + Math.max(0, (H - chrome - plan.h - 22 * s) / 2) * (share ? 0 : 1), flag);
     footer(H - 40 * s);
   } else if (theme === 'club') {
     footer(48 * s);
-    plan.draw(margin, 96 * s, images);
+    plan.draw(margin, 96 * s, flag);
     drawPhoto(ctx, photo, photoSpec, { x: 0, y: H - photoH, w: W, h: photoH });
   } else if (theme === 'noir') {
     const reach = Math.round(Math.max(photoH, Math.min(Math.max(photoH + 170 * s, H * 0.62), tallest)));
@@ -578,11 +602,11 @@ export async function renderPosterCanvas(spec, options = {}, locale = 'zh-CN') {
     shade.addColorStop(1, 'rgba(14,14,14,1)');
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, W, reach + 1);
-    plan.draw(margin, photoH + 50 * s, images);
+    plan.draw(margin, photoH + 50 * s, flag);
     footer(H - 40 * s);
   } else {
     drawPhoto(ctx, photo, photoSpec, { x: 0, y: 0, w: W, h: photoH });
-    plan.draw(margin, photoH + 50 * s, images);
+    plan.draw(margin, photoH + 50 * s, flag);
     footer(H - 40 * s);
   }
   return { canvas, payload };

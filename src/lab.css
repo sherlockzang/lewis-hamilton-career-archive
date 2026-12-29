@@ -161,6 +161,9 @@
   font-size: var(--body-s);
 }
 .lab-mobile-record .num { font-size: var(--body-s); }
+.lab-record-stats { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.lab-record-stats > span { white-space: nowrap; color: var(--color-text-secondary); }
+.lab-record-stats b { color: var(--color-text-primary); font-weight: 600; }
 .lab-picker fieldset {
   display: grid;
   border: 0;
@@ -186,7 +189,10 @@
   background: var(--surface-raised); border: var(--hairline); border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
-.lab-inspector .lab-pinned .match-row { align-items: start; }
+.lab-inspector .lab-pinned .match-card { align-items: start; }
+.lab-page .chart-selection { overflow-wrap: anywhere; }
+.lab-page .legend-item { text-align: start; }
+.lab-page .legend-item i { flex: none; }
 @media (max-width: 479px) {
   .lab-brush-fields input[type="range"] { min-height: var(--touch-height); }
 }
@@ -266,17 +272,24 @@
   .lab-canvas { padding: 0 0 calc(var(--tab-height) + var(--space-12)); }
   .lab-controls { padding-block-end: var(--space-1); gap: var(--space-1) var(--space-3); }
   .lab-metrics, .lab-controls > .select-label { flex: 1 1 40%; min-width: 0; }
-  .lab-metrics:has(.chip) { flex-basis: 100%; }
-  .lab-metrics .tools:not(:has(.chip)), .lab-metrics .lab-picker, .lab-controls > .select-label select { width: 100%; }
-  .lab-metrics .lab-picker > summary { display: flex; justify-content: space-between; text-align: start; white-space: normal; }
-  .lab-metrics .chip { white-space: normal; text-align: start; }
+  .lab-metrics .tools, .lab-metrics .lab-picker, .lab-controls > .select-label select { width: 100%; }
+  .lab-metrics .lab-picker > summary {
+    display: flex; justify-content: space-between; text-align: start; white-space: normal;
+    padding-inline: var(--space-2); font-size: var(--body-s);
+  }
+  .lab-page .chart-legend { gap: var(--space-1) var(--space-3); }
+  .lab-page .legend-item { gap: var(--space-1); font-size: var(--caption); }
+  .lab-page .chart-selection { font-size: var(--caption); }
   .lab-comparands label { min-height: var(--touch-height); }
   .lab-metrics > .label { margin-bottom: var(--space-1); }
   .lab-page .chart-frame { margin-block: var(--space-2); padding: var(--space-3); }
   .lab-page .chart-head { flex-wrap: nowrap; align-items: center; }
   .lab-page .chart-head > div:first-child { min-width: 0; }
+  .lab-page .chart-head .tools { flex-shrink: 0; }
+  .lab-page .chart-head .button.ghost { padding-inline: 0; font-size: var(--caption); }
 }
 @media (max-width: 23rem) {
+  .lab-metrics .lab-picker > summary { gap: var(--space-1); }
   .lab-tools :is(.button, .menu > summary) { padding-inline: var(--space-1); font-size: var(--body-s); }
   .lab-tools .icon-button { width: 2.125rem; }
   .lab-tools .menu.export > summary svg { display: none; }

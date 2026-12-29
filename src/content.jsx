@@ -5,7 +5,7 @@ import { releases } from './changelog.js';
 import { byRace, chapters, circuits, eraTotals, honours, issues, player, races, records, reviewed, seasonStats, snapshot, sources, teams, timeline, wins } from './archive.js';
 import { circuitLabel, gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
 import { ArchivePhoto } from './media.jsx';
-import { byDate, circuitPath, circuitText, matchesTokens, normalise, raceFilters, racePath, racePredicate, raceSources, raceTotals, scoped, winPath } from './model.js';
+import { finishTier, seasonPath, byDate, circuitPath, circuitText, matchesTokens, normalise, raceFilters, racePath, racePredicate, raceSources, raceTotals, scoped, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { ActiveFilters, ArchiveHeader, CircuitLink, Empty, MoreButton, NextLink, Notice, PageHeader, RaceRow, Rows, Section, Segment, Select, SelectedNote, ShowMore, SortedRows, SourceNote, Stats, Team, TeamFlag, TeamMark, WinNo } from './ui.jsx';
 import { PosterButton } from './posterTrigger.jsx';
@@ -23,7 +23,7 @@ function Chapters() {
         <span className="chapter-name"><TeamMark id={row.id} /><span><strong>{t(row.name)}</strong><small>{row.date}</small></span></span>
         {total && <span className="chapter-stat">
           <strong>{num(total.wins)} {t('W', '胜')}</strong>
-          <small>{num(total.starts)} {t('starts', '场')} · {num(total.titles)} {t('titles', '冠')}</small>
+          <small>{num(total.starts)} {t('starts', '场')} · {num(total.titles)} {t('WDC', '次车手冠军')}</small>
         </span>}
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
@@ -31,60 +31,80 @@ function Chapters() {
   })}</ul>;
 }
 
+function SeasonFocus() {
+  const { t, teamName } = useLocale();
+  const { params, setParams } = useRoute();
+  const stats = seasonStats.toSorted((a, b) => b.season.localeCompare(a.season));
+  const active = stats.find(s => s.season === params.get('year')) || stats[0];
+  const latest = byDate.filter(r => r.season === active.season).slice(-3).reverse();
+  return <section className="season-focus" aria-label={t('Season results', '赛季成绩')}>
+    <div className="focus-heading">
+      <label className="season-trigger">
+        <select aria-label={t('Choose season', '选择赛季')} value={active.season}
+          onChange={e => setParams({ year: e.target.value }, { replace: true })}>
+          {stats.map(s => <option key={s.season} value={s.season}>{s.season} · {teamName(s.team)}</option>)}
+        </select>
+        <strong>{active.season} {t('season', '赛季')}</strong><ChevronDown size={18} />
+      </label>
+      <NextLink href={seasonPath(active.season)}>{t('Full calendar', '逐站赛历')}</NextLink>
+    </div>
+    <div className="focus-car">
+      <Team id={active.team} /><span>{active.chassis} · #{active.carNumber}</span>
+      <strong>{active.championshipPos === 1 ? t('World champion', '车手世界冠军') : t('WDC P', '年度 P') + active.championshipPos}</strong>
+      <span>{pointsLabel(active.points)} {t('pts', '分')}</span>
+    </div>
+    <ul className="compact-list">{latest.map(row => <li key={row.id}><RaceRow row={row} /></li>)}</ul>
+  </section>;
+}
+
 export function Home() {
-  const { t, date, num } = useLocale();
-  const latest = byDate.toReversed().slice(0, 4);
-  const latestWin = wins.toSorted((a, b) => a.number - b.number).at(-1);
-  const seasonCount = new Set(seasonStats.map(r => r.season)).size;
+  const { t, num } = useLocale();
+  const champions = seasonStats.filter(stat => stat.championshipPos === 1);
   const destinations = [
+    ['/races', t('Races', '大奖赛'), t('Qualifying, grid & results', '排位、发车与赛果')],
+    ['/circuits', t('Circuits', '赛道'), t(`${Object.keys(circuits).length} tracks`, `${Object.keys(circuits).length} 条赛道`)],
+    ['/wins', t('Wins', '分站冠军'), t('Winning margins', '亚军与夺冠优势')],
+    ['/seasons', t('Seasons', '赛季'), t('Standings & comparisons', '车手排名与赛季比较')],
+    ['/career', t('Constructors', '车队与队友'), t('Head-to-heads', '同场排位与正赛对比')],
+    ['/lab', t('Analytics', '数据分析'), t('Grid to finish', '发车与名次变化')],
     ['/journey', t('Journey', '来时路'), t('Stevenage to Ferrari', '从童年到七冠')],
-    ['/honours', t('Honours', '荣誉'), t(`${num(honours.length)} honours`, `${honours.length} 项冠军与奖项`)],
-    ['/records', t('Records', '纪录'), t(`${num(records.length)} F1 marks`, `${records.length} 项纪录与里程碑`)],
-    ['/races', t('Races', '比赛'), t(`${num(races.length)} starts`, `${races.length} 场大奖赛`)],
-    ['/wins', t('Wins', '胜场'), t(`${num(wins.length)} victories`, `${wins.length} 场分站冠军`)],
-    ['/seasons', t('Seasons', '赛季'), t(`${seasonCount} seasons`, `${seasonCount} 个赛季`)],
-    ['/circuits', t('Circuits', '赛道'), t(`${Object.keys(circuits).length} tracks`, `${Object.keys(circuits).length} 条 F1 赛道`)],
-    ['/lab', t('Analytics', '数据分析'), t('Charts & CSV', '自选数据，生成图表')]
+    ['/records', t('Records', '纪录'), t('Milestones & Grand Chelems', '里程碑与大满贯')]
   ];
   return <>
     <section className="home-intro">
       <div className="home-intro-text">
         <div className="home-eyebrow-row">
-          <p className="label">{t('Formula One career archive', '刘易斯·汉密尔顿职业生涯')}</p>
+          <p className="label">{t('Formula One · Driver archive', 'F1 车手生涯档案')}</p>
           <PosterButton spec={{ kind: 'career' }} variant="hero" label={t('Share poster', '分享海报')} />
         </div>
         <h1 lang="en">{player.name}</h1>
-        <p className="dek">{t('Seven World Championships, every Grand Prix start, pole position and season across twenty F1 campaigns.', 'F1 生涯的每一场比赛、每一场胜利。')}</p>
-        <div className="home-milestone">
-          <strong className="home-total">{num(snapshot.wins)}</strong>
-          <div>
-            <p>{t('Grand Prix victories as of ', 'F1 分站冠军 · 截至 ')}{date(snapshot.date)}</p>
-            {latestWin && <NextLink href={winPath(latestWin)}>{t(`View win No. ${latestWin.number}`, `查看第 ${latestWin.number} 胜`)}</NextLink>}
-          </div>
+        <Link className="title-count" href="/honours">
+          <strong>{snapshot.titles}×</strong>{t('World Drivers’ Champion', 'F1 车手世界冠军')}<ChevronRight size={17} />
+        </Link>
+        <nav className="champion-years" aria-label={t('Championship seasons', '夺冠赛季')}>
+          {champions.map(s => <Link key={s.season} className={s.team} href={seasonPath(s.season)}>{s.season}</Link>)}
+        </nav>
+        <div className="driver-totals">
+          {[
+            ['/races', snapshot.starts, t('Starts', '正赛发车')],
+            ['/wins', snapshot.wins, t('GP wins', '分站冠军')],
+            ['/races?pole=1', snapshot.poles, t('Poles', '杆位')],
+            ['/races?tier=podium', snapshot.podiums, t('Podiums', '领奖台')]
+          ].map(([url, count, label]) => <Link key={url} href={url}><strong>{num(count)}</strong>{label}</Link>)}
         </div>
-        <dl className="home-era-bar" aria-label={t('Career headline totals', '生涯核心数据')}>
-          <div><dt>{t('Titles', '总冠军')}</dt><dd>{num(snapshot.titles)}</dd></div>
-          <div><dt>{t('Poles', '杆位')}</dt><dd>{num(snapshot.poles)}</dd></div>
-          <div><dt>{t('Podiums', '领奖台')}</dt><dd>{num(snapshot.podiums)}</dd></div>
-          <div><dt>{t('Starts', '正赛')}</dt><dd>{num(snapshot.starts)}</dd></div>
-        </dl>
       </div>
       <ArchivePhoto id="cover" hero />
     </section>
+    <div className="home-sections">
+      <SeasonFocus />
+      <Section label={t('Team eras', '车队生涯')} action={<NextLink href="/career">{t('Teammates', '队友对比')}</NextLink>}><Chapters /></Section>
+    </div>
     <nav className="home-destinations" aria-label={t('Explore the archive', '浏览全站')}>
       {destinations.map(([href, label, description]) => <Link className="destination" key={href} href={href}>
-        <strong>{label}</strong>
-        <small>{description}</small>
-        <ArrowRight size={15} className="destination-arrow" aria-hidden="true" />
+        <strong>{label}</strong><small>{description}</small><ArrowRight size={15} className="destination-arrow" aria-hidden="true" />
       </Link>)}
     </nav>
-    <div className="home-sections">
-      <Section label={t('Recent Grands Prix', '最近比赛')} action={<NextLink href="/races">{t('All races', '全部比赛')}</NextLink>}>
-        <ul className="compact-list">{latest.map(row => <li key={row.id}><RaceRow row={row} /></li>)}</ul>
-      </Section>
-      <Section label={t('Constructor eras', '效力车队')} action={<NextLink href="/timeline">{t('Timeline', '查看时间线')}</NextLink>}><Chapters /></Section>
-    </div>
-    <Section label={t('Career output', '各赛季战绩')} action={<NextLink href="/data/coverage">{t('Archive coverage', '收录情况')}</NextLink>}>
+    <Section label={t('Season results', '各赛季战绩')} action={<NextLink href="/data/coverage">{t('Archive coverage', '收录情况')}</NextLink>}>
       <Barcode rows={races} />
     </Section>
   </>;
@@ -101,7 +121,7 @@ export function Timeline() {
   const labels = {
     debut: t('Debut', '首秀'),
     junior: t('Karting & junior', '卡丁与青年赛'),
-    transfer: t('Team move', '转会'),
+    transfer: t('Team change', '更换车队'),
     honour: t('Honour', '荣誉'),
     record: t('Record', '纪录'),
     milestone: t('Milestone', '里程碑'),
@@ -240,7 +260,7 @@ export function Circuits({ id }) {
       <Section label={t('Grand Prix strip', '历次比赛')} action={<NextLink href={scoped('/races', 'circuit', id)}>{t('Open in Race Centre', '在比赛列表查看')}</NextLink>}>
         <ul className="opponent-strip">{rows.map(row => <li key={row.id}>
           <Link href={racePath(row)} title={`${date(row.date, true)} · ${row.gp}`}>
-            <span className={'result ' + (row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D')}>{raceOutcome(row, t)}</span>
+            <span className={'result ' + 'finish-' + finishTier(row)}>{raceOutcome(row, t)}</span>
             <small>{row.season}</small>
           </Link>
         </li>)}</ul>
