@@ -41,8 +41,9 @@
 .race-victory svg { margin-inline-start: auto; }
 .race-victory:hover strong { text-decoration: underline; }
 .victory-banner { border: 0; border-top: var(--hairline); }
+.weekend section > :has(> .stats-strip) + .tools { margin-top: var(--space-4); }
 @media (max-width: 47.99rem) {
-  .weekend .entry-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .weekend .entry-detail-grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-8); }
   .weekend .gp-hero-flag-row h1 { font-size: var(--headline-m); }
   .weekend-top > div { gap: var(--space-2); }
   .session-line dt { font-size: var(--caption); }

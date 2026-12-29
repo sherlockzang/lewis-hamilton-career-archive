@@ -139,7 +139,7 @@ export function Races() {
   };
   useEntryShortcuts({ filterKeys: raceFilters, change: setParams });
   return <div className="entries-page matches-page">
-    <ArchiveHeader title={t('Races', '大奖赛')} through={lastRaceDate} label={t('Search races', '搜索比赛')} seasonPicker
+    <ArchiveHeader title={t('Races', '比赛')} through={lastRaceDate} label={t('Search races', '搜索比赛')} seasonPicker
       placeholder={t('Race, circuit or car', '搜分站、赛道或赛车')} />
     <div className="entries-layout matches-layout">
       <div className="entry-filters match-filter-tools">
@@ -154,7 +154,7 @@ export function Races() {
       </div>
       <div className="entry-results">
         <ActiveFilters values={params} setValues={setParams} inlineSearch quickTeam />
-        {data.length ? <SortedRows data={data} columns={columns} defaultSort={selected(params, 'season').length === 1 ? 'date' : '-date'} caption={t('Selected Grands Prix', '已选大奖赛')}
+        {data.length ? <SortedRows data={data} columns={columns} defaultSort={selected(params, 'season').length === 1 ? 'date' : '-date'} caption={t('Selected Grands Prix', '已选比赛')}
           countLabel={num(data.length) + ' ' + t(data.length === 1 ? 'race' : 'races', '场比赛')}
           preference="races" mobile={row => <RaceRow row={row} />} onSelect={row => navigate(racePath(row))}
           rowClass={row => (row.milestone || wins.some(w => w.race === row.id && w.milestone)) ? 'entry-milestone' : ''}
@@ -209,7 +209,7 @@ function WeekendHeader({ row, win }) {
     </div>
     <div className="gp-hero-flag-row"><TeamFlag id={row.country} /><h1>{gpLabel(row.gp, zh, hant)}</h1></div>
     <div className="weekend-scope">
-      <CircuitLink id={row.circuit} bilingual />
+      <CircuitLink id={row.circuit} />
       <Team id={row.team} />
       <span>{row.chassis}{car?.carNumber != null && ' · #' + car.carNumber}</span>
     </div>
@@ -290,7 +290,7 @@ export function RaceDetail({ row }) {
       action={<NextLink href={seasonPath(row.season)}>{t('Full season', '完整赛季')}</NextLink>}>
       <Stats items={[
         [t('Starts', '发车'), context.startNo],
-        [t('Wins', '分站冠军'), context.wins],
+        [t('Wins', '胜场'), context.wins],
         [t('Podiums', '领奖台'), context.podiums],
         [t('Points', '累计积分'), pointsLabel(context.points)]
       ]} />
@@ -313,9 +313,9 @@ function useWinColumns() {
     { key: 'number', label: t('No.', '次序'), value: row => row.number, render: row => <WinNo win={row} /> },
     { key: 'date', label: t('Date', '日期'), value: row => winMatch(row).date, render: row => <Link className="entry-date" href={racePath(winMatch(row))}>{date(winMatch(row).date, true)}</Link> },
     { key: 'gp', label: t('Grand Prix', '大奖赛'), value: row => winMatch(row).gp, render: row => <span className="fixture-team driver-team"><TeamFlag id={winMatch(row).country} /><span>{gpLabel(winMatch(row).gp, zh, hant)}</span></span> },
-    { key: 'circuit', label: t('Circuit', '赛道'), value: row => circuits[winMatch(row).circuit]?.name, render: row => <CircuitLink id={winMatch(row).circuit} bilingual /> },
+    { key: 'circuit', label: t('Circuit', '赛道'), value: row => circuits[winMatch(row).circuit]?.name, render: row => <CircuitLink id={winMatch(row).circuit} /> },
     { key: 'team', label: t('Constructor', '车队'), value: row => teams[winMatch(row).team]?.name, render: row => <Team id={winMatch(row).team} /> },
-    { key: 'grid', label: t('Grid', '起步'), numeric: true, value: row => winMatch(row).grid, render: row => gridDisplay(winMatch(row).grid, t) },
+    { key: 'grid', label: t('Grid', '发车'), numeric: true, value: row => winMatch(row).grid, render: row => gridDisplay(winMatch(row).grid, t) },
     { key: 'margin', label: t('Margin', '领先优势'), value: row => row.margin, render: row => row.margin || '—' },
     { key: 'p2', label: t('Runner-up', '亚军'), optional: true, value: row => row.p2Driver },
     { key: 'flags', label: t('Feats', '荣誉标记'), optional: true, render: row => [winMatch(row).pole ? 'Pole' : null, winMatch(row).fastestLap ? 'FL' : null, row.grandChelem ? t('Grand Chelem', '大满贯') : null].filter(Boolean).join(' · ') || '—' }
@@ -335,7 +335,7 @@ function WinMilestones({ grid }) {
   };
   return <div className="milestone-row-label">
     <span className="meta">{t('Milestones', '里程碑')}</span>
-    <div className="milestone-buttons" role="group" aria-label={t('Milestone victories', '里程碑分站胜利')}>
+    <div className="milestone-buttons" role="group" aria-label={t('Milestone victories', '里程碑胜场')}>
       {milestoneWinNumbers.map(value => <Link key={value} href={'/wins/' + value}
         onClick={event => toggle(event, value)}>{winLabel(value)}</Link>)}
     </div>
@@ -431,11 +431,11 @@ function WinCharts({ data }) {
     const values = selected(params, param);
     setParams({ [param]: values.includes(row.id) ? values.filter(v => v !== row.id) : [...values, row.id], page: null });
   };
-  return <div className="goal-charts"><Section label={t('Victory distributions', '分站冠军分布')}>
-    <ChartFrame id="win-chart-team" title={t('Grand Prix wins by constructor', '按车队统计分站冠军')} subtitle={t('Selected victories', '当前筛选胜场')} rows={byTeam} series={series} ids={raceSources(data)} asOf={reviewed} selectedScope onPoint={row => toggle('team', row)} />
+  return <div className="goal-charts"><Section label={t('Victory distributions', '胜场分布')}>
+    <ChartFrame id="win-chart-team" title={t('Grand Prix wins by constructor', '按车队统计胜场')} subtitle={t('Selected victories', '当前筛选胜场')} rows={byTeam} series={series} ids={raceSources(data)} asOf={reviewed} selectedScope onPoint={row => toggle('team', row)} />
     <ChartFrame id="win-chart-grid" title={t('Wins by starting grid band', '按发车顺位统计胜场')} subtitle={t('Selected victories', '当前筛选胜场')} rows={byGrid} series={series} ids={raceSources(data)} asOf={reviewed} selectedScope onPoint={row => toggle('gridBand', row)} />
     <ChartFrame id="win-chart-circuit" title={t('Top circuits by wins', '夺冠最多赛道排行（前 12）')} subtitle={t('Selected victories', '当前筛选胜场')} rows={circuitCounts} series={series} ids={raceSources(data)} asOf={reviewed} selectedScope onPoint={row => toggle('circuit', row)} />
-    <ChartFrame id="win-chart-season" title={t('Wins by season', '分赛季分站冠军数')} subtitle={t('Selected victories', '当前筛选胜场')} rows={bySeason} series={series} ids={raceSources(data)} asOf={reviewed} selectedScope onPoint={row => toggle('season', row)} />
+    <ChartFrame id="win-chart-season" title={t('Wins by season', '分赛季胜场')} subtitle={t('Selected victories', '当前筛选胜场')} rows={bySeason} series={series} ids={raceSources(data)} asOf={reviewed} selectedScope onPoint={row => toggle('season', row)} />
   </Section></div>;
 }
 
@@ -450,7 +450,7 @@ export function Wins() {
   const countLabel = num(data.length) + ' ' + t(data.length === 1 ? 'win' : 'wins', '场胜利');
   const download = <ExportMenu rows={data.map(winExport)} name="wins" asOf={lastWinDate} />;
   return <div className="entries-page wins-page">
-    <ArchiveHeader title={t('Grand Prix wins', '分站冠军')} through={lastWinDate} winNumber={winNumberQuery(params.get('q'))}
+    <ArchiveHeader title={t('Grand Prix wins', '胜场')} through={lastWinDate} winNumber={winNumberQuery(params.get('q'))}
       label={t('Search wins', '搜索胜场')} placeholder={t('Circuit, team or #100', '搜赛道、车队或胜场编号，如 #100')} />
     <WinMilestones grid={view === 'grid'} />
     <div className="entries-layout">
@@ -467,7 +467,7 @@ export function Wins() {
         </div>}
         {data.length === 0 && <Empty action={<ClearSelection keys={winFilters} />}>{t('No victories match these filters.', '没有符合当前筛选条件的胜场。')}</Empty>}
         {data.length > 0 && view === 'ledger' && <SortedRows data={data} columns={columns} defaultSort="-number"
-          caption={t('Numbered Formula One Grand Prix victories', 'F1 生涯编号分站冠军列表')} rowClass={row => row.milestone ? 'entry-milestone' : ''}
+          caption={t('Numbered Formula One Grand Prix victories', 'F1 生涯胜场列表')} rowClass={row => row.milestone ? 'entry-milestone' : ''}
           countLabel={countLabel} extra={download} preference="wins" mobile={w => <WinRow win={w} />} onSelect={row => navigate(winPath(row))} />}
         {data.length > 0 && view === 'grid' && <>
           <div className="grid-tools"><Select label={t('Colour by', '着色方式')} value={colour}
@@ -515,7 +515,7 @@ export function WinDetail({ win }) {
         <RelatedRecords row={row} />
         <NextLink href={racePath(row)}>{t('Open full Grand Prix dossier', '查看分站详情与队友对比')}</NextLink>
       </Section>
-      <Section label={t('Victory milestones', '分站冠军里程碑')}>
+      <Section label={t('Victory milestones', '胜场里程碑')}>
         <Facts fields={[
           [t('Season win', '赛季胜场序号'), <Link href={scoped('/wins', 'season', row.season)}>{row.season} · #{win.seasonNumber}</Link>],
           [t('With this team', '效力车队期间'), <Link href={scoped('/wins', 'team', row.team)}>{t(teams[row.team].name)} · #{win.teamNumber}</Link>],

@@ -5,7 +5,7 @@ import { currentRelease } from './changelog.js';
 import { hasSeenGuide, markGuideSeen, SiteGuide } from './guide.jsx';
 import { useCollapsibleDock, useLiquidDroplet } from './liquidGlass.js';
 import { gpLabel, seasonLabel, useLocale, winLabel } from './locale.jsx';
-import { circuitPath, circuitText, findRound, racePath, raceText, roundCode, searchTerm, seasonPath, winNumberQuery, winPath } from './model.js';
+import { circuitPath, circuitText, findRound, hasTerm, racePath, raceText, roundCode, searchTerm, seasonPath, winNumberQuery, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { TabBar } from './tabBar.jsx';
 import { Dialog, Segment } from './ui.jsx';
@@ -20,8 +20,8 @@ const pages = {
   '/': ['Overview', '首页'],
   '/journey': ['The Road Here', '来时路'],
   '/timeline': ['Timeline', '时间线'],
-  '/races': ['Races', '大奖赛'],
-  '/wins': ['Wins', '分站冠军'],
+  '/races': ['Races', '比赛'],
+  '/wins': ['Wins', '胜场'],
   '/career': ['Constructors', '车队'],
   '/career/mclaren': ['McLaren', '迈凯伦'],
   '/career/mercedes': ['Mercedes', '梅赛德斯'],
@@ -44,8 +44,8 @@ const pages = {
 // Constructor history, Grand Prix weekends and championship seasons have separate entry points.
 const sections = [
   { href: '/journey', label: ['Career', '生涯'], pages: ['/journey', '/career', '/timeline'], more: ['/career/mclaren', '/career/mercedes', '/career/ferrari'] },
-  { href: '/races', label: ['Races', '大奖赛'], pages: ['/races', '/circuits'] },
-  { href: '/wins', label: ['Wins', '分站冠军'], pages: ['/wins'] },
+  { href: '/races', label: ['Races', '比赛'], pages: ['/races', '/circuits'] },
+  { href: '/wins', label: ['Wins', '胜场'], pages: ['/wins'] },
   { href: '/seasons', label: ['Seasons', '赛季'], pages: ['/seasons', '/seasons/compare'] },
   { href: '/honours', label: ['Honours', '荣誉'], pages: ['/honours', '/records'] },
   { href: '/lab', label: ['Analytics', '数据分析'], pages: ['/lab'] }
@@ -56,7 +56,7 @@ const sectionOf = path => sections.find(section => section.pages.some(href => is
 
 const siteMap = [
   { label: ['Career', '生涯'], pages: ['/journey', '/career/mclaren', '/career/mercedes', '/career/ferrari', '/timeline'] },
-  { label: ['Race weekends', '大奖赛周末'], pages: ['/races', '/circuits', '/wins'] },
+  { label: ['Race weekends', '比赛周末'], pages: ['/races', '/circuits', '/wins'] },
   { label: ['Seasons and analysis', '赛季与分析'], pages: ['/seasons', '/seasons/compare', '/lab'] },
   { label: ['Honours', '荣誉'], pages: ['/honours', '/records'] }
 ];
@@ -86,11 +86,11 @@ function searchIndex(t, date, zh, hant) {
   const put = (group, href, label, terms = '', detail) => result.push({ href, label, group: t(group), detail, terms: searchTerm(label + ' ' + terms) });
   Object.entries(pages).forEach(([href, name]) => put(['Pages', '页面'], href, t(name), name.join(' ') + ' ' + (descriptions[href] || []).join(' '), descriptions[href] && t(descriptions[href])));
   Object.values(circuits).forEach(c => put(['Circuits', '赛道'], circuitPath(c.id), zh ? t(c.name, c.zhName || c.name) : (c.shortName || c.name), circuitText(c) + ' ' + c.country, c.locality));
-  races.forEach(row => put(['Races', '大奖赛'], racePath(row), `${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row), `${roundCode(row)} · ${date(row.date, true)} · ${t(teams[row.team]?.name)}`));
+  races.forEach(row => put(['Races', '比赛'], racePath(row), `${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row), `${roundCode(row)} · ${date(row.date, true)} · ${t(teams[row.team]?.name)}`));
   wins.forEach(win => {
     const row = byRace[win.race];
     if (!row) return;
-    put(['Wins', '分站冠军'], winPath(win), `${winLabel(win.number)} · ${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row) + ' win ' + win.number, date(row.date, true));
+    put(['Wins', '胜场'], winPath(win), `${winLabel(win.number)} · ${row.season} ${gpLabel(row.gp, zh, hant)}`, raceText(row) + ' win ' + win.number, date(row.date, true));
   });
   [...new Set([...seasonStats, ...races].map(row => row.season))].forEach(id => put(['Seasons', '赛季'], seasonPath(id), seasonLabel(id), id));
   records.forEach(row => put(['Records', '纪录'], '/records/' + row.id, t(row.title), row.title.join(' '), date(row.date, true)));
@@ -109,6 +109,7 @@ function similar(text, word) {
   });
 }
 
+// Spelling tolerance never applies to numbers, otherwise 2019 also finds 2009.
 function searchHits(index, query, t) {
   const term = searchTerm(query);
   if (!term) return index.filter(row => row.group === t('Pages', '页面')).slice(0, 7);
@@ -121,13 +122,15 @@ function searchHits(index, query, t) {
     const row = index.find(item => item.href === '/wins/' + number);
     return [row || { href: '/wins/' + number, label: winLabel(number), detail: t('Check the victory list', '按胜场编号查看'), group }];
   }
-  const matches = index.filter(row => row.terms.includes(term));
+  const words = term.split(/\s+/);
+  const found = index.filter(row => words.every(word => hasTerm(row.terms, word)));
+  const matches = [...found.filter(row => row.terms.includes(term)), ...found.filter(row => !row.terms.includes(term))];
   if (season) {
     const sRow = index.find(item => item.href === seasonPath(season[1]));
     if (sRow) matches.unshift(sRow);
     matches.unshift({ href: '/lab?season=' + season[1], label: t('In Analytics Lab', '在数据分析里查看') + ' · ' + season[1], group });
   }
-  return (matches.length ? matches : index.filter(row => term.split(' ').every(word => row.terms.includes(word) || similar(row.terms, word)))).slice(0, 12);
+  return (matches.length ? matches : index.filter(row => words.every(word => hasTerm(row.terms, word) || !/\d/.test(word) && similar(row.terms, word)))).slice(0, 12);
 }
 
 // Keep a menu attached to its trigger, including after a toolbar wraps on rotation.

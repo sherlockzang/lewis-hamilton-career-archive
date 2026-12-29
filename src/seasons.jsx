@@ -3,7 +3,7 @@ import { ChevronRight, X } from 'lucide-react';
 import { byRace, honours, races, records, reviewed, seasonStats, teams } from './archive.js';
 import { ChartFrame } from './charts.jsx';
 import { gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLabel, useLocale } from './locale.jsx';
-import { hasSprint, racePath, raceSources, scoped, seasonPath, selected, sum, teammateHeadToHead } from './model.js';
+import { finishTier, hasSprint, racePath, raceSources, scoped, seasonPath, selected, sum, teammateHeadToHead } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { Empty, NextLink, PageHeader, PrevNext, RaceRow, Rows, Season, Section, ShowMore, Segment, Select, SelectedNote, SortedRows, SourceNote, Team, TeamFlag, WinRow } from './ui.jsx';
 import { PosterButton } from './posterTrigger.jsx';
@@ -26,7 +26,7 @@ const cols = t => [
   ['winRate', t('Win %', '胜率 %'), winRate, 1],
   ['podiumRate', t('Podium %', '登台率 %'), podiumRate, 1],
   ['poleRate', t('Pole %', '杆位率 %'), poleRate, 1],
-  ['wins', t('GP wins', '分站冠军'), row => row.wins],
+  ['wins', t('GP wins', '胜场'), row => row.wins],
   ['poles', t('Poles', '杆位'), row => row.poles],
   ['podiums', t('Podiums', '领奖台'), row => row.podiums],
   ['fastestLaps', t('Fastest laps', '最快圈'), row => row.fastestLaps],
@@ -216,7 +216,7 @@ export function PeriodWins({ rows }) {
   return <>
     <SelectedNote kind="wins" />
     {rows.length ? <ul className="period-entries">{rows.map(w => <li key={w.id}><WinRow win={w} /></li>)}</ul>
-      : <Empty title={t('No victories in this scope', '此范围暂无分站胜利')} />}
+      : <Empty title={t('No victories in this scope', '此范围暂无胜场')} />}
     {!!rows.length && <SourceNote ids={raceSources(rows)} selectedScope />}
   </>;
 }
@@ -272,7 +272,7 @@ function SeasonProgression({ seasons, samples, id = 'season-pace' }) {
 function Championship({ stat }) {
   const { t, num } = useLocale();
   const metrics = [
-    [t('GP starts', '正赛发车'), stat.starts], [t('GP wins', '分站冠军'), stat.wins],
+    [t('GP starts', '正赛发车'), stat.starts], [t('GP wins', '胜场'), stat.wins],
     [t('Podiums', '领奖台'), stat.podiums], [t('Poles', '杆位'), stat.poles],
     [t('Fastest laps', '最快圈'), stat.fastestLaps], [t('DNFs', '退赛'), stat.dnfs],
     [t('DSQs', '取消成绩'), stat.dsqs], ...(stat.sprintStarts ? [[t('Sprint wins', '冲刺赛胜利'), stat.sprintWins]] : [])
@@ -299,7 +299,7 @@ function SeasonTeammates({ rows, stat }) {
   const teammates = Object.entries(Object.groupBy(rows.filter(row => row.teammate), row => row.teammate));
   if (!teammates.length) return null;
   return <section className="wdc-teammates">
-    <h2>{t('Head-to-head', '队内对比')}</h2>
+    <h2>{t('Head-to-head', '队友对比')}</h2>
     {teammates.map(([name, shared]) => {
       const h2h = teammateHeadToHead(shared);
       const scores = [
@@ -371,7 +371,7 @@ function RaceCalendar({ rows, season }) {
           </span>
           <span className="gp-week-quali"><span className="sr-only">{t('Qualifying ', '排位 ')}</span>{r.qualifying == null ? '—' : 'P' + r.qualifying}</span>
           <span><span className="sr-only">{t('Grid ', '发车 ')}</span>{r.grid === 0 ? <abbr title={gridLabel} aria-label={gridLabel}>PL</abbr> : gridLabel}</span>
-          <strong className={hasResult ? '' : 'gp-week-status'}>
+          <strong className={'finish-' + finishTier(r) + (hasResult ? '' : ' gp-week-status')}>
             <span className="sr-only">{t('Race ', '正赛 ')}</span>{raceOutcome(r, t)}
           </strong>
           <span><span className="sr-only">{t('Points ', '积分 ')}</span>{pointsLabel(r.points)}</span>
@@ -410,11 +410,11 @@ export function SeasonDetail({ id }) {
     </div>
     <SourceNote ids={[...new Set([...(stat?.sources || []), ...raceSources(racesHere)])]} asOf={stat?.asOf || reviewed} />
     <Section id="period-races" label={t('Round by round', '分站成绩')}
-      action={stat?.wins > 0 && <NextLink href={scoped('/wins', 'season', id)}>{t(stat.wins === 1 ? 'View win' : 'View wins', '查看分站冠军')}</NextLink>}>
+      action={stat?.wins > 0 && <NextLink href={scoped('/wins', 'season', id)}>{t(stat.wins === 1 ? 'View win' : 'View wins', '查看胜场')}</NextLink>}>
       <RaceCalendar season={id} rows={racesHere} />
       <div className="gp-week-caption">
         {racesHere.some(hasSprint) && <span>{t('Points include the Sprint.', '本站积分含冲刺赛得分。')}</span>}
-        <NextLink href={scoped('/races', 'season', id)}>{t('Filter races', '筛选分站')}</NextLink>
+        <NextLink href={scoped('/races', 'season', id)}>{t('Filter races', '筛选比赛')}</NextLink>
       </div>
     </Section>
     <Section label={t('Season progress', '赛季走势')}><SeasonProgression seasons={[id]} samples={[racesHere]} /></Section>

@@ -29,6 +29,9 @@ export const aliases = [
 
 export const searchTerm = value => normalise(aliases.reduce((query, [rule, replacement]) => query.replace(rule, replacement), toHans(String(value || ''))));
 
+// P1 is a finishing position. It must not match P10 or P12.
+export const hasTerm = (text, word) => /^p\d{1,2}$/.test(word) ? text.split(/\s+/).includes(word) : text.includes(word);
+
 export function winNumberQuery(value) {
   const text = normalise(value);
   const match = text.match(/^(?:(?:#|no\.?|win|第)\s*)?(\d{1,3})(?:\s*(?:胜|场胜利)|st|nd|rd|th)?$/);
@@ -114,7 +117,7 @@ export const milestoneRaces = new Set([
 
 // A translated name can contain an alias, e.g. 银石赛道. Keep the whole name searchable.
 export const matchesTokens = (text, query) => !query || query.split(/\s+/).every(token =>
-  text.includes(token) || text.includes(searchTerm(token.replace(/(.+)赛道$/, '$1'))));
+  hasTerm(text, token) || hasTerm(text, searchTerm(token.replace(/(.+)赛道$/, '$1'))));
 
 export function resultTiers(row) {
   const tiers = [];

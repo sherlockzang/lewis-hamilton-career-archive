@@ -448,14 +448,14 @@ async function guideFlow() {
 async function traditionalChineseFlow() {
   await check('Traditional Chinese (zh-TW) switcher, bilingual F1 labels, search and WCAG', () => withPage(desktop, async page => {
     await open(page, '/wins', 'zh-CN');
-    await assertTitle(page, '分站冠军');
+    await assertTitle(page, '胜场');
     const langMenu = page.locator('.lang-menu');
     await langMenu.locator('summary').click();
     await langMenu.getByRole('button', { name: '繁體中文' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
     await expect(page).toHaveURL(/lang=zh-TW/);
-    await assertTitle(page, '分站冠軍');
-    await expect(page.locator('.opp-zh').first()).toBeVisible();
+    await assertTitle(page, '勝場');
+    await expect(page.locator('.table-wrap .opponent').first()).toHaveText('巴塞羅那-加泰羅尼亞賽道');
     await axe(page);
     const searchInput = page.locator('.entry-search input');
     await searchInput.fill('銀石');

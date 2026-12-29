@@ -61,9 +61,9 @@ export function Home() {
   const { t, num } = useLocale();
   const champions = seasonStats.filter(stat => stat.championshipPos === 1);
   const destinations = [
-    ['/races', t('Races', '大奖赛'), t('Qualifying, grid & results', '排位、发车与赛果')],
+    ['/races', t('Races', '比赛'), t('Qualifying, grid & results', '排位、发车与赛果')],
     ['/circuits', t('Circuits', '赛道'), t(`${Object.keys(circuits).length} tracks`, `${Object.keys(circuits).length} 条赛道`)],
-    ['/wins', t('Wins', '分站冠军'), t('Winning margins', '亚军与夺冠优势')],
+    ['/wins', t('Wins', '胜场'), t('Winning margins', '亚军与夺冠优势')],
     ['/seasons', t('Seasons', '赛季'), t('Standings & comparisons', '车手排名与赛季比较')],
     ['/career', t('Constructors', '车队与队友'), t('Head-to-heads', '同场排位与正赛对比')],
     ['/lab', t('Analytics', '数据分析'), t('Grid to finish', '发车与名次变化')],
@@ -87,7 +87,7 @@ export function Home() {
         <div className="driver-totals">
           {[
             ['/races', snapshot.starts, t('Starts', '正赛发车')],
-            ['/wins', snapshot.wins, t('GP wins', '分站冠军')],
+            ['/wins', snapshot.wins, t('GP wins', '胜场')],
             ['/races?pole=1', snapshot.poles, t('Poles', '杆位')],
             ['/races?tier=podium', snapshot.podiums, t('Podiums', '领奖台')]
           ].map(([url, count, label]) => <Link key={url} href={url}><strong>{num(count)}</strong>{label}</Link>)}
@@ -734,7 +734,7 @@ export function DataPage({ id = 'overview', about = false }) {
           { key: 'qualifying', label: t('Qualifying H2H', '排位赛交锋'), value: row => row.qualifying },
           { key: 'grid', label: t('GP grid H2H', '正赛发车交锋'), value: row => row.grid },
           { key: 'finish', label: t('Two-car finish H2H, before → after', '双方完赛交锋（更新前 → 更新后）'), value: row => row.finish }
-        ]} caption={t('Hamilton ahead–behind against each teammate', '汉密尔顿对各队友交锋（领先–落后）')} />}
+        ]} caption={t('Hamilton ahead–behind against each teammate', '汉密尔顿对各队友对比（领先–落后）')} />}
         {release.sources && <SourceNote ids={release.sources} asOf={release.date} selectedScope />}
       </article>)}
     </Section>}

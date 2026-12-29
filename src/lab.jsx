@@ -13,7 +13,7 @@ const metrics = {
   points: metric(['Total points', '总积分'], 'output', 'points', 1, 'PTS'),
   gp_points: metric(['Grand Prix points', '正赛积分'], 'output', 'points', 1, 'GP PTS'),
   sprint_points: metric(['Sprint points', '冲刺赛积分'], 'output', 'points', 1, 'SP PTS'),
-  wins: metric(['Wins', '分站冠军'], 'output', 'count', 0, 'W'),
+  wins: metric(['Wins', '胜场'], 'output', 'count', 0, 'W'),
   podiums: metric(['Podiums', '领奖台'], 'output', 'count', 0, 'POD'),
   poles: metric(['Pole positions', '杆位'], 'output', 'count', 0, 'POLE'),
   fastest_laps: metric(['Fastest laps', '最快圈速'], 'output', 'count', 0, 'FL'),
@@ -356,9 +356,9 @@ function Inspector({ current, hovered, rows, chosen, custom, comparison, onClear
     <div className="inspector-piece">
       <h2 className="label">{t('Selection', '当前选择')}</h2>
       <p className="inspector-value num">{num(rows.length)}</p>
-      <p className="meta">{t('Grands Prix', '场大奖赛')} {rows.length > 0 && <>· {date(rows[0].date, true)} – {date(rows.at(-1).date, true)}</>}</p>
+      <p className="meta">{t('Grands Prix', '场比赛')} {rows.length > 0 && <>· {date(rows[0].date, true)} – {date(rows.at(-1).date, true)}</>}</p>
       <dl className="inspector-grid">
-        <dt>{t('Wins', '分站冠军')}</dt><dd>{rows.length ? num(totals.wins) : '—'}</dd>
+        <dt>{t('Wins', '胜场')}</dt><dd>{rows.length ? num(totals.wins) : '—'}</dd>
         <dt>{t('Poles', '杆位')}</dt><dd>{rows.length ? num(totals.poles) : '—'}</dd>
         <dt>{t('Podiums', '领奖台')}</dt><dd>{rows.length ? num(totals.podiums) : '—'}</dd>
         <dt>{t('Points', '总积分')}</dt><dd>{rows.length ? pointsLabel(totals.points) : '—'}</dd>
@@ -376,7 +376,7 @@ function Inspector({ current, hovered, rows, chosen, custom, comparison, onClear
     </div>
     <div className="inspector-piece">
       <h2 className="label">{t('Data scope', '数据口径')}</h2>
-      <p className="meta">{t('Race classifications include drivers who retired but were classified. Position gains exclude retirements, disqualifications and pit-lane starts.', '正赛名次保留退赛后仍获官方排名的记录。净升位不计退赛、取消成绩和维修区起步。')}</p>
+      <p className="meta">{t('Race classifications include drivers who retired but were classified. Position gains exclude retirements, disqualifications and pit-lane starts.', '正赛名次保留退赛后仍获官方排名的记录。净升位不计退赛、取消成绩和维修区发车。')}</p>
       <Link href="/data/methodology">{t('Methodology', '统计口径')}</Link>
     </div>
   </div>;
@@ -607,7 +607,7 @@ export function Lab() {
   const firstChart = chartData[0];
   const exportable = !['heatmap', 'table'].includes(view) && firstChart?.rows.some(row => firstChart.series.some(ser => Number.isFinite(row[ser.key])));
   const filterActions = (values, change) => <div className="lab-scope-controls">
-    <Field label={t('Find a Grand Prix', '查找大奖赛')} type="search" value={values.get('q') || ''} onChange={e => change({ q: e.target.value })} />
+    <Field label={t('Find a Grand Prix', '查找比赛')} type="search" value={values.get('q') || ''} onChange={e => change({ q: e.target.value })} />
   </div>;
 
   return <div className="lab-page">
@@ -616,7 +616,7 @@ export function Lab() {
     <div className="lab-toolbar">
       <div className="lab-heading">
         <h1>{t('Analytics Lab', '数据分析')}</h1>
-        <span className="meta">{num(data.length)} {t(data.length === 1 ? 'Grand Prix' : 'Grands Prix', '场大奖赛')} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link></span>
+        <span className="meta">{num(data.length)} {t(data.length === 1 ? 'Grand Prix' : 'Grands Prix', '场比赛')} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link></span>
         {params.get('name') && <p className="meta">{params.get('name')}</p>}
       </div>
       <div className="tools lab-tools">
@@ -675,7 +675,7 @@ export function Lab() {
             const title = keys.join() === weekendPositions.join() ? t('Race weekend', '比赛周末名次')
               : split ? t('Points breakdown', '积分构成') : keys.map(key => t(metrics[key].label)).join(' · ');
             const average = grouped || roll || view === 'step';
-            const subtitle = unit === 'delta' ? t('Grid minus finish · excludes DNFs, DSQs and pit starts', '发车位减完赛名次，不计退赛、取消成绩和维修区起步')
+            const subtitle = unit === 'delta' ? t('Grid minus finish · excludes DNFs, DSQs and pit starts', '发车位减完赛名次，不计退赛、取消成绩和维修区发车')
               : isPos && drillSeason ? t('Season averages · select a year for each round', '赛季平均名次，点选年份查看各站')
               : isPos && average ? t('Average of recorded positions · P1 at the top', '按有效名次取平均，P1 在最上方')
               : split ? t('Sprint points are blank outside Sprint weekends.', '无冲刺赛时，冲刺赛积分显示为 —。') : undefined;

@@ -18,7 +18,7 @@ export function Career() {
   const published = chapters.map(ch => ({ ...ch, ...eraTotals[ch.id] }));
   const rate = row => row.starts ? num(100 * row.wins / row.starts, 1) + '%' : '—';
   const metrics = [
-    ['titles', t('WDC', '车手冠军')], ['starts', t('Starts', '发车')], ['wins', t('Wins', '分站胜利')],
+    ['titles', t('WDC', '车手冠军')], ['starts', t('Starts', '发车')], ['wins', t('Wins', '胜场')],
     ['poles', t('Poles', '杆位')], ['podiums', t('Podiums', '领奖台')], ['points', t('Points', '车手积分')]
   ];
   return <div className="periods era-index">
@@ -83,13 +83,13 @@ function TeammateH2H({ rows, showTeam = false }) {
   const metrics = [
     ['qualifying', t('Qualifying', '排位赛')],
     ['grid', t('GP grid', '正赛发车')],
-    ['finish', t('Both finished', '双车完赛')]
+    ['finish', t('Both finished', '正赛完赛')]
   ];
   const driver = row => <span className="era-pair-name">
     {showTeam && <ConstructorBadge id={row.team} />}
     <span>{row.name}<small className="era-span">{row.seasons} · {row.starts} {t('weekends', '站')}</small></span>
   </span>;
-  return <Section label={t('Teammate head-to-head', '同队车手对比')} id="era-teammates">
+  return <Section label={t('Teammate head-to-head', '队友对比')} id="era-teammates">
     <p className="meta era-pair-key">{t('Each pair lists Hamilton first, then his teammate. Qualifying, grid and race figures count how often each driver was ahead.',
       '每组数字先列 Hamilton，再列队友。排位、发车和正赛分别统计排名靠前的次数。')}</p>
     <Rows id="teammate-results" caption={t('Shared weekends only', '两人共同参赛的周末')} rows={grouped}
@@ -134,8 +134,8 @@ export function Era({ id }) {
     ['era-overview', t('Overview', '概览')],
     ['era-teammates', t('Teammates', '队友对比')],
     ['era-seasons', t('Seasons', '赛季')],
-    ['era-wins', t('Wins', '分站冠军')],
-    ['era-races', t('Races', '分站')],
+    ['era-wins', t('Wins', '胜场')],
+    ['era-races', t('Races', '比赛')],
     ...(recordsHere.length ? [['era-records', t('Records', '纪录')]] : []),
     ...(honoursHere.length ? [['era-honours', t('Honours', '荣誉')]] : [])
   ];
@@ -165,10 +165,10 @@ export function Era({ id }) {
     <Section label={t('Season totals', '赛季数据')}>
       <StatRows data={seasonRows.toSorted((a, b) => b.season.localeCompare(a.season))} />
     </Section>
-    <Section label={t('Grand Prix wins', '分站冠军')} id="era-wins" action={<NextLink href={scoped('/wins', 'team', id)}>{t('All wins', '查看全部胜场')}</NextLink>}>
+    <Section label={t('Grand Prix wins', '胜场')} id="era-wins" action={<NextLink href={scoped('/wins', 'team', id)}>{t('All wins', '查看全部胜场')}</NextLink>}>
       <PeriodWins rows={winRows.slice(0, 10)} />
     </Section>
-    <Section label={t('Recent Grands Prix', '最近分站')} id="era-races" action={<NextLink href={scoped('/races', 'team', id)}>{t('All races', '查看全部分站')}</NextLink>}>
+    <Section label={t('Recent Grands Prix', '最近比赛')} id="era-races" action={<NextLink href={scoped('/races', 'team', id)}>{t('All races', '查看全部比赛')}</NextLink>}>
       <PeriodRaces rows={rows.slice(0, 8)} />
     </Section>
     {!!recordsHere.length && <Section label={t('Records set here', '该时期的纪录')} id="era-records"><PeriodRecords items={recordsHere} /></Section>}

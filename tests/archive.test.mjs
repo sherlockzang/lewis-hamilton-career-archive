@@ -257,3 +257,9 @@ test('shareable poster payloads build cleanly for all 6 F1 kinds across 3 locale
   const season26 = buildPosterPayload({ kind: 'season', seasonId: '2026' }, 'zh-CN');
   assert.equal(season26.hero.value, '283');
 });
+
+test('a finishing position matches exactly', () => {
+  const findRaces = q => races.filter(row => racePredicate(row, new URLSearchParams({ q })));
+  assert.deepEqual(findRaces('P1'), races.filter(row => row.position === 1));
+  assert.deepEqual(findRaces('2008 P1'), races.filter(row => row.season === '2008' && row.position === 1));
+});

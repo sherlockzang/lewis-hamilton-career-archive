@@ -552,8 +552,7 @@
   margin-inline-start: var(--space-1);
   color: var(--color-text-brass);
 }
-.gp-week-win > strong { color: var(--color-text-brass); }
-.gp-week-win { background: var(--highlight-brass); }
+.gp-week-win { background: color-mix(in srgb, var(--result-win) 9%, transparent); }
 .gp-week-sprint {
   grid-column: 2 / -2;
   text-align: start;
@@ -583,6 +582,7 @@ a.gp-week:is(:hover, :focus-visible) { background: var(--row-hover); }
   .gp-week { grid-template-columns: 2ch minmax(0, 1fr) 2.5rem 2.5rem 3rem 2rem 1em; font-size: var(--body-s); }
   .gp-week-head { font-size: var(--caption); }
   .gp-week-name .team-flag { width: var(--space-5); }
+  .gp-week-name small { display: block; margin-inline-start: 0; }
   .gp-week-sprint { padding-top: var(--space-1); }
 }
 @media (max-width: 23rem) {

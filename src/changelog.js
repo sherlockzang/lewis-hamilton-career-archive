@@ -1,5 +1,20 @@
 export const releases = [
   {
+    version: '0.3.1',
+    date: '2026-12-30',
+    reviewed: '2026-12-26',
+    summary: ['More accurate search and consistent wording. No career data changed.', '搜索更准，用词与颜色统一，生涯数据没有改动。'],
+    changes: [
+      ['Searching a place with a year, such as Silverstone 2019, now finds that year only. P1 no longer includes P10 to P19.',
+        '搜索「银石 2019」这类地点加年份，只显示对应年份；搜索 P1 不再混入 P10 至 P19。'],
+      ['Wins are green and podiums bronze in season calendars, matching the race list.',
+        '赛季页的夺冠与领奖台颜色，和比赛列表保持一致。'],
+      ['Chinese wording is consistent across the site, circuit names no longer repeat in Traditional Chinese, and spacing on race pages is fixed.',
+        '统一「比赛」「胜场」「发车」等用词，修复繁体版赛道名重复与分站页间距。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.3.0',
     date: '2026-12-29',
     reviewed: '2026-12-26',

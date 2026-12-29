@@ -1104,7 +1104,6 @@ a.button.secondary:active, .destination:active, .match-card:active, .goal-card:a
 .goal-card-score { margin-inline-start: auto; white-space: nowrap; font: 600 var(--body-m)/1 var(--font-condensed); color: var(--color-text-primary); }
 .goal-card-meta { display: block; line-height: 1.4; }
 .goal-card-ground { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); color: var(--color-text-secondary); font-size: var(--caption); }
-.opp-zh { color: var(--color-text-secondary); font-weight: 500; font-size: .92em; }
 .goal-ground { color: var(--color-text-secondary); font-size: var(--body-s); }
 .chapter svg, .goal-card svg, .match-card-arrow { flex-shrink: 0; color: var(--color-text-secondary); }
 .chapter:hover svg, .goal-card:hover svg, .match-card:hover .match-card-arrow { color: var(--color-text-primary); }

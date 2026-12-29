@@ -115,15 +115,14 @@ export function ConstructorBadge({ id, large = false }) {
   return <span className={'constructor-stripe ' + id + (large ? ' large' : '')} aria-hidden="true" />;
 }
 
-export function CircuitLink({ id, mark = false, bilingual = false }) {
+export function CircuitLink({ id, mark = false }) {
   const { t, zh, hant } = useLocale();
   const c = circuits[id];
   if (!c) return id;
   const label = zh ? (circuitLabel(c.name, true, hant) || c.zhName || c.shortName || c.name) : (c.shortName || c.name);
-  const zhName = circuitZhNames[c.name] || c.zhName;
   return <Link href={circuitPath(id)} className="opponent">
     {mark && <TeamFlag id={c.country} />}
-    <span>{bilingual && !zh ? c.shortName || c.name : label}{bilingual && zh && zhName && label !== zhName && <span className="opp-zh"> {t(zhName, zhName)}</span>}</span>
+    <span>{label}</span>
   </Link>;
 }
 
@@ -133,7 +132,7 @@ export function Season({ id }) {
 
 export function WinNo({ win }) {
   const { t } = useLocale();
-  return <Link href={winPath(win)} className="catalogue goal-number" aria-label={win.number != null ? winLabel(win.number) + ' · ' + t('Career win number ' + win.number, '生涯第 ' + win.number + ' 场分站胜利') : win.id}>
+  return <Link href={winPath(win)} className="catalogue goal-number" aria-label={win.number != null ? winLabel(win.number) + ' · ' + t('Career win number ' + win.number, '生涯第 ' + win.number + ' 场胜利') : win.id}>
     {win.milestone && <span className="brass marker" aria-hidden="true">◆</span>}
     {winLabel(win.number)}
   </Link>;
@@ -346,10 +345,10 @@ export function SortedRows({ data, columns, defaultSort, caption, rowClass, mobi
 }
 
 export const gridBandChoices = t => [
-  ['pole', t('Pole (P1)', '杆位起步 (P1)')],
-  ['front', t('Front row (P2)', '头排起步 (P2)')],
-  ['top5', t('P3–P5', '第 3–5 位起步')],
-  ['mid', t('P6–P10', '第 6–10 位起步')],
+  ['pole', t('Pole (P1)', '杆位发车 (P1)')],
+  ['front', t('Front row (P2)', '头排发车 (P2)')],
+  ['top5', t('P3–P5', '第 3–5 位发车')],
+  ['mid', t('P6–P10', '第 6–10 位发车')],
   ['back', t('P11+ / Pit lane', '第 11 位及以后 / 维修区')]
 ];
 
@@ -616,7 +615,7 @@ export function WinRow({ win }) {
         {[row.season + ' ' + roundCode(row), teamName(row.team), circuitLabel(c?.name, zh, hant)].filter(Boolean).join(' · ')}
       </small>
       <small className="goal-card-ground">
-        <span>{row.pole ? t('From pole', '杆位发车') : t('Grid ', '起步 ') + gridDisplay(row.grid, t)}{row.fastestLap ? ' · ' + t('Fastest lap', '最快圈速') : ''}{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
+        <span>{row.pole ? t('From pole', '杆位发车') : t('Grid ', '发车 ') + gridDisplay(row.grid, t)}{row.fastestLap ? ' · ' + t('Fastest lap', '最快圈速') : ''}{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
         {win.grandChelem && <span className="milestone-tag"><span aria-hidden="true">◆</span> {t('Grand Chelem', '大满贯')}</span>}
         {!win.grandChelem && milestone && <span className="milestone-tag"><span aria-hidden="true">◆</span> {milestone}</span>}
       </small>
