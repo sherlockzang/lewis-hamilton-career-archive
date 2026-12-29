@@ -152,7 +152,7 @@ export const circuitLabel = (circuit, zh, hant = false) => {
 
 export const finishTiers = {
   win: ['Win (P1)', '分站冠军 (P1)'],
-  podium: ['Podium (P2–P3)', '领奖台 (P2–P3)'],
+  podium: ['Podium (P1–P3)', '领奖台 (P1–P3)'],
   points: ['Points finish', '积分区完赛'],
   outside: ['Outside points', '积分区外完赛'],
   dnf: ['DNF / Retired', '退赛 (DNF)'],

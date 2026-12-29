@@ -52,8 +52,9 @@ export function Router({ children }) {
     let recovered = false;
     if (restore && listPaths.has(targetPath) && ![...parameters.keys()].some(key => key !== 'lang')) {
       try {
-        new URLSearchParams(sessionStorage.getItem('lh-view:' + targetPath) || '').forEach((value, key) => parameters.set(key, value));
-        recovered = parameters.size > 0;
+        const saved = new URLSearchParams(sessionStorage.getItem('lh-view:' + targetPath) || '');
+        saved.forEach((value, key) => parameters.set(key, value));
+        recovered = saved.size > 0;
       } catch {}
     }
     if (!parameters.has('lang') && locale) parameters.set('lang', locale);

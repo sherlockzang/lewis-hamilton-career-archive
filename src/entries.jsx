@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, ChartColumn, ChevronDown } from 'lucide-react';
 import { byRace, circuits, races, records, reviewed, snapshot, teams, wins } from './archive.js';
 import { ChartFrame, RaceWeekendChart } from './charts.jsx';
 import { circuitLabel, gpLabel, gridDisplay, padded, pointsLabel, posDisplay, raceStatus, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
 import { ArchivePhoto } from './media.jsx';
 import { PosterButton } from './posterTrigger.jsx';
 import {
-  byDate, circuitPath, gridBand, raceFilters, racePath, racePredicate, raceSources, raceTotals, scoped, seasonPath, selected, winFilters, winPath, winPredicate
+  byDate, circuitPath, gridBand, raceFilters, racePath, racePredicate, raceSources, raceTotals, scoped, seasonPath, selected, winFilters, winNumberQuery, winPath, winPredicate
 } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import {
-  ActiveFilters, CircuitLink, ConstructorBadge, Dialog, Empty, ExportMenu, FilterRail, FinishBadge, gridBandChoices, NextLink, Notice, PageHeader, PrevNext,
+  ActiveFilters, ArchiveHeader, CircuitLink, ConstructorBadge, Dialog, Empty, ExportMenu, FilterRail, FinishBadge, gridBandChoices, NextLink, Notice, PageHeader, PrevNext,
   RaceRow, Rows, Season, Section, Segment, Select, SelectedNote, SortedRows, SourceNote, Stats, Team, TeamFlag, WinNo, WinRow,
   raceExport, raceMilestoneLabel, winExport
 } from './ui.jsx';
@@ -51,17 +51,6 @@ function useEntryShortcuts({ filterKeys, change, view }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [change, filterKeys, view]);
-}
-
-function EntrySearch({ winsPage = false }) {
-  const { t } = useLocale();
-  const { params, setParams } = useRoute();
-  const label = winsPage ? t('Search wins', '搜索胜场') : t('Search races', '搜索比赛');
-  return <label className="entry-search">
-    <Search size={16} aria-hidden="true" /><span className="sr-only">{label}</span>
-    <input type="search" value={params.get('q') || ''} onChange={event => setParams({ q: event.target.value, page: null }, { replace: true })}
-      placeholder={winsPage ? t('Win number, circuit, constructor', '胜场编号、赛道、车队') : t('Grand Prix, circuit, chassis, season', '大奖赛、赛道、赛车、赛季')} />
-  </label>;
 }
 
 function ClearSelection({ keys = raceFilters }) {
@@ -132,7 +121,7 @@ function SelectionSummary({ rows }) {
 }
 
 export function Races() {
-  const { t, date, num } = useLocale();
+  const { t, num } = useLocale();
   const { params, setParams, navigate } = useRoute();
   const columns = useRaceColumns();
   const data = races.filter(row => racePredicate(row, params));
@@ -143,27 +132,27 @@ export function Races() {
   };
   useEntryShortcuts({ filterKeys: raceFilters, change: setParams });
   return <div className="entries-page matches-page">
-    <PageHeader title={t('Races', '比赛')}
-      meta={<>{t(`Formula One race entries through ${date(lastRaceDate)}`, `全部 F1 正赛，更新到 ${date(lastRaceDate)}`)} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link></>}
-      action={<EntrySearch />} />
+    <ArchiveHeader title={t('Races', '比赛')} through={lastRaceDate} label={t('Search races', '搜索比赛')}
+      placeholder={t('Grand Prix, circuit, car or year', '搜索大奖赛、赛道、赛车或年份')} />
     <div className="entries-layout matches-layout">
       <div className="entry-filters match-filter-tools">
         <Segment label={t('Constructor scope', '车队范围')} value={teamFilter ?? 'all'}
           items={[['all', t('All', '全部')], ['mclaren', t('McLaren')], ['mercedes', t('Mercedes')], ['ferrari', t('Ferrari')]]}
           onChange={value => setParams({ team: value === 'all' ? null : value, page: null })} />
-        <FilterRail values={params} setValues={setParams} data={races} predicate={racePredicate} />
+        <FilterRail values={params} setValues={setParams} data={races} predicate={racePredicate} quickTeam />
       </div>
       <div className="entry-results">
-        <ActiveFilters values={params} setValues={setParams} count={num(data.length)} noun={t('Grands Prix', '场大奖赛')} />
+        <ActiveFilters values={params} setValues={setParams} inlineSearch quickTeam />
         {data.length ? <SortedRows data={data} columns={columns} defaultSort="-date" caption={t('Selected Grands Prix', '精选 F1 大奖赛')}
+          countLabel={num(data.length) + ' ' + t(data.length === 1 ? 'race' : 'races', '场比赛')}
           preference="races" mobile={row => <RaceRow row={row} />} onSelect={row => navigate(racePath(row))}
           rowClass={row => (row.milestone || wins.some(w => w.race === row.id && w.milestone)) ? 'entry-milestone' : ''}
-          extra={<NextLink href={scopeLink('/lab', params, raceFilters)}>{t('Open in Lab', '生成图表')}</NextLink>} />
+          extra={<Link className="chart-link" href={scopeLink('/lab', params, raceFilters)}><ChartColumn size={16} aria-hidden="true" />{t('Open in Lab', '生成图表')}</Link>} />
           : <Empty action={<ClearSelection />}>{t('The archived races contain no results for these filters.', '档案中没有符合当前筛选条件的比赛。')}</Empty>}
         {!!data.length && <div className="result-actions"><ExportMenu rows={data.map(raceExport)} name="races" asOf={lastRaceDate} /></div>}
         <SourceNote ids={raceSources(data)} asOf={reviewed} selectedScope />
         {!!data.length && <details className="selection-details">
-          <summary>{t('Selection statistics', '所选比赛合计')}</summary><SelectionSummary rows={data} />
+          <summary>{t('Selection statistics', '所选比赛合计')}<ChevronDown size={16} aria-hidden="true" /></summary><SelectionSummary rows={data} />
         </details>}
       </div>
     </div>
@@ -298,20 +287,8 @@ function useWinColumns() {
   ];
 }
 
-function WinJump({ grid }) {
+function WinMilestones({ grid }) {
   const { t } = useLocale();
-  const { navigate } = useRoute();
-  const [number, setNumber] = useState('');
-  const [notice, setNotice] = useState('');
-  const jump = event => {
-    event.preventDefault();
-    const value = Number(number.trim());
-    if (!/^\d{1,3}$/.test(number.trim()) || value < 1) {
-      setNotice(t('Enter a number from 1 to 999.', '请输入 1 至 999 的胜场编号。'));
-      return;
-    }
-    navigate('/wins/' + value);
-  };
   const toggle = (event, value) => {
     if (!grid || !event.altKey) return;
     event.preventDefault();
@@ -321,14 +298,12 @@ function WinJump({ grid }) {
       node.focus({ preventScroll: true });
     }
   };
-  return <div className="goal-jump">
-    <form onSubmit={jump} className="goal-jump-form"><label htmlFor="win-jump">{t('Go to Win No.', '按次序查找')}</label>
-      <input id="win-jump" inputMode="numeric" pattern="[0-9]{1,3}" placeholder={String(wins.length)} value={number} onChange={event => { setNumber(event.target.value); setNotice(''); }} required />
-      <button type="submit" className="button primary">{t('Go to win', '查看胜场')}<ArrowRight size={16} aria-hidden="true" /></button>
-      {notice && <span className="meta" role="status">{notice}</span>}
-    </form>
-    <div className="milestone-row-label"><span className="meta">{t('Milestones', '里程碑')}</span><div className="milestone-buttons" role="group" aria-label={t('Milestone victories', '里程碑分站胜利')}>{milestoneWinNumbers.map(value => <Link key={value} href={'/wins/' + value}
-      onClick={event => toggle(event, value)}>{winLabel(value)}</Link>)}</div></div>
+  return <div className="milestone-row-label">
+    <span className="meta">{t('Milestones', '里程碑')}</span>
+    <div className="milestone-buttons" role="group" aria-label={t('Milestone victories', '里程碑分站胜利')}>
+      {milestoneWinNumbers.map(value => <Link key={value} href={'/wins/' + value}
+        onClick={event => toggle(event, value)}>{winLabel(value)}</Link>)}
+    </div>
   </div>;
 }
 
@@ -431,33 +406,36 @@ function WinCharts({ data }) {
 }
 
 export function Wins() {
-  const { t, date, num } = useLocale();
+  const { t, num } = useLocale();
   const { params, setParams, navigate } = useRoute();
   const view = ['grid', 'charts'].includes(params.get('view')) ? params.get('view') : 'ledger';
   const colour = ['grid', 'chelem'].includes(params.get('colour')) ? params.get('colour') : 'team';
   const columns = useWinColumns();
   const data = wins.filter(w => winPredicate(w, params)).toSorted((a, b) => b.number - a.number);
   useEntryShortcuts({ filterKeys: winFilters, change: setParams, view });
-  return <div className="entries-page">
-    <PageHeader title={t('Grand Prix wins', '胜场')}
-      meta={<>{t(`${wins.length} Formula One victories through ${date(lastWinDate)}`, `全部 F1 分站冠军，更新到 ${date(lastWinDate)}`)} · <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link></>}
-      action={<EntrySearch winsPage />} />
-    <WinJump grid={view === 'grid'} />
+  const countLabel = num(data.length) + ' ' + t(data.length === 1 ? 'win' : 'wins', '场胜利');
+  const download = <ExportMenu rows={data.map(winExport)} name="wins" asOf={lastWinDate} />;
+  return <div className="entries-page wins-page">
+    <ArchiveHeader title={t('Grand Prix wins', '胜场')} through={lastWinDate} winNumber={winNumberQuery(params.get('q'))}
+      label={t('Search wins', '搜索胜场')} placeholder={t('Circuit, team or #100', '搜赛道、车队或胜场编号，如 #100')} />
+    <WinMilestones grid={view === 'grid'} />
     <div className="entries-layout">
-      <div className="entry-filters"><FilterRail values={params} setValues={setParams} data={wins} predicate={winPredicate} winsMode /></div>
+      <div className="entry-filters">
+        <Segment label={t('Win archive view', '胜场视图')} value={view} onChange={value => setParams({ view: value === 'ledger' ? null : value, page: null })} items={[
+          ['ledger', t('Ledger', '列表')], ['grid', t('Grid', '网格')], ['charts', t('Charts', '图表')]
+        ]} />
+        <FilterRail values={params} setValues={setParams} data={wins} predicate={winPredicate} winsMode hide={['tier']} />
+      </div>
       <div className="entry-results">
-        <ActiveFilters values={params} setValues={setParams} count={num(data.length)} noun={t('victories', '场胜利')} keys={winFilters} />
-        <div className="goal-view-tools">
-          <Segment label={t('Win archive view', '胜场视图')} value={view} onChange={value => setParams({ view: value === 'ledger' ? null : value, page: null })} items={[
-            ['ledger', t('Ledger', '列表')], ['grid', t('Grid', '网格')], ['charts', t('Charts', '图表')]
-          ]} />
-          <ExportMenu rows={data.map(winExport)} name="wins" asOf={lastWinDate} />
-        </div>
+        <ActiveFilters values={params} setValues={setParams} keys={winFilters} inlineSearch />
+        {(view !== 'ledger' || !data.length) && <div className="tools list-tools">
+          <strong className="result-count" aria-live="polite">{countLabel}</strong>{!!data.length && download}
+        </div>}
         {data.length === 0 && <Empty action={<ClearSelection keys={winFilters} />}>{t('No victories match these filters.', '没有符合当前筛选条件的胜场。')}</Empty>}
         {data.length > 0 && view === 'ledger' && <SortedRows data={data} columns={columns} defaultSort="-number"
           caption={t('Numbered Formula One Grand Prix victories', 'F1 生涯编号分站冠军列表')} rowClass={row => row.milestone ? 'entry-milestone' : ''}
-          preference="wins" mobile={w => <WinRow win={w} />} onSelect={row => navigate(winPath(row))} />}
-        {view === 'grid' && <>
+          countLabel={countLabel} extra={download} preference="wins" mobile={w => <WinRow win={w} />} onSelect={row => navigate(winPath(row))} />}
+        {data.length > 0 && view === 'grid' && <>
           <div className="grid-tools"><Select label={t('Colour by', '着色方式')} value={colour}
             choices={[['team', t('Constructor', '车队')], ['grid', t('Starting grid', '发车顺位')], ['chelem', t('Pole & Grand Chelem', '杆位与大满贯')]]}
             onChange={value => setParams({ colour: value === 'team' ? null : value })} /></div>

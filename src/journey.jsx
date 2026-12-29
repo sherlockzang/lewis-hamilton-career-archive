@@ -4,7 +4,7 @@ import { byRace, player, races, reviewed, snapshot, teams, wins } from './archiv
 import { gpLabel, pointsLabel, posDisplay, useLocale } from './locale.jsx';
 import { racePath } from './model.js';
 import { Link, useRoute } from './router.jsx';
-import { NextLink, Section, SourceNote, Team } from './ui.jsx';
+import { NextLink, Section, Segment, SourceNote, Team } from './ui.jsx';
 import './journey.css';
 
 function ageAt(iso) {
@@ -442,10 +442,10 @@ export function Journey() {
   };
 
   const pills = [
-    ['all', t('Full story', '全部')],
-    ['trials', t('Setbacks & comebacks', '挫折与反弹')],
+    ['all', t('All', '全部')],
+    ['trials', t('Setbacks', '挫折与反弹')],
     ['dnfs', t('Major DNFs', '仅退赛')],
-    ['glory', t('Milestones & crowns', '仅高光')]
+    ['glory', t('Highlights', '仅高光')]
   ];
 
   const filterNode = n => {
@@ -493,12 +493,8 @@ export function Journey() {
         <a href="#setback-ledger"><ShieldAlert size={14} aria-hidden="true" /> {t('Setback Ledger', '退赛与反弹')}</a>
       </nav>
       <div className="journey-filter-bar">
-        <div className="journey-pills" role="group" aria-label={t('Filter story nodes', '筛选历程节点')}>
-          {pills.map(([key, label]) => <button key={key} type="button"
-            className={'journey-pill' + (mood === key ? ' active' : '')}
-            aria-pressed={mood === key}
-            onClick={() => setParams({ mood: key === 'all' ? null : key })}>{label}</button>)}
-        </div>
+        <Segment label={t('Filter story nodes', '筛选历程节点')} value={mood} items={pills}
+          onChange={key => setParams({ mood: key === 'all' ? null : key })} />
         <div className="journey-meta-right">
           <span className="meta">{totalNodes} {t('chapters & turning points', '个事件')}</span>
           <button type="button" className="text-button" onClick={() => setCompact(v => !v)}>

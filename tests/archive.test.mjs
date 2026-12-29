@@ -161,6 +161,21 @@ test('filters, pagination, sorting and race totals preserve zero vs null', () =>
   assert.equal(emptyTotals.wins, 0);
 });
 
+test('victory numbers stay distinct from years, circuits and Grand Prix names', () => {
+  const findRaces = q => races.filter(row => racePredicate(row, new URLSearchParams({ q })));
+  const findWins = q => wins.filter(row => winPredicate(row, new URLSearchParams({ q })));
+  for (const q of ['100', '#100', '＃１００', 'Win 100', '100th', '第１００勝', '第100胜']) {
+    assert.deepEqual(findWins(q).map(w => w.number), [100]);
+  }
+  assert.deepEqual(findWins('2020'), wins.filter(w => byRace[w.race].season === '2020'));
+  for (const q of ['银石赛道', '銀石賽道', 'Silverstone Circuit']) {
+    assert.deepEqual(findRaces(q), races.filter(row => row.circuit === 'silverstone'));
+  }
+  assert.deepEqual(findRaces('摩纳哥大奖赛'), races.filter(row => row.gp === 'Monaco Grand Prix'));
+  assert.deepEqual(findRaces('分站冠军'), races.filter(row => row.win));
+  assert.deepEqual(findRaces('最快圈速'), races.filter(row => row.fastestLap));
+});
+
 test('CSV preserves empty cells and neutralises spreadsheet formulas', () => {
   const result = csv([{ id: '=1+1', fastest_lap_time: null, wins: 0, title: 'a"b' }], '?team=ferrari');
   assert.ok(result.startsWith('\ufeff# Lewis Hamilton Career Archive'));

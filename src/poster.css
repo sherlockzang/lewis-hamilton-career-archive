@@ -147,7 +147,6 @@ dialog.poster-modal .dialog-heading {
   display: flex;
   width: 100%;
   flex-wrap: nowrap;
-  border-radius: var(--radius-full);
 }
 
 .poster-controls .segment button {

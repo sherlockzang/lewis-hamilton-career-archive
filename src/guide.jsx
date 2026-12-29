@@ -29,7 +29,7 @@ const chapters = [
     title: ['From Stevenage karting to Scuderia Ferrari', '了解汉密尔顿的成长历程'],
     tips: [
       ['Read chapters from 1985 Stevenage, Anthony Hamilton’s multiple jobs, meeting Ron Dennis at age 10, McLaren titles, Mercedes dynasty, 2021 Abu Dhabi & the 945-day drought, 2024 Silverstone redemption and Ferrari 2025–2026.', '串联 1985 年斯蒂夫尼奇卡丁车起点、10 岁结识罗恩·丹尼斯、13 岁签约迈凯伦青训、2008 最后一弯首冠、七冠百胜、2021–2024 低谷反弹与 2025–2026 法拉利红衣新篇。'],
-      ['Filter nodes by “Setbacks, DNFs & droughts”, “DNFs & incidents” or “Triumphs & titles”, or toggle Compact scan.', '可按「挫折与反弹」「仅退赛」「仅高光」筛选，也可切换「精简显示」。'],
+      ['Filter nodes by “Setbacks”, “Major DNFs” or “Highlights”, or toggle Compact scan.', '可按「挫折与反弹」「仅退赛」「仅高光」筛选，也可切换「精简显示」。'],
       ['Scroll to the Major DNF & comeback ledger at the bottom for every setback’s date, rebound date and direct links to both Grands Prix.', '页面底部列出历次重大退赛与反弹，可直达对应比赛。']
     ]
   },
@@ -53,7 +53,7 @@ const chapters = [
     icon: Flag, label: ['Wins', '胜场'],
     title: ['Look up an individual Grand Prix victory', '找到某一场胜利'],
     tips: [
-      ['Enter any career win number in “Go to Win No.”, jump via milestone buttons (#1, #50, #92, #100, Silverstone #9, first Ferrari win), or filter by starting grid band.', '输入第几胜，或点选里程碑，即可直达；也可按车队与发车顺位筛选。'],
+      ['Search for a win number and press Enter, jump via milestone buttons (#1, #50, #92, #100, Silverstone #9, first Ferrari win), or filter by starting grid band.', '在搜索框输入胜场编号（如 #100）后按回车，或点里程碑编号直达。也可以按车队和发车顺位筛选。'],
       ['Switch between Ledger, Grid and Charts to inspect all career wins coloured by constructor, circuit or starting grid.', '可切换列表、网格与图表三种视图。']
     ]
   },

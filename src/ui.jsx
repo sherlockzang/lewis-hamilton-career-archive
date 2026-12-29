@@ -1,9 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Download, ExternalLink, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, ChevronRight, Download, ExternalLink, Search, SlidersHorizontal, X } from 'lucide-react';
 import { byRace, circuits, races, records, reviewed, sources, teams, wins } from './archive.js';
 import { useLiquidDroplet } from './liquidGlass.js';
 import { circuitLabel, circuitZhNames, finishTiers, gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
-import { csv, gridBand, paginate, raceFilters, racePath, circuitPath, seasonPath, selected, sortRows, winFilters, winPath } from './model.js';
+import { circuitText, matchesTokens, milestoneRaces, normalise, resultTiers, csv, gridBand, paginate, raceFilters, racePath, circuitPath, seasonPath, selected, sortRows, winFilters, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 
 export function Section({ label, action, id, children, className = '' }) {
@@ -17,6 +17,36 @@ export function PageHeader({ eyebrow, title, description, meta, era, number, act
     {number != null && <div className="headline-number">{number}</div>}
     {description && <p className="dek">{description}</p>}{meta && <p className="meta">{meta}</p>}
   </div>;
+}
+
+export function ArchiveHeader({ title, through, label, placeholder, winNumber }) {
+  const { t, date } = useLocale();
+  const { params, setParams, navigate } = useRoute();
+  const input = useRef(null);
+  const query = params.get('q') || '';
+  const search = q => setParams({ q, page: null }, { replace: true });
+  const submit = event => {
+    event.preventDefault();
+    if (winNumber) navigate('/wins/' + winNumber);
+    else input.current.blur();
+  };
+  return <header className="archive-heading">
+    <h1>{title}</h1>
+    <div className="meta">
+      <span>{t('As of ', '截至 ')}<time dateTime={through}>{date(through, true)}</time></span>
+      <Link href="/data/coverage">{t('Coverage', '收录情况')}</Link>
+    </div>
+    <form className="entry-search" role="search" aria-label={label} onSubmit={submit}>
+      <Search size={17} aria-hidden="true" />
+      <input ref={input} type="search" aria-label={label} placeholder={placeholder} value={query}
+        enterKeyHint={winNumber ? 'go' : 'search'} onChange={event => search(event.target.value)} />
+      {query && <button type="button" className="clear-query" aria-label={t('Clear search', '清除搜索')}
+        onClick={() => { search(''); input.current.focus(); }}><X size={15} aria-hidden="true" /></button>}
+      {winNumber && <button type="submit" className="text-button">
+        {t('View win #' + winNumber, '查看第 ' + winNumber + ' 胜')}<ArrowRight size={15} aria-hidden="true" />
+      </button>}
+    </form>
+  </header>;
 }
 
 export function SourceNote({ ids = [], asOf = reviewed, selectedScope = false }) {
@@ -156,11 +186,11 @@ export function Segment({ label, items, value, onChange }) {
     keys,
     activeKey: value,
     onSelect: onChange,
-    deps: [items.length, label]
+    deps: [items.length, label],
   });
   return <div ref={droplet.containerRef} className={'segment has-droplet' + (droplet.isScrubbing ? ' is-scrubbing' : '')}
     role="group" aria-label={label} {...droplet.handlers}>
-    <div className={droplet.dropletClassName} style={droplet.dropletStyle} aria-hidden="true"><span className="lg-droplet-glint" /></div>
+    <div className={droplet.dropletClassName} style={droplet.dropletStyle} aria-hidden="true" />
     {items.map(([key, name]) =>
       <button key={key} ref={droplet.setItemRef(key)} type="button"
         className={droplet.highlightedKey === key ? 'is-highlighted' : undefined}
@@ -239,36 +269,74 @@ export function Rows({ rows, columns, sort, onSort, id = 'ledger', caption, comp
 
 export function Pager({ info, setParams }) {
   const { t } = useLocale();
-  return <div className="pagination"><span>{info.count ? `${info.start + 1}–${info.start + info.rows.length} / ${info.count}` : '0'}</span>
-    <div className="tools">
+  if (info.count <= 10) return null;
+  return <div className="pagination"><span>{info.start + 1}–{info.start + info.rows.length} / {info.count}</span>
+    {info.max > 1 && <div className="tools">
       <button className="icon-button" aria-label={t('Previous page', '上一页')} disabled={info.page <= 1} onClick={() => setParams({ page: info.page - 1 })}><ArrowLeft size={16} /></button>
       <span>{info.page} / {info.max}</span>
       <button className="icon-button" aria-label={t('Next page', '下一页')} disabled={info.page >= info.max} onClick={() => setParams({ page: info.page + 1 })}><ArrowRight size={16} /></button>
-    </div><label>{t('Rows', '每页行数')} <select aria-label={t('Rows per page', '每页行数')} onChange={event => setParams({ per: event.target.value, page: null })} value={info.per}>{[10, 25, 50, 100].map(n => <option key={n}>{n}</option>)}</select></label></div>;
+    </div>}<label>{t('Rows', '每页行数')} <select aria-label={t('Rows per page', '每页行数')} onChange={event => setParams({ per: event.target.value, page: null })} value={info.per}>{[10, 25, 50, 100].map(n => <option key={n}>{n}</option>)}</select></label></div>;
 }
 
-export function SortedRows({ data, columns, defaultSort, caption, rowClass, mobile, extra, preference = '', ...events }) {
+export function SortControl({ columns, order, onChange }) {
+  const { t } = useLocale();
+  const current = order.split(',')[0];
+  const Icon = current.startsWith('-') ? ArrowDownWideNarrow : ArrowUpNarrowWide;
+  const timeKey = columns.some(column => column.key === 'date') ? 'date' : 'season';
+  const choices = columns.filter(column => column.value).flatMap(({ key, label }) => {
+    if (key === timeKey) {
+      return [['-' + key, t('Newest first', '最新在前')], [key, t('Oldest first', '最早在前')]];
+    }
+    if (key === 'number') return [['-number', t('Highest first', '编号倒序')], ['number', t('Lowest first', '编号正序')]];
+    return [['-' + key, label + ' ↓'], [key, label + ' ↑']];
+  });
+  const selectedLabel = choices.find(([key]) => key === current)?.[1]?.replace(/ [↑↓]$/, '');
+  return <label className="mobile-sort-control">
+    <Icon size={16} aria-hidden="true" />
+    <span aria-hidden="true">{selectedLabel || t('Sort', '排序')}</span>
+    <ChevronDown size={14} aria-hidden="true" />
+    <select aria-label={t('Sort', '排序')} value={current} onChange={event => onChange(event.target.value)}>
+      {choices.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+    </select>
+  </label>;
+}
+
+export function SortedRows({ data, columns, defaultSort, caption, rowClass, mobile, extra, countLabel, preference = '', ...events }) {
   const { t } = useLocale();
   const { params, setParams } = useRoute();
-  const order = params.get('sort') || defaultSort;
+  const tools = useRef(null);
   const sortCols = Object.fromEntries(columns.filter(col => col.value).map(col => [col.key, col.value]));
+  const requested = params.get('sort')?.split(',').filter(key => Object.hasOwn(sortCols, key.replace(/^-/, '')));
+  const order = requested?.join(',') || defaultSort;
   const rows = sortRows(data, order, sortCols);
   const info = paginate(rows, params);
   const activeColumns = columns.filter(col => !col.optional || selected(params, 'columns').includes(col.key));
+  function turnPage(changes) {
+    setParams(changes);
+    requestAnimationFrame(() => {
+      const bar = tools.current;
+      if (!bar) return;
+      const table = bar.nextElementSibling?.querySelector('.table-wrap');
+      if (table) table.scrollTop = 0;
+      bar.focus({ preventScroll: true });
+      bar.scrollIntoView({ block: 'start' });
+    });
+  }
   return <>
-    <div className={'tools list-tools' + (mobile ? ' has-cards' : '')}>
-      <div className="mobile-sort-control"><Select label={t('Sort', '排序')} value={order.split(',')[0]} choices={columns.filter(col => col.value).flatMap(col => [[col.key, col.label + ' ↑'], ['-' + col.key, col.label + ' ↓']])} onChange={sort => setParams({ sort, page: null })} /></div>
+    <div ref={tools} className={'tools list-tools' + (mobile ? ' has-cards' : '')} tabIndex={-1} role="group" aria-label={caption}>
+      {countLabel && <strong className="result-count" aria-live="polite">{countLabel}</strong>}
+      {data.length > 1 && <SortControl columns={columns} order={order} onChange={sort => setParams({ sort, page: null })} />}
       <details className="menu table-display">
         <summary>{t('Table settings', '表格设置')} <ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="popup">
-          <Select label={t('Density', '表格行距')} value={params.get('density') || 'default'} choices={[['default', t('Comfortable', '标准')], ['compact', t('Compact', '紧凑')]]} onChange={density => setParams({ density: density === 'default' ? null : density })} />
+          <Select label={t('Density', '表格行距')} value={params.get('density') || 'default'} choices={[[ 'default', t('Comfortable', '标准')], ['compact', t('Compact', '紧凑')]]} onChange={density => setParams({ density: density === 'default' ? null : density })} />
           {preference && columns.filter(col => col.optional).map(col => <label key={col.key}><input type="checkbox" checked={activeColumns.includes(col)} onChange={event => setParams({ columns: event.target.checked ? [...selected(params, 'columns'), col.key] : selected(params, 'columns').filter(key => key !== col.key) })} />{col.label}</label>)}
         </div>
       </details>
       {extra}
     </div>
     <Rows rows={info.rows} columns={activeColumns} sort={order} onSort={sort => setParams({ sort, page: null })} caption={caption} rowClass={rowClass} mobile={mobile} compact={params.get('density') === 'compact'} {...events} />
-    <Pager info={info} setParams={setParams} />
+    <Pager info={info} setParams={turnPage} />
   </>;
 }
 
@@ -302,20 +370,15 @@ function computeRaceFacetCounts(data, params, groups, winsMode, predicate) {
         case 'team': vals = [race.team]; break;
         case 'season': vals = [race.season]; break;
         case 'circuit': vals = [race.circuit]; break;
-        case 'tier':
-          vals = [race.finishType];
-          if (race.win) vals.push('win', 'podium', 'points');
-          else if (race.podium) vals.push('podium', 'points');
-          else if (race.points > 0) vals.push('points');
-          break;
+        case 'tier': vals = resultTiers(race); break;
         case 'pole': vals = [race.pole ? '1' : '0']; break;
         case 'fl': vals = [race.fastestLap ? '1' : '0']; break;
         case 'sprint':
-          if (race.sprintPosition != null || race.sprintPositionText != null) vals.push('1');
+          if (race.sprintPosition != null) vals.push('1');
           if (race.sprintPosition === 1) vals.push('win');
           if (race.sprintPoints > 0) vals.push('points');
           break;
-        case 'milestone': vals = [(race.milestone || row.milestone) ? '1' : '0']; break;
+        case 'milestone': vals = [milestoneRaces.has(race.id) ? '1' : '0']; break;
         case 'gridBand': vals = [gridBand(race.grid)]; break;
         case 'chelem': vals = [(race.grandChelem || row.grandChelem) ? '1' : '0']; break;
         default: vals = [race[key]];
@@ -329,7 +392,23 @@ function computeRaceFacetCounts(data, params, groups, winsMode, predicate) {
   return counts;
 }
 
-export function FilterRail({ values, setValues, data, predicate, winsMode = false, lab = false, title, specialised = [], hide = [] }) {
+function CircuitOptions({ options, renderOption }) {
+  const { t } = useLocale();
+  const [query, setQuery] = useState('');
+  const term = normalise(query);
+  const filtered = term ? options.filter(([id, label]) =>
+    matchesTokens(normalise([label, circuitText(circuits[id])].join(' ')), term)) : options;
+  return <>
+    <input type="search" className="filter-search" aria-label={t('Find a circuit', '搜索赛道')}
+      placeholder={t('Find a circuit', '搜索赛道')} value={query} onChange={event => setQuery(event.target.value)} />
+    <div className="filter-options">
+      {filtered.map(renderOption)}
+      {!filtered.length && <p className="meta" role="status">{t('No matching circuits', '未找到赛道')}</p>}
+    </div>
+  </>;
+}
+
+export function FilterRail({ values, setValues, data, predicate, winsMode = false, lab = false, title, specialised = [], hide = [], quickTeam = false }) {
   const { t, zh, hant, teamName } = useLocale();
   const keys = winsMode ? winFilters : raceFilters;
   const [open, setOpen] = useState(false);
@@ -338,7 +417,7 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
   const raceRows = winsMode ? data.map(row => byRace[row.race]).filter(Boolean) : data;
   const options = {
     team: Object.keys(teams).map(key => [key, teamName(key)]),
-    season: [...new Set(raceRows.map(row => row.season))].sort().reverse().map(value => [value, value]),
+    season: [...new Set(raceRows.map(row => row.season))].sort().reverse().map(value => [String(value), String(value)]),
     circuit: Object.values(circuits).map(c => [c.id, zh ? (circuitLabel(c.name, true, hant) || c.shortName || c.name) : (c.shortName || c.name)]).sort((a, b) => a[1].localeCompare(b[1])),
     tier: Object.entries(finishTiers).map(([k, v]) => [k, t(v)]),
     pole: [['1', t('Pole position', '杆位')], ['0', t('Non-pole', '非杆位')]],
@@ -358,7 +437,8 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
   const clear = Object.fromEntries(keys.map(key => [key, null]));
   const apply = changes => setValues({ ...changes, page: null });
   const showTitle = title || t('Filters', '筛选');
-  const active = keys.filter(key => values.has(key)).length;
+  const active = keys.filter(key => values.get(key) && (lab || key !== 'q') &&
+    !(quickTeam && key === 'team' && teams[values.get('team')])).length;
   const common = groups.filter(key => ['team', 'season', 'tier', 'circuit'].includes(key));
   const advanced = groups.filter(key => !common.includes(key));
   const groupSig = groups.join(',');
@@ -376,23 +456,26 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
     return items.map(key => {
       const counts = countsByGroup?.[key];
       const chosenSet = new Set(selected(params, key));
+      function option([value, label]) {
+        const isChecked = chosenSet.has(value);
+        const count = counts?.get(String(value)) ?? 0;
+        return <label key={value} className={count === 0 && !isChecked ? 'option-zero' : undefined}>
+          <input type="checkbox" checked={isChecked}
+            onChange={() => change({ [key]: isChecked ? [...chosenSet].filter(item => item !== value) : [...chosenSet, value] })} />
+          <span>{label}</span><small>{count}</small>
+        </label>;
+      }
       return <details className="filter-group" key={key} open={key === 'team' || (lab && key === 'season') || params.has(key) ? true : undefined}>
-        <summary className="label">{labels[key]} {chosenSet.size > 0 && <span className="num">{chosenSet.size}</span>}<ChevronDown size={14} /></summary>
-        <div className="filter-options">{options[key].map(([value, label]) => {
-          const isChecked = chosenSet.has(value);
-          const count = counts ? (counts.get(String(value)) || 0) : 0;
-          return <label key={value} className={count === 0 && !isChecked ? 'option-zero' : undefined}>
-            <input type="checkbox" checked={isChecked} onChange={() => change({ [key]: isChecked ? [...chosenSet].filter(item => item !== value) : [...chosenSet, value] })} />
-            <span>{label}</span><small>{count}</small>
-          </label>;
-        })}</div>
+        <summary>{labels[key]} {chosenSet.size > 0 && <span className="num">{chosenSet.size}</span>}<ChevronDown size={16} aria-hidden="true" /></summary>
+        {key === 'circuit' ? <CircuitOptions options={options[key]} renderOption={option} /> :
+          <div className="filter-options">{options[key].map(option)}</div>}
       </details>;
     });
   }
 
   function form(params, change, countsByGroup, inSheet = false) {
     return <>
-      <div className="filter-head">{!inSheet && <span className="label">{showTitle}</span>}<button className="text-button" onClick={() => change(clear)}>{t('Reset', '重置')}</button></div>
+      {!inSheet && <div className="filter-head"><strong>{showTitle}</strong><button className="text-button" onClick={() => change(clear)}>{t('Reset', '重置')}</button></div>}
       {typeof specialised === 'function' ? specialised(params, change) : specialised}
       {groupControls(common, params, change, countsByGroup)}
       <details className="filter-advanced" open={[...advanced, 'from', 'to'].some(key => params.has(key)) ? true : undefined}>
@@ -409,9 +492,9 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
 
   return <>
     <aside id={id} className={'filter-rail ' + (lab ? 'lab-rail' : '')} aria-label={showTitle}>{form(values, apply, mainCounts)}</aside>
-    <div className="filter-compact"><button className="button secondary" onClick={() => { setDraft(new URLSearchParams(values)); setOpen(true); }}><SlidersHorizontal size={16} /> {showTitle}{active > 0 && ` · ${active}`}</button></div>
+    <div className="filter-compact"><button className="button secondary" aria-haspopup="dialog" onClick={() => { setDraft(new URLSearchParams(values)); setOpen(true); }}><SlidersHorizontal size={16} aria-hidden="true" /> <span className="filter-title">{showTitle}</span>{active > 0 && <span className="filter-count">{active}</span>}</button></div>
     <Dialog open={open} close={() => setOpen(false)} title={showTitle} className="sheet">
-      {form(draft, changes => setDraft(previous => {
+      {open && form(draft, changes => setDraft(previous => {
         const next = new URLSearchParams(previous);
         Object.entries(changes).forEach(([key, value]) => {
           if (value == null || String(value) === '') next.delete(key);
@@ -419,16 +502,19 @@ export function FilterRail({ values, setValues, data, predicate, winsMode = fals
         });
         return next;
       }), draftCounts, true)}
-      <div className="sheet-end"><button className="button primary" onClick={() => { apply(Object.fromEntries(keys.map(key => [key, draft.get(key)]))); setOpen(false); }}>
+      <div className="sheet-end">
+        <button className="text-button" onClick={() => setDraft(new URLSearchParams())}>{t('Reset', '重置')}</button>
+        <button className="button primary" onClick={() => { apply(Object.fromEntries(keys.map(key => [key, draft.get(key)]))); setOpen(false); }}>
         {t('Show', '显示')} {data.filter(row => predicate(row, draft)).length} {t('results', '条结果')}</button></div>
     </Dialog>
   </>;
 }
 
-export function ActiveFilters({ values, setValues, count, noun, keys = raceFilters }) {
+export function ActiveFilters({ values, setValues, count, noun, keys = raceFilters, inlineSearch = false, quickTeam = false }) {
   const { t, zh, hant, date, teamName } = useLocale();
   const { restored } = useRoute();
   const formats = {
+    'min-starts': key => t('Starts ≥ ', '发车 ≥ ') + key,
     team: key => teamName(key),
     circuit: key => zh ? (circuitLabel(circuits[key]?.name, true, hant) || circuits[key]?.shortName || key) : (circuits[key]?.shortName || circuits[key]?.name || key),
     season: seasonLabel,
@@ -442,13 +528,18 @@ export function ActiveFilters({ values, setValues, count, noun, keys = raceFilte
     from: key => t('From', '自') + ' ' + date(key, true),
     to: key => t('To', '至') + ' ' + date(key, true)
   };
-  const active = keys.flatMap(key => selected(values, key).map(value => [key, value]));
+  const active = keys.flatMap(key => {
+    if (quickTeam && key === 'team' && teams[values.get(key)]) return [];
+    if (key === 'q') return !inlineSearch && values.get(key) ? [[key, values.get(key)]] : [];
+    return selected(values, key).map(value => [key, value]);
+  });
+  if (!active.length && count == null) return null;
   const clear = () => setValues({ ...Object.fromEntries(keys.map(key => [key, null])), page: null });
   return <div className="active-filters">
-    {restored && <span className="meta">{t('Filters restored from your last visit.', '已恢复上次访问的筛选。')}</span>}
-    <strong aria-live="polite">{count} {noun}</strong>
-    {active.map(([key, value]) => <button key={key + value} className="chip" aria-label={t('Remove ', '移除 ') + (formats[key]?.(value) ?? value)} onClick={() => setValues({ [key]: selected(values, key).filter(item => item !== value), page: null })}>{formats[key]?.(value) ?? value}<X aria-hidden="true" size={12} /></button>)}
-    {active.length > 0 && <button className="text-button" onClick={clear}>{t('Clear all', '清除全部')}</button>}
+    {count != null && <strong aria-live="polite">{count} {noun}</strong>}
+    {restored && active.length > 0 && <span className="meta">{t('Restored', '已恢复')}</span>}
+    {active.map(([key, value]) => <button key={key + value} className="chip" aria-label={t('Remove ', '移除 ') + (formats[key]?.(value) ?? value)} onClick={() => setValues({ [key]: key === 'q' ? null : selected(values, key).filter(item => item !== value), page: null })}>{formats[key]?.(value) ?? value}<X aria-hidden="true" size={14} /></button>)}
+    {(active.length > 1 || (active.length > 0 && inlineSearch && values.has('q'))) && <button className="text-button" onClick={clear}>{t('Clear all', '清除全部')}</button>}
   </div>;
 }
 
@@ -470,27 +561,29 @@ export function RaceRow({ row }) {
   const resCls = row.win ? 'result-W' : (row.dnf || row.finishType === 'dsq') ? 'result-L' : 'result-D';
   return <Link className="match-card" href={racePath(row)}>
     <span className="match-card-meta">
-      <span>{date(row.date, true)} <span aria-hidden="true">·</span> {t(`Rd ${row.round}`, `第 ${row.round} 站`)} <span aria-hidden="true">·</span> {teamName(row.team)}</span>
-      <span className={'result-pill ' + resCls}>{posText}</span>
+      {date(row.date, true)} · {t(`Rd ${row.round}`, `第 ${row.round} 站`)} · {teamName(row.team)}
     </span>
     <span className="fixture-teams">
       <span className="fixture-team driver-team">
         <TeamFlag id={row.country} />
         <span>{gpLabel(row.gp, zh, hant)}</span>
       </span>
-      <span className="meta">{circuitLabel(c?.name, zh, hant)}{row.chassis ? ' · ' + row.chassis : ''}</span>
+      <span className="meta">
+        {t('Grid', '起步')} {gridDisplay(row.grid, t)} · {circuitLabel(c?.name, zh, hant)}{row.chassis ? ' · ' + row.chassis : ''}
+      </span>
     </span>
     <span className="match-card-scores">
-      <span>{pointsLabel(row.points)} {t('pts', '分')}</span>
+      <strong className={'driver-score ' + resCls}><span className="sr-only">{t('Finish', '完赛名次')} </span>{posText}</strong>
+      <small>{pointsLabel(row.points)} {t('pts', '分')}</small>
     </span>
-    <ArrowRight size={16} className="match-card-arrow" aria-hidden="true" />
-    <span className="match-card-foot">
-      <span>{t('Grid', '起步')} {gridDisplay(row.grid, t)} → {posText}</span>
+    <ChevronRight size={16} className="match-card-arrow" aria-hidden="true" />
+    {(row.pole || row.fastestLap || row.grandChelem || row.sprintPoints > 0 || milestone) && <span className="match-card-foot">
+      {row.sprintPoints > 0 && <span>{t('Incl. sprint ', '含冲刺赛 ')}{pointsLabel(row.sprintPoints)} {t('pts', '分')}</span>}
       {row.pole && <span className="comp">{t('Pole', '杆位')}</span>}
       {row.fastestLap && <span className="comp">{t('FL', '最快圈')}</span>}
       {row.grandChelem && <span className="milestone-tag"><span aria-hidden="true">◆</span> {t('Grand Chelem', '大满贯')}</span>}
       {!row.grandChelem && milestone && <span className="milestone-tag"><span aria-hidden="true">◆</span> {milestone}</span>}
-    </span>
+    </span>}
   </Link>;
 }
 
@@ -508,18 +601,18 @@ export function WinRow({ win }) {
           <TeamFlag id={row.country} />
           <strong>{gpLabel(row.gp, zh, hant)}</strong>
         </span>
-        <span className="goal-card-score num">{gridDisplay(row.grid, t)} → P1</span>
+        {win.margin && <span className="goal-card-score num"><span className="sr-only">{t('Margin', '领先优势')} </span>{win.margin}</span>}
       </span>
       <small className="goal-card-meta">
-        {[date(row.date, true), teamName(row.team), circuitLabel(c?.name, zh, hant), win.margin].filter(Boolean).join(' · ')}
+        {[date(row.date, true), teamName(row.team), circuitLabel(c?.name, zh, hant)].filter(Boolean).join(' · ')}
       </small>
       <small className="goal-card-ground">
-        <span>{row.pole ? t('From pole', '杆位发车') : t(`From P${row.grid}`, `第 ${row.grid} 位发车`)}{row.fastestLap ? ' · ' + t('Fastest lap', '最快圈速') : ''}{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
+        <span>{row.pole ? t('From pole', '杆位发车') : t('Grid ', '起步 ') + gridDisplay(row.grid, t)}{row.fastestLap ? ' · ' + t('Fastest lap', '最快圈速') : ''}{win.p2Driver ? ' · P2 ' + win.p2Driver : ''}</span>
         {win.grandChelem && <span className="milestone-tag"><span aria-hidden="true">◆</span> {t('Grand Chelem', '大满贯')}</span>}
         {!win.grandChelem && milestone && <span className="milestone-tag"><span aria-hidden="true">◆</span> {milestone}</span>}
       </small>
     </span>
-    <ArrowRight size={16} aria-hidden="true" />
+    <ChevronRight size={16} aria-hidden="true" />
   </Link>;
 }
 

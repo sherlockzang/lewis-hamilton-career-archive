@@ -1,7 +1,7 @@
 import { currentRelease } from './changelog.js';
 import extraSources from './data/extraSources.json' with { type: 'json' };
 
-export const reviewed = currentRelease.date;
+export const reviewed = currentRelease.reviewed ?? currentRelease.date;
 
 const source = (publisher, title, url, scope, checked = '2026-11-27') => ({ publisher, title, url, scope, checked });
 const auditSource = (publisher, title, url, scope) => source(publisher, title, url, scope, reviewed);

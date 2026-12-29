@@ -1,5 +1,20 @@
 export const releases = [
   {
+    version: '0.2.6',
+    date: '2026-12-29',
+    reviewed: '2026-12-26',
+    summary: ['Faster ways to find races, wins and circuits. No career data changed.', '精简比赛、胜场和赛道的查找操作，生涯数据保持不变。'],
+    changes: [
+      ['Race lists show the finish and points together. Search for a circuit in Filters to preview the matching races.',
+        '比赛列表集中展示完赛名次与积分。在筛选中搜索赛道，选中后可预览场次。'],
+      ['Enter a win number such as #100 in Search or Wins to go straight to that victory.',
+        '在全站搜索或胜场页输入 #100 或「第100胜」，即可直达该场胜利。'],
+      ['Season comparison keeps your picks. In Analytics you can browse other races while one is pinned.',
+        '切换赛季列表和比较页时保留已选赛季。在数据分析里固定一场比赛后，仍可翻页查看其他分站。']
+    ],
+    sources: ['f1db']
+  },
+  {
     version: '0.2.5',
     date: '2026-12-26',
     summary: ['A globe icon for the language menu. No career data changed.', '语言菜单改用地球图标，生涯数据没有改动。'],

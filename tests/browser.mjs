@@ -114,6 +114,21 @@ async function reflow() {
 }
 
 async function winFlow() {
+  await check('a single win search supports direct links, back, and one-tap clear', () => withPage(mobile, async page => {
+    await open(page, '/wins', 'zh-CN');
+    const search = page.getByRole('searchbox', { name: '搜索胜场' });
+    await search.fill('第１００胜');
+    await expect(page.locator('.entry-results .goal-card')).toHaveCount(1);
+    await expect(page.locator('.entry-results .pagination, .entry-results .mobile-sort-control')).toHaveCount(0);
+    await page.getByRole('button', { name: '查看第 100 胜' }).click();
+    await expect(page).toHaveURL(/wins\/100/);
+    await page.locator('.return-link').click();
+    await expect(search).toHaveValue('第１００胜');
+    await page.getByRole('button', { name: '清除搜索' }).click();
+    await expect(search).toHaveValue('');
+    await expect(search).toBeFocused();
+    await expect(page.locator('.entry-results .pagination')).toBeVisible();
+  }, { isMobile: true, hasTouch: true }));
   await check('win views, milestone jump, range gaps and keyboard grid', () => withPage(desktop, async page => {
     await open(page, '/wins');
     await assertTitle(page, 'Grand Prix wins');
@@ -135,14 +150,60 @@ async function winFlow() {
     await open(page, '/wins?view=charts&chelem=1');
     await expect(page.getByRole('button', { name: 'Remove Grand Chelem' })).toBeVisible();
     await open(page, '/wins');
-    await page.getByLabel('Go to Win No.').fill(String(beyondSnapshot));
-    await page.getByLabel('Go to Win No.').press('Enter');
+    await page.getByRole('searchbox', { name: 'Search wins' }).fill(String(beyondSnapshot));
+    await page.getByRole('searchbox', { name: 'Search wins' }).press('Enter');
     await expect(page).toHaveURL(new RegExp('/wins/' + beyondSnapshot));
     await expect(page.getByText(/falls beyond Lewis Hamilton/)).toBeVisible();
   }));
 }
 
 async function raceFlow() {
+  const phone = { isMobile: true, hasTouch: true };
+  await check('mobile circuit filter previews races and keeps the page in view', () => withPage(mobile, async page => {
+    await open(page, '/races?per=10');
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(page.locator('.entry-results .match-card').first()).toBeInViewport();
+    await page.getByRole('combobox', { name: 'Sort', exact: true }).selectOption('date');
+    await expect(page).not.toHaveURL(/page=/);
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByText('Circuit', { exact: true }).click();
+    await dialog.getByRole('searchbox').fill('銀石賽道');
+    await dialog.getByLabel(/^Silverstone/).check();
+    await expect(page).not.toHaveURL(/circuit=/);
+    const total = races.filter(row => row.circuit === 'silverstone').length;
+    await dialog.getByRole('button', { name: 'Show ' + total + ' results' }).click();
+    await expect(page.locator('.result-count')).toHaveText(total + ' races');
+    await page.getByRole('button', { name: 'Remove Silverstone' }).click();
+    await expect(page).not.toHaveURL(/circuit=/);
+  }, phone));
+  await check('small screens retain one season and allow a second pick', () => withPage({ width: 320, height: 740 }, async page => {
+    await open(page, '/seasons');
+    await page.locator('.period-mobile-row .season-picker input').first().check();
+    const season = new URL(page.url()).searchParams.get('s');
+    assert.ok(season);
+    await page.getByRole('link', { name: 'Add a season' }).click();
+    assert.equal(new URL(page.url()).searchParams.get('s'), season);
+    await page.locator('.page-tabs a').first().click();
+    await expect(page.locator('.period-mobile-row input:checked')).toHaveCount(1);
+    await page.locator('.period-mobile-row input:not(:checked)').first().check();
+    const pair = new URL(page.url()).searchParams.get('s');
+    assert.equal(pair.split(',').length, 2);
+    await page.locator('.page-tabs a').last().click();
+    await expect(page.locator('.period-compare-wrap')).toBeVisible();
+    assert.equal(new URL(page.url()).searchParams.get('s'), pair);
+  }, phone));
+  await check('a pinned race stays selected when paging through Analytics', () => withPage(mobile, async page => {
+    await open(page, '/lab');
+    const data = page.locator('#lab-data');
+    await data.locator('.lab-mobile-record button').first().click();
+    const pin = new URL(page.url()).searchParams.get('pin');
+    assert.ok(pin);
+    await data.getByRole('button', { name: 'Next page' }).click();
+    await expect(data.locator('.pagination')).toContainText('26–50');
+    await expect(data.locator('.lab-mobile-record').first()).toBeInViewport();
+    assert.equal(new URL(page.url()).searchParams.get('pin'), pin);
+  }, phone));
   await check('race filtering, search, data headers and scoped Lab link', () => withPage(desktop, async page => {
     await open(page, '/races?team=ferrari&per=10');
     await assertTitle(page, 'Races');
@@ -215,7 +276,9 @@ async function raceFlow() {
     await expect(page).not.toHaveURL(/team=ferrari/);
     await filters.getByRole('button', { name: /^Show .* results$/ }).click();
     await expect(page).toHaveURL(/team=ferrari/);
-    await expect(page.getByRole('button', { name: 'Remove Ferrari' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ferrari', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await expect(page).not.toHaveURL(/team=/);
   }, { hasTouch: true, isMobile: true }));
 }
 
@@ -250,6 +313,8 @@ async function keyboardAndLab() {
     await expect(dialog).toBeVisible();
     const search = dialog.locator('input');
     await expect(search).toBeFocused();
+    await search.fill('第１００勝');
+    await expect(dialog.locator('a[href*="/wins/100"]')).toBeVisible();
     await search.fill('#' + snapshot.wins);
     await search.press('Enter');
     await expect(page).toHaveURL(new RegExp('/wins/' + snapshot.wins));

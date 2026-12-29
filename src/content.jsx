@@ -1,14 +1,15 @@
 import { useId, useState } from 'react';
-import { ArrowRight, Award, ChevronDown, Crown, Flame, Medal, Target, Trophy } from 'lucide-react';
+import { ArrowRight, Award, ChevronDown, ChevronRight, Crown, Flame, Medal, Target, Trophy } from 'lucide-react';
 import { Barcode, ChartFrame } from './charts.jsx';
 import { releases } from './changelog.js';
 import { byRace, chapters, circuits, eraTotals, honours, issues, player, races, records, reviewed, seasonStats, snapshot, sources, teams, timeline, wins } from './archive.js';
 import { circuitLabel, gpLabel, gridDisplay, pointsLabel, raceOutcome, seasonLabel, teamZhNames, useLocale, winLabel } from './locale.jsx';
 import { ArchivePhoto } from './media.jsx';
-import { byDate, circuitPath, racePath, racePredicate, raceSources, raceTotals, scoped, searchTerm, winPath } from './model.js';
+import { byDate, circuitPath, circuitText, matchesTokens, normalise, raceFilters, racePath, racePredicate, raceSources, raceTotals, scoped, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
-import { ActiveFilters, CircuitLink, Empty, MoreButton, NextLink, Notice, PageHeader, RaceRow, Rows, Section, Segment, Select, SelectedNote, ShowMore, SortedRows, SourceNote, Stats, Team, TeamFlag, TeamMark, WinNo } from './ui.jsx';
+import { ActiveFilters, ArchiveHeader, CircuitLink, Empty, MoreButton, NextLink, Notice, PageHeader, RaceRow, Rows, Section, Segment, Select, SelectedNote, ShowMore, SortedRows, SourceNote, Stats, Team, TeamFlag, TeamMark, WinNo } from './ui.jsx';
 import { PosterButton } from './posterTrigger.jsx';
+import './circuits.css';
 
 const recentDate = byDate.at(-1)?.date;
 const coverage = (rows, key) => rows.filter(row => row[key] != null).length;
@@ -119,30 +120,28 @@ export function Timeline() {
     .toSorted((a, b) => (order === 'asc' ? 1 : -1) * a.date.localeCompare(b.date));
   const groups = Object.groupBy(events, row => row.date.slice(0, zoom === 'month' && row.date.length >= 7 ? 7 : 4));
   const groupKeys = Object.keys(groups).sort((a, b) => (order === 'asc' ? 1 : -1) * a.localeCompare(b));
-  const years = [...new Set([
-    ...timeline.map(r => Number(r.date.slice(0, 4))),
-    ...Array.from({ length: Number((recentDate || '2026').slice(0, 4)) - 2006 }, (_, i) => 2007 + i)
-  ])].sort((a, b) => a - b);
+  const years = [...new Set(groupKeys.map(key => key.slice(0, 4)))];
   function jump(year) {
-    const id = groupKeys.find(key => key.startsWith(String(year)));
-    if (id) document.getElementById('timeline-' + id)?.scrollIntoView();
+    const id = groupKeys.find(key => key.startsWith(year));
+    const section = document.getElementById('timeline-' + id);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: 'start' });
   }
   return <>
     <PageHeader title={t('Timeline', '时间线')}
-      description={t('Follow Stevenage karting, junior championships, McLaren, the Mercedes dynasty, major setbacks, records and Scuderia Ferrari.', '1985 年至今的青年赛事、转会、退赛、荣誉与纪录，按日期排列。')}
-      number={<>{num(events.length)} <small>{t('events in view', '个事件')}</small></>}
-      action={<NextLink href="/journey">{t('Read “The Road Here”', '阅读来时路')}</NextLink>} />
-    <Section className="timeline-rail" label={t('Career rail', '按年份跳转')}>
-      <div className="timeline-rail-wrap">
-        <div className="timeline-rail-grid" style={{ gridTemplateColumns: 'repeat(' + years.length + ', minmax(0, 1fr))' }}>
+      meta={num(events.length) + ' ' + t(events.length === 1 ? 'event' : 'events', '个事件')}
+      action={<NextLink href="/journey">{t('The Road Here', '阅读来时路')}</NextLink>} />
+    {years.length > 1 && <Section className="timeline-rail" label={t('Jump to year', '按年份跳转')}>
+      <div className="timeline-rail-wrap" key={order + scope + kind + zoom}>
+        <div className="timeline-rail-grid">
           {years.map(year => <div key={year}>
             <div className={'timeline-band ' + (year < 2007 ? 'early' : year < 2013 ? 'mclaren' : year < 2025 ? 'mercedes' : 'ferrari')} aria-hidden="true" />
-            <button className="timeline-jump" disabled={!groupKeys.some(key => key.startsWith(String(year)))} onClick={() => jump(year)}>{year}</button>
+            <button className="timeline-jump" onClick={() => jump(year)}>{year}</button>
           </div>)}
         </div>
       </div>
-    </Section>
-    <div className="tools page-pad">
+    </Section>}
+    <div className="tools page-pad timeline-tools timeline-filters">
       <Segment label={t('Constructor scope', '车队范围')} value={scope}
         items={[['all', t('All', '全部')], ['mclaren', t('McLaren')], ['mercedes', t('Mercedes')], ['ferrari', t('Ferrari')]]}
         onChange={team => setParams({ team: team === 'all' ? null : team })} />
@@ -150,12 +149,12 @@ export function Timeline() {
       <details className="menu timeline-options">
         <summary>{t('Display', '显示选项')} <ChevronDown size={14} aria-hidden="true" /></summary>
         <div className="popup">
-          <Select label={t('Zoom', '时间粒度')} value={zoom} choices={[['career', t('Career', '生涯')], ['season', t('Include races', '含全部分站')], ['month', t('Month', '月份')]]} onChange={zoom => setParams({ zoom })} />
-          <Select label={t('Order', '顺序')} value={order} choices={[['desc', t('Newest first', '最新优先')], ['asc', t('Oldest first', '最早优先')]]} onChange={order => setParams({ order })} />
+          <Select label={t('Display', '显示内容')} value={zoom} choices={[['career', t('Key events', '仅大事')], ['season', t('Include races', '含全部分站')], ['month', t('By month with races', '含分站，按月分组')]]} onChange={zoom => setParams({ zoom })} />
+          <Select label={t('Order', '顺序')} value={order} choices={[['desc', t('Newest first', '最新在前')], ['asc', t('Oldest first', '最早在前')]]} onChange={order => setParams({ order })} />
         </div>
       </details>
     </div>
-    {events.length ? groupKeys.map(key => <section className="timeline-year" key={key} id={'timeline-' + key}>
+    {events.length ? groupKeys.map(key => <section className="timeline-year" key={key} tabIndex={-1} id={'timeline-' + key}>
       <h3>{date(key)}</h3>
       <ol className="compact-list">{groups[key].map(row => <li id={'e-' + row.date + '-' + row.id} className="timeline-event" key={row.id}>
         <span className={'event-glyph ' + (['record', 'milestone', 'honour'].includes(row.type) ? 'brass' : '')} aria-hidden="true">{glyph[row.type]}</span>
@@ -170,12 +169,12 @@ export function Timeline() {
 }
 
 export function Circuits({ id }) {
-  const { t, zh, hant, num, date } = useLocale();
+  const { t, zh, hant, num, date, teamName } = useLocale();
   const { params, setParams, navigate } = useRoute();
   const scope = params.get('scope') || '';
   const view = params.get('view') === 'scatter' ? 'scatter' : 'table';
   const minimum = Math.max(1, Number(params.get('min-starts')) || 1);
-  const query = searchTerm(params.get('q'));
+  const query = normalise(params.get('q'));
   const filter = new URLSearchParams(params);
   filter.delete('q');
   const filtered = races.filter(row => racePredicate(row, filter));
@@ -185,22 +184,25 @@ export function Circuits({ id }) {
       const meta = circuits[cid] || { id: cid, name: cid };
       const tot = raceTotals(rows);
       return {
-        id: cid, name: meta.name, zhName: meta.zhName, country: meta.country, locality: meta.locality,
+        ...meta, id: cid, label: zh ? circuitLabel(meta.name, true, hant) : (meta.shortName || meta.name),
         rows, ...tot,
         first: rows.map(r => r.date).sort()[0],
         last: rows.map(r => r.date).sort().at(-1)
       };
     })
     .filter(row => {
-      if (row.entries < minimum) return false;
+      if (row.starts < minimum) return false;
       if (scope === 'won' && row.wins < 1) return false;
       if (scope === 'unwon' && row.wins > 0) return false;
       if (!query) return true;
-      return searchTerm([row.name, row.zhName, row.country, row.locality].filter(Boolean).join(' ')).includes(query);
+      const events = [...new Set(row.rows.map(r => r.gp))];
+      const text = normalise([circuitText(row), row.country?.replaceAll('-', ' '),
+        ...events, ...events.map(gp => gpLabel(gp, true))].join(' '));
+      return matchesTokens(text, query);
     });
   const maximum = Math.max(1, ...ranking.map(row => row.wins));
   const columns = [
-    { key: 'circuit', label: t('Circuit', '赛道'), value: row => row.name, render: row => <CircuitLink id={row.id} mark bilingual /> },
+    { key: 'circuit', label: t('Circuit', '赛道'), value: row => row.label, render: row => <CircuitLink id={row.id} mark /> },
     { key: 'starts', label: t('Starts', '发车'), value: row => row.starts, numeric: true },
     { key: 'wins', label: t('Wins', '胜场'), value: row => row.wins, numeric: true, render: row => <>{row.wins}<span className="inline-statbar" aria-hidden="true"><i style={{ width: 100 * row.wins / maximum + '%' }} /></span></> },
     { key: 'poles', label: t('Poles', '杆位'), value: row => row.poles, numeric: true },
@@ -242,7 +244,7 @@ export function Circuits({ id }) {
             <small>{row.season}</small>
           </Link>
         </li>)}</ul>
-        <ul className="compact-list">{rows.toReversed().map(row => <li key={row.id}><RaceRow row={row} /></li>)}</ul>
+        <ShowMore className="compact-list" first={6} items={rows.toReversed()} noun={t('races', '场')}>{row => <li key={row.id}><RaceRow row={row} /></li>}</ShowMore>
         <SourceNote ids={raceSources(rows)} asOf={rows.at(-1)?.date} selectedScope />
       </Section>
       <Section label={t('Victories at this circuit', '在此夺冠')} action={<NextLink href={scoped('/wins', 'circuit', id)}>{t('Open in Victory Archive', '在胜场列表查看')}</NextLink>}>
@@ -256,29 +258,50 @@ export function Circuits({ id }) {
     </>;
   }
 
+  const countLabel = ranking.length + ' ' + t(ranking.length === 1 ? 'circuit' : 'circuits', '条赛道');
+  const filterKeys = [...raceFilters, 'min-starts'];
+  const moreCount = [params.get('team'), minimum > 1].filter(Boolean).length;
+  const sortKey = params.get('sort')?.split(',')[0].replace(/^-/, '');
+  const detail = row => {
+    if (sortKey === 'first') return t('First raced', '首次出战') + ' · ' + date(row.first, true);
+    if (sortKey === 'points') return pointsLabel(row.points) + ' ' + t('pts', '分');
+    if (sortKey === 'podiums') return row.podiums + ' ' + t(row.podiums === 1 ? 'podium' : 'podiums', '次领奖台');
+    if (sortKey === 'fastestLaps') return row.fastestLaps + ' ' + t(row.fastestLaps === 1 ? 'fastest lap' : 'fastest laps', '次最快圈');
+    return row.poles + ' ' + t(row.poles === 1 ? 'pole' : 'poles', '次杆位');
+  };
   return <>
-    <PageHeader title={t('Circuits', '赛道')}
-      description={t('Every Formula One circuit Lewis Hamilton has raced on across twenty seasons.', 'Hamilton 参加过比赛的每一条 F1 赛道。')}
-      number={<>{ranking.length} <small>{t('circuits in view', '条赛道')}</small></>} />
-    <SelectedNote />
-    <Section label={t('Circuit-by-circuit record', '各赛道战绩')}>
-      <div className="tools page-pad">
-        <input aria-label={t('Find a circuit', '搜索赛道')} placeholder={t('Find a circuit', '搜索赛道或城市')} value={params.get('q') || ''} onChange={event => setParams({ q: event.target.value, page: null }, { replace: true })} />
-        <Select label={t('Constructor', '车队')} value={params.get('team')} all={t('All constructors', '全部车队')} choices={Object.entries(teams).map(([id, team]) => [id, t(team.name)])} onChange={team => setParams({ team, page: null })} />
-        <Select label={t('Minimum starts', '最少发车')} value={String(minimum)} choices={[1, 2, 3, 5, 10].map(n => [String(n), String(n)])} onChange={n => setParams({ 'min-starts': n, page: null })} />
+    <ArchiveHeader title={t('Circuits', '赛道')} through={recentDate}
+      label={t('Find a circuit', '搜索赛道')} placeholder={t('Circuit, city or Grand Prix', '搜索赛道、城市或大奖赛')} />
+    <section aria-label={t('Circuit records', '各赛道战绩')}>
+      <div className="tools opponent-tools">
         <Segment label={t('Circuit outcome', '胜场筛选')} items={[['', t('All', '全部')], ['won', t('Won', '曾夺冠')], ['unwon', t('Winless', '未夺冠')]]} value={scope} onChange={scope => setParams({ scope, page: null })} />
         <Segment label={t('Circuit view', '赛道视图')} items={[['table', t('Table', '数据表')], ['scatter', t('Scatter', '散点图')]]} value={view} onChange={view => setParams({ view })} />
+        <details className="menu more-filters">
+          <summary>{t('More filters', '更多筛选')}{moreCount > 0 && ' · ' + moreCount}<ChevronDown size={14} aria-hidden="true" /></summary>
+          <div className="popup">
+            <Select label={t('Constructor', '车队')} value={params.get('team')} all={t('All constructors', '全部车队')} choices={Object.keys(teams).map(id => [id, teamName(id)])} onChange={team => setParams({ team, page: null })} />
+            <Select label={t('Minimum starts', '最少发车')} value={String(minimum)} choices={[1, 2, 3, 5, 10].map(n => [String(n), String(n)])} onChange={n => setParams({ 'min-starts': n === '1' ? null : n, page: null })} />
+          </div>
+        </details>
       </div>
-      <ActiveFilters keys={['team', 'q', 'circuit', 'scope', 'min-starts']} values={params} setValues={setParams} count={ranking.length} noun={t('circuits', '条赛道')} />
-      {ranking.length === 0 ? <Empty>{t('Try removing a constructor or start-count filter.', '可清除车队或最少发车筛选后重试。')}</Empty> : view === 'scatter' ?
+      <ActiveFilters keys={filterKeys} values={params} setValues={setParams} inlineSearch />
+      {view === 'scatter' && ranking.length > 0 && <p className="meta" aria-live="polite">{countLabel}</p>}
+      {ranking.length === 0 ? <Empty action={<button className="text-button" onClick={() => setParams(Object.fromEntries([...filterKeys, 'scope', 'page'].map(key => [key, null])))}>{t('Reset filters', '重置筛选')}</button>}>
+        {t('Try another circuit name or fewer filters.', '可换个赛道名称，或减少筛选条件。')}</Empty> : view === 'scatter' ?
         <ChartFrame id="circuits-scatter" title={t('Wins by circuit and race starts', '按赛道查看胜场与发车次数')} subtitle={t('Selected Grands Prix · horizontal axis: starts', '所选大奖赛 · 横轴为发车次数')}
           ids={raceSources(filtered)} asOf={recentDate} selectedScope kind="scatter"
-          rows={ranking.map(row => ({ ...row, label: row.name, x: row.starts }))}
+          rows={ranking.map(row => ({ ...row, x: row.starts }))}
           series={[{ key: 'wins', label: t('Wins', '胜场') }]} onPoint={row => navigate(circuitPath(row.id))} />
-        : <SortedRows data={ranking} columns={columns} caption={t('Circuit ranking', '赛道战绩排名')} defaultSort="-wins"
-            mobile={row => <div className="match-row"><CircuitLink id={row.id} mark bilingual /><span>{row.starts} {t('S', '场')} · {row.wins} {t('W', '胜')} · {row.poles} {t('P', '杆')}</span></div>} />}
+        : <SortedRows data={ranking} columns={columns} caption={t('Circuit ranking', '赛道战绩排名')} defaultSort="-wins" countLabel={countLabel}
+            onSelect={row => navigate(circuitPath(row.id))}
+            mobile={row => <Link href={circuitPath(row.id)} className="circuit-row">
+              <TeamFlag id={row.country} />
+              <span>{row.label}<span className="meta">{row.starts} {t(row.starts === 1 ? 'start' : 'starts', '场')} · {detail(row)}</span></span>
+              <strong>{row.wins} {t(row.wins === 1 ? 'win' : 'wins', '胜')}</strong>
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>} />}
       <SourceNote ids={raceSources(filtered)} asOf={recentDate} selectedScope />
-    </Section>
+    </section>
   </>;
 }
 

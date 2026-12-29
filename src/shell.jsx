@@ -5,7 +5,7 @@ import { currentRelease } from './changelog.js';
 import { hasSeenGuide, markGuideSeen, SiteGuide } from './guide.jsx';
 import { useCollapsibleDock, useLiquidDroplet } from './liquidGlass.js';
 import { gpLabel, seasonLabel, useLocale, winLabel } from './locale.jsx';
-import { circuitPath, racePath, raceText, searchTerm, seasonPath, winPath } from './model.js';
+import { circuitPath, racePath, raceText, searchTerm, seasonPath, winNumberQuery, winPath } from './model.js';
 import { Link, useRoute } from './router.jsx';
 import { TabBar } from './tabBar.jsx';
 import { Dialog, Segment } from './ui.jsx';
@@ -112,11 +112,10 @@ function similar(text, word) {
 function searchHits(index, query, t) {
   const term = searchTerm(query);
   if (!term) return index.filter(row => row.group === t('Pages', '页面')).slice(0, 7);
-  const winNum = term.match(/^(?:#|win\s*|no\.?\s*)(\d{1,3})$|^(\d{1,3})(?:st|nd|rd|th)$/);
+  const number = winNumberQuery(term);
   const season = term.match(/^(20(?:0[7-9]|1\d|2[0-6]))$/);
   const group = t('Direct jump', '直达');
-  if (winNum && Number(winNum[1] || winNum[2]) > 0) {
-    const number = Number(winNum[1] || winNum[2]);
+  if (number) {
     const row = index.find(item => item.href === '/wins/' + number);
     return [row || { href: '/wins/' + number, label: winLabel(number), detail: t('Check the victory list', '按胜场编号查看'), group }];
   }
@@ -127,6 +126,28 @@ function searchHits(index, query, t) {
     matches.unshift({ href: '/lab?season=' + season[1], label: t('In Analytics Lab', '在数据分析里查看') + ' · ' + season[1], group });
   }
   return (matches.length ? matches : index.filter(row => term.split(' ').every(word => row.terms.includes(word) || similar(row.terms, word)))).slice(0, 12);
+}
+
+// Keep a menu attached to its trigger, including after a toolbar wraps on rotation.
+function fitMenu(menu) {
+  const panel = menu.querySelector(':scope > .popup');
+  if (!panel) return;
+  panel.style.removeProperty('inset-inline');
+  panel.style.removeProperty('max-height');
+  panel.classList.remove('above');
+  const { clientWidth, clientHeight } = document.documentElement;
+  const rect = panel.getBoundingClientRect();
+  const trigger = menu.getBoundingClientRect();
+  const margin = 12;
+  const left = Math.max(margin, Math.min(rect.left, clientWidth - margin - rect.width));
+  panel.style.insetInline = (left - trigger.left) + 'px auto';
+  const header = document.querySelector('.header').getBoundingClientRect();
+  const dock = document.querySelector('.mobile-tabs')?.getBoundingClientRect();
+  const above = trigger.top - Math.max(0, header.bottom) - margin * 2;
+  const below = (dock?.height ? dock.top : clientHeight) - trigger.bottom - margin * 2;
+  const flip = rect.height > below && above > below;
+  panel.classList.toggle('above', flip);
+  panel.style.maxHeight = Math.min(clientHeight * 0.65, Math.max(flip ? above : below, 144)) + 'px';
 }
 
 export function Shell({ children, theme, cycleTheme, setLocale }) {
@@ -143,6 +164,7 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
   const searchInput = useRef(null);
   const linkList = useRef(null);
   const header = useRef(null);
+  const pageTabs = useRef(null);
   const prefix = useRef(0);
   const index = useMemo(() => searchIndex(t, date, zh, hant), [lang]);
   const hits = useMemo(() => searchHits(index, query, t), [index, query, lang]);
@@ -173,6 +195,28 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
     header.current?.querySelectorAll('details[open]').forEach(item => item.removeAttribute('open'));
     setMenu(false);
   }, [path]);
+  useEffect(() => {
+    const tabs = pageTabs.current;
+    const current = tabs?.querySelector('[aria-current]');
+    if (!current) return;
+    const bounds = tabs.getBoundingClientRect();
+    const active = current.getBoundingClientRect();
+    if (active.left < bounds.left || active.right > bounds.right) {
+      tabs.scrollLeft += active.left - bounds.left - (bounds.width - active.width) / 2;
+    }
+  }, [path, lang]);
+  useEffect(() => {
+    const onToggle = event => {
+      if (event.target.matches('main details.menu[open]')) fitMenu(event.target);
+    };
+    const onResize = () => document.querySelectorAll('main details.menu[open]').forEach(fitMenu);
+    document.addEventListener('toggle', onToggle, true);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('toggle', onToggle, true);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
   useEffect(() => {
     const keyboard = event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -220,6 +264,13 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
   const parent = parentPages.find(sec => path.startsWith(sec + '/'));
   const hasOrigin = Boolean(origin && origin.path !== path && origin.path !== '/');
   const section = sectionOf(path);
+  function sectionHref(href) {
+    const seasons = params.get('s');
+    if (seasons && (path === '/seasons' && href === '/seasons/compare' || path === '/seasons/compare' && href === '/seasons')) {
+      return href + '?' + new URLSearchParams({ s: seasons });
+    }
+    return href;
+  }
   const showTabs = section?.pages.length > 1 && (section.pages.includes(path) || section.more?.includes(path));
   const showReturn = !showTabs && ((parent && !path.startsWith('/data/')) || (hasOrigin && path !== '/'));
   const backTargetPath = origin?.path || parent;
@@ -312,8 +363,8 @@ export function Shell({ children, theme, cycleTheme, setLocale }) {
           <ArrowLeft size={16} aria-hidden="true" />{backText}
         </Link>
       </nav>}
-      {showTabs && <nav className="page-tabs" aria-label={t(section.label)}>
-        {section.pages.map(href => <Link key={href} href={href} restore nav aria-current={path === href ? 'page' : isActive(path, href) && href !== '/seasons' ? 'true' : undefined}>{t(pages[href])}</Link>)}
+      {showTabs && <nav ref={pageTabs} className="page-tabs" aria-label={t(section.label)}>
+        {section.pages.map(href => <Link key={href} href={sectionHref(href)} restore nav aria-current={path === href ? 'page' : isActive(path, href) && href !== '/seasons' ? 'true' : undefined}>{t(pages[href])}</Link>)}
       </nav>}
       {children}
     </main>

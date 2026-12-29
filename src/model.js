@@ -5,7 +5,7 @@ import { circuitZhNames, gpZhNames, teamZhNames } from './names.js';
 export const selected = (params, key) => (params.get(key) || '').split(',').filter(Boolean);
 export const sum = (rows, key) => rows.reduce((total, row) => total + (row[key] ?? 0), 0);
 export const total = (rows, key) => rows.length && rows.every(row => row[key] != null) ? sum(rows, key) : null;
-export const normalise = value => toHans(String(value ?? '')).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+export const normalise = value => toHans(String(value ?? '')).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 export const aliases = [
   [/迈凯伦|麥拉倫|\bmcl\b/gi, 'mclaren'],
@@ -19,9 +19,9 @@ export const aliases = [
   [/英特拉格斯|圣保罗|巴西/gi, 'interlagos'],
   [/巴塞罗那|加泰罗尼亚|西班牙/gi, 'barcelona'],
   [/杆位/gi, 'pole'],
-  [/冠军|分站冠军/gi, 'win'],
+  [/分站冠军|冠军/gi, 'win'],
   [/领奖台/gi, 'podium'],
-  [/最快圈|最快圈速/gi, 'fastest'],
+  [/最快圈速|最快圈/gi, 'fastest'],
   [/退赛/gi, 'dnf'],
   [/大满贯/gi, 'grand chelem'],
   [/冲刺赛/gi, 'sprint']
@@ -29,11 +29,23 @@ export const aliases = [
 
 export const searchTerm = value => normalise(aliases.reduce((query, [rule, replacement]) => query.replace(rule, replacement), toHans(String(value || ''))));
 
+export function winNumberQuery(value) {
+  const text = normalise(value);
+  const match = text.match(/^(?:(?:#|no\.?|win|第)\s*)?(\d{1,3})(?:\s*(?:胜|场胜利)|st|nd|rd|th)?$/);
+  return Number(match?.[1]) || null;
+}
+
+export function circuitText(c) {
+  return [c?.id, c?.name, c?.shortName, c?.fullName, c?.locality, c?.zhName, circuitZhNames[c?.name]].join(' ');
+}
+
+const indexedRaces = new WeakMap();
 export const raceText = row => {
+  if (indexedRaces.has(row)) return indexedRaces.get(row);
   const c = circuits[row.circuit];
-  return normalise([
+  const text = normalise([
     row.gp, gpZhNames[row.gp],
-    c?.name, c?.shortName, c?.zhName, circuitZhNames[c?.name],
+    circuitText(c), row.country, row.teammate,
     teams[row.team]?.name, teamZhNames[row.team],
     row.chassis, row.date, row.season, row.code,
     row.pole ? 'pole' : '',
@@ -44,6 +56,8 @@ export const raceText = row => {
     row.dnf ? 'dnf retired ' + (row.dnfReason || '') : '',
     row.sprintPosition != null ? 'sprint' : ''
   ].join(' '));
+  indexedRaces.set(row, text);
+  return text;
 };
 
 export const raceFilters = ['q', 'team', 'season', 'circuit', 'country', 'tier', 'pole', 'fl', 'sprint', 'milestone', 'from', 'to'];
@@ -69,28 +83,32 @@ export function gridBand(grid) {
   return 'back';
 }
 
-const milestoneRaces = new Set([
+export const milestoneRaces = new Set([
   ...wins.filter(w => w.milestone).map(w => w.race),
   ...races.filter(r => r.milestone).map(r => r.id)
 ]);
 
-const matchesTokens = (text, query) => !query || query.split(/\s+/).every(token => text.includes(token));
+// A translated name can contain an alias, e.g. 银石赛道. Keep the whole name searchable.
+export const matchesTokens = (text, query) => !query || query.split(/\s+/).every(token =>
+  text.includes(token) || text.includes(searchTerm(token.replace(/(.+)赛道$/, '$1'))));
+
+export function resultTiers(row) {
+  const tiers = [];
+  if (row.win) tiers.push('win');
+  if (row.podium) tiers.push('podium');
+  if ((row.gpPoints ?? row.points ?? 0) > 0) tiers.push('points');
+  else if (row.classified && !row.dnf && row.finishType !== 'dsq') tiers.push('outside');
+  if (row.dnf) tiers.push('dnf');
+  if (['dsq', 'dns'].includes(row.finishType)) tiers.push(row.finishType);
+  return tiers;
+}
 
 export function racePredicate(row, params) {
-  const query = searchTerm(params.get('q'));
+  const query = normalise(params.get('q'));
   const choices = key => selected(params, key);
   const includes = (key, value) => !choices(key).length || choices(key).includes(String(value));
   const tierChoices = choices('tier');
-  const tierMatch = !tierChoices.length || tierChoices.some(t => {
-    if (t === 'win') return Boolean(row.win);
-    if (t === 'podium') return Boolean(row.podium);
-    if (t === 'points') return (row.gpPoints ?? row.points ?? 0) > 0;
-    if (t === 'outside') return row.classified && !((row.gpPoints ?? 0) > 0) && !row.dnf && row.finishType !== 'dsq';
-    if (t === 'dnf') return Boolean(row.dnf);
-    if (t === 'dsq') return row.finishType === 'dsq';
-    if (t === 'dns') return row.finishType === 'dns';
-    return false;
-  });
+  const tierMatch = !tierChoices.length || resultTiers(row).some(tier => tierChoices.includes(tier));
   const sprintChoices = choices('sprint');
   const sprintMatch = !sprintChoices.length || sprintChoices.some(s => {
     if (s === '1') return row.sprintPosition != null;
@@ -112,7 +130,9 @@ export function racePredicate(row, params) {
 }
 
 export function winPredicate(row, params) {
-  const query = searchTerm(params.get('q'));
+  const query = normalise(params.get('q'));
+  const number = winNumberQuery(query);
+  if (number && row.number !== number) return false;
   const raceParams = new URLSearchParams(params);
   raceParams.delete('q');
   const race = byRace[row.race];
@@ -121,7 +141,7 @@ export function winPredicate(row, params) {
   const chelemOk = !selected(params, 'chelem').length || selected(params, 'chelem').includes(String(+(Boolean(row.grandChelem || race.grandChelem))));
   const bandOk = !selected(params, 'gridBand').length || selected(params, 'gridBand').includes(band);
   return racePredicate(race, raceParams) && chelemOk && bandOk &&
-    matchesTokens([raceText(race), 'win ' + row.number, '#' + row.number, row.number, row.id].join(' '), query);
+    (number !== null || matchesTokens([raceText(race), row.id, normalise(row.p2Driver)].join(' '), query));
 }
 
 export function sortRows(rows, rule, columns) {

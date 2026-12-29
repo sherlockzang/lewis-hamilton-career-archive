@@ -28,7 +28,7 @@
 .period-tabs a[aria-current] {
   color: var(--color-text-primary);
   font-weight: 600;
-  border-color: var(--signature);
+  border-color: var(--ui-accent);
 }
 .period-tools {
   display: flex;
@@ -64,6 +64,7 @@
   margin: 0;
 }
 .season-strip {
+  --season-columns: 5;
   position: relative;
   display: flex;
   list-style: none;
@@ -71,14 +72,16 @@
   padding: var(--space-3) var(--space-2);
   gap: var(--space-2);
   overflow-x: auto;
+  scroll-snap-type: x proximity;
   background: var(--surface-raised);
   border: var(--hairline);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
 .season-strip li {
-  flex: 1 0 min(5rem, 20%);
+  flex: 1 0 calc((100% + var(--space-2)) / var(--season-columns) - var(--space-2));
   min-width: 0;
+  scroll-snap-align: start;
 }
 .season-strip a {
   text-align: center;
@@ -148,6 +151,7 @@
 .season-strip-bar {
   display: block;
   width: 48%;
+  max-width: var(--space-12);
   height: calc(var(--space-24) * var(--period-ratio));
   background: var(--period-color, var(--chart-cat-1));
 }
@@ -194,15 +198,35 @@
 .period-mobile-row.has-pick {
   grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
 }
-.period-mobile-row > input {
+.season-picker {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-8);
+  min-height: var(--space-8);
+  margin: calc(-1 * var(--space-2));
+  vertical-align: middle;
+  cursor: pointer;
+}
+.season-picker input[type="checkbox"] {
+  cursor: inherit;
+  accent-color: var(--ui-accent);
+}
+.season-picker:has(:disabled) { cursor: default; }
+.period-mobile-row > .season-picker {
   grid-column: 1;
   grid-row: 1;
+  justify-self: center;
+  width: var(--touch-height);
+  min-height: var(--touch-height);
+  margin: calc(-1 * var(--space-2)) 0;
 }
 .period-mobile-name {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .has-pick > .period-mobile-name { grid-column: 2; }
 .has-pick > .period-mobile-values { grid-column: 3; }
@@ -239,9 +263,28 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: 0 var(--space-6);
 }
-.seasons-hint { margin: 0; }
-.seasons-tools { align-items: end; }
-.seasons-tools > .meta { min-height: var(--control-height); display: inline-flex; align-items: center; margin-inline-start: auto; }
+.seasons-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.seasons-hint .chip { gap: var(--space-1); }
+.has-comparison > .section-head {
+  position: sticky;
+  top: var(--header-height);
+  z-index: var(--z-sticky);
+  align-items: center;
+  background: var(--surface-page);
+  padding-block: var(--space-1);
+  border-bottom: var(--hairline);
+  margin-block-end: var(--space-2);
+}
+.has-comparison > .section-head a { min-height: var(--touch-height); font-weight: 600; }
+.has-comparison .list-tools { scroll-margin-top: var(--space-12); }
+.seasons-tools { gap: var(--space-3); margin-bottom: var(--space-2); }
+.seasons-tools .text-button { min-height: var(--control-height); font-size: var(--body-s); }
 .period-fact h3 {
   margin-block: var(--space-2);
 }
@@ -281,12 +324,13 @@
 .period-compare thead th {
   border-bottom-color: var(--border-strong);
 }
-.period-compare :is(th, td) small,
-.period-best .label {
+.period-compare :is(th, td) small {
   display: block;
 }
 .period-best {
   font-weight: 600;
+  color: var(--ui-accent);
+  background: color-mix(in srgb, var(--ui-accent-soft) 50%, transparent);
 }
 .period-compare-heading {
   display: flex;
@@ -418,6 +462,18 @@
   align-items: center;
   min-height: var(--space-6);
 }
+@media (max-width: 359px) {
+  .season-strip { --season-columns: 4; }
+}
+@media (min-width: 480px) {
+  .season-strip { --season-columns: 6; }
+}
+@media (min-width: 768px) {
+  .season-strip { --season-columns: 9; }
+}
+@media (min-width: 1024px) {
+  .season-strip { --season-columns: 12; }
+}
 @media (min-width: 80rem) {
   .season-strip { gap: var(--space-1); overflow-x: visible; }
   .season-strip li { flex: 1 1 0; min-width: 0; }
@@ -426,4 +482,27 @@
 }
 @media (max-width: 767px) {
   .period-tabs { top: 0; }
+  .season-strip strong { font-size: clamp(1.125rem, 5vw, var(--data-m)); }
+  .has-comparison > .section-head { top: 0; gap: var(--space-1); }
+  .has-comparison > .section-head h2 { font-size: var(--title-l); }
+  .period-tools { gap: var(--space-3); }
+  .period-tools > .select-label { flex: 1 1 10rem; }
+  .period-tools > .select-label select { width: 100%; }
+  .period-tools > .segment { flex-basis: 100%; }
+  .period-tools > .segment button { flex: 1 1 auto; padding-inline: var(--space-1); }
+  .period-mobile-more > .source-note > summary,
+  .period-mobile-facts > summary { min-height: var(--control-height); }
+  .period-compare { font-size: var(--data-table); }
+  .period-compare-wrap { max-height: none; }
+  .period-compare th:first-child { width: clamp(4.75rem, 22vw, 6rem); }
+  .period-compare-three { min-width: 17.75rem; }
+  .period-compare :is(th, td) { padding: var(--space-2) var(--space-1); }
+  .period-compare-heading { gap: 0; }
+  .period-compare-heading .icon-button { min-height: var(--control-height); width: 1.75rem; }
+  .period-compare thead .team { max-width: 100%; }
+  .period-compare-three thead .club-badge { display: none; }
+  .period-compare-three :is(th, td) { font-family: var(--font-condensed); }
+  .period-compare-three .period-teammates td { font-size: var(--body-s); }
+  .period-teammates small { font-size: var(--caption); color: var(--color-text-secondary); }
+  .period-compare-three thead .meta { font-size: var(--caption); }
 }
